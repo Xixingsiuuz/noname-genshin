@@ -44,10 +44,10 @@ for (const [id, info] of Object.entries(skills)) for (const [key, sub] of Object
 const chain = (result, choices) => ({ set(key, value) { if (choices) choices[key] = value; return this; }, async forResult() { return result; } });
 function actor(team) {
   return {
-    team, hp: 4, alive: true, dying: false, hand: [], equip: [], expansion: [], storage: {}, owned: ["fan_chenxi"], temporary: new Set(),
+    team, hp: 4, alive: true, dying: false, hand: [], equip: [], expansion: [], storage: {}, owned: ["sst_chenxi"], temporary: new Set(),
     isIn() { return this.alive; }, isOut() { return !this.alive; }, isDying() { return this.dying; }, canUse,
     hasSkill(id) { return this.temporary.has(id) || this.owned.includes(id); },
-    getExpansions(id) { return id === "fan_chenxi" ? this.expansion : []; },
+    getExpansions(id) { return id === "sst_chenxi" ? this.expansion : []; },
     getCards(zone, filter = () => true) { return [...(zone.includes("h") ? this.hand : []), ...(zone.includes("e") ? this.equip : [])].filter(filter); },
     countCards(zone, filter) { return this.getCards(zone, filter).length; },
     hasUseTarget(card) { return !this.exhausted && actors.some(target => target !== this && this.canUse(card, target)); },
@@ -59,7 +59,7 @@ function actor(team) {
     async viewCards(title, cards) { this.viewed = cards; },
     async gain(cards) { records.push("gain"); cards.forEach(card => { card.pos = "h"; this.hand.push(card); }); },
     async addToExpansion({ cards, source, gaintag }) {
-      assert.equal(source, this); assert.deepEqual(gaintag, ["fan_chenxi"]);
+      assert.equal(source, this); assert.deepEqual(gaintag, ["sst_chenxi"]);
       cards.forEach(card => { this.hand = this.hand.filter(c => c !== card); this.equip = this.equip.filter(c => c !== card); card.pos = "x"; this.expansion.push(card); });
     },
     async loseToDiscardpile(cards) {
@@ -77,7 +77,7 @@ function actor(team) {
 }
 owner = actor(0); const ally = actor(0), enemy = actor(1); actors.push(owner, ally, enemy);
 const red = { color: "red", name: "shan", pos: "h" }, black = { color: "black", pos: "h" };
-const main = skills.fan_chenxi, drink = lib.skill.fan_chenxi_drink;
+const main = skills.sst_chenxi, drink = lib.skill.sst_chenxi_drink;
 assert.equal(main.locked, false); assert.equal(drink.locked, false);
 owner.hand = [red, black]; owner.equip = [{ color: "red", name: "equip", pos: "e" }];
 assert.equal(main.filter({}, owner), true); assert.equal(main.filterCard(black, owner), false);
@@ -101,7 +101,7 @@ owner.selection = { bool: false }; await dispatch(phase); assert.equal(owner.tem
 delete owner.selection;
 owner.onDiscard = async () => { assert.equal(drink.filter(phase, owner), false, "nested event blocked before cost resolves"); };
 records.length = 0; await dispatch(phase);
-assert.deepEqual(records, ["consume", "fan_chenxi", "discard", "use", "draw"]);
+assert.deepEqual(records, ["consume", "sst_chenxi", "discard", "use", "draw"]);
 assert.equal(ally.storage.jiu, 1); assert.equal(owner.expansion.length, 2);
 owner.hp = 0; owner.dying = true;
 assert.equal(drink.filter({ name: "dying", player: owner }, owner), false, "phase benefit and rescue share one turn limit");
@@ -135,7 +135,7 @@ await drink.content({}, phase, owner); assert.equal(owner.expansion.length, coun
 delete owner.selection; owner.onDiscard = async () => { ally.alive = false; };
 records.length = 0; await drink.content({}, phase, owner); assert.equal(records.includes("use"), false); assert.ok(records.includes("draw")); ally.alive = true;
 // 逆焰: only sha use/respond; private viewing; obtain all red cards; leave the rest in original order.
-const niyan = skills.fan_niyan;
+const niyan = skills.sst_niyan;
 assert.equal(niyan.filter({ card: { name: "sha" } }), true); assert.equal(niyan.filter({ card: { name: "shan" } }), false);
 assert.deepEqual(niyan.trigger.player, ["useCardAfter", "respondAfter"]);
 let top = [black, red, { color: "black" }]; get.cards = n => { assert.equal(n, 3); return top; };
@@ -146,5 +146,5 @@ pile.length = 0; top = Array.from({ length: 3 }, () => ({ color: "red" })); awai
 owner.confirm = false; get.cards = () => { throw Error("cancelled skill must not touch deck"); }; await niyan.content({}, {}, owner);
 owner.confirm = true; top = [black, red]; get.cards = () => top; owner.viewCards = async () => { throw Error("view failed"); };
 pile.length = 0; await assert.rejects(niyan.content({}, {}, owner)); assert.deepEqual(pile, top, "exception returns cards in original order");
-main.onremove(owner, "fan_chenxi");
+main.onremove(owner, "sst_chenxi");
 console.log("PASS: Diluc triggers expanded from owned skill; wine cap/cost/turn limit/nesting/rescue/AI; niyan ordering/cancellation/exception; native canUse and hasPlayer API contracts. Simulation, not a live game.");

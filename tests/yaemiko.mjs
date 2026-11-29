@@ -41,58 +41,58 @@ function player(seat, sex='male', max=0) {
 const yae=player(1,'female',4), a=player(2), b=player(3,'female',4);
 game.players=[yae,a,b]; status.currentPhase=yae;
 // Start trigger is reachable only by expanding held skill's group.
-assert.equal(skills.fan_tianhu.group,'fan_tianhu_start');
-assert(skills.fan_tianhu_start.filter({},yae));
-await skills.fan_tianhu_start.content({}, {}, yae);
-assert(yae.storage.fan_tianhu);
-assert(!skills.fan_tianhu_start.filter({},yae));
-skills.fan_yingxiang.init(yae); skills.fan_yingxiang.init(yae); assert.equal(yae.charge,1);
+assert.equal(skills.sst_tianhu.group,'sst_tianhu_start');
+assert(skills.sst_tianhu_start.filter({},yae));
+await skills.sst_tianhu_start.content({}, {}, yae);
+assert(yae.storage.sst_tianhu);
+assert(!skills.sst_tianhu_start.filter({},yae));
+skills.sst_yingxiang.init(yae); skills.sst_yingxiang.init(yae); assert.equal(yae.charge,1);
 let use={targets:[yae,b]};let trigger={player:a,target:yae,card:{name:'sha'},getParent:()=>use};
-assert(skills.fan_tianhu.filter(trigger,yae));
-await skills.fan_tianhu.content({},trigger,yae);
-assert.deepEqual(use.targets,[b]);assert.equal(yae.storage.fan_tianhu,false);
-assert.deepEqual(yae.hand.pop(),{name:'fan_xiaolicangdao',suit:'spade',number:6});
+assert(skills.sst_tianhu.filter(trigger,yae));
+await skills.sst_tianhu.content({},trigger,yae);
+assert.deepEqual(use.targets,[b]);assert.equal(yae.storage.sst_tianhu,false);
+assert.deepEqual(yae.hand.pop(),{name:'sst_xiaolicangdao',suit:'spade',number:6});
 use={targets:[a,b]};trigger={player:yae,target:a,card:{name:'sha'},getParent:()=>use};
-yae.answer=false;await skills.fan_tianhu.content({},trigger,yae);assert.equal(use.targets.length,2);
-yae.answer=true;await skills.fan_tianhu.content({},trigger,yae);
-assert.deepEqual(use.targets,[b]);assert(yae.storage.fan_tianhu);
-assert.deepEqual(yae.hand.pop(),{name:'fan_meirenji',suit:'heart',number:6});
-trigger.target=yae;assert(!skills.fan_tianhu.filter(trigger,yae),'self use does not trigger');
+yae.answer=false;await skills.sst_tianhu.content({},trigger,yae);assert.equal(use.targets.length,2);
+yae.answer=true;await skills.sst_tianhu.content({},trigger,yae);
+assert.deepEqual(use.targets,[b]);assert(yae.storage.sst_tianhu);
+assert.deepEqual(yae.hand.pop(),{name:'sst_meirenji',suit:'heart',number:6});
+trigger.target=yae;assert(!skills.sst_tianhu.filter(trigger,yae),'self use does not trigger');
 // Choice order must not control effect order; dead targets are skipped.
 yae.charge=3; b.offer={color:'black'};b.hand=[b.offer];
-await skills.fan_yingxiang.content({targets:[b,a]}, {}, yae);
+await skills.sst_yingxiang.content({targets:[b,a]}, {}, yae);
 assert.equal(yae.charge,1);assert.deepEqual(log.shift(),['damage',2,1,'thunder']);assert.equal(yae.hand[0].color,'black');
 // Joint selection remains incomplete until both cards and a target exist.
-ui.selected.targets=[yae];ui.selected.cards=[{}];assert(!skills.fan_mingshen.filterOk());
-ui.selected.cards.push({});assert(skills.fan_mingshen.filterOk());ui.selected.targets=[];assert(!skills.fan_mingshen.filterOk());
+ui.selected.targets=[yae];ui.selected.cards=[{}];assert(!skills.sst_mingshen.filterOk());
+ui.selected.cards.push({});assert(skills.sst_mingshen.filterOk());ui.selected.targets=[];assert(!skills.sst_mingshen.filterOk());
 // Snapshot black before discard mutates card state; cap applies after drawing.
 yae.hand=[{color:'black'},{color:'black'}];yae.charge=3;
-await skills.fan_mingshen.content({cards:[...yae.hand],target:yae},{},yae);assert.equal(yae.charge,4);
+await skills.sst_mingshen.content({cards:[...yae.hand],target:yae},{},yae);assert.equal(yae.charge,4);
 yae.hand=[{color:'black'},{color:'red'}];b.charge=0;
-await skills.fan_mingshen.content({cards:[...yae.hand],target:b},{},yae);assert.equal(b.charge,0);
+await skills.sst_mingshen.content({cards:[...yae.hand],target:b},{},yae);assert.equal(b.charge,0);
 yae.hand=[{color:'black'},{color:'black'}];
-await skills.fan_mingshen.content({cards:[...yae.hand],target:a},{},yae);assert.equal(a.charge,0,'no implicit capacity');
+await skills.sst_mingshen.content({cards:[...yae.hand],target:a},{},yae);assert.equal(a.charge,0,'no implicit capacity');
 // Female user participates; compare hands once after all women resolve.
 log.length=0;yae.hand=[];b.hand=[];a.hand=[{},{},{},{}];
-await cards.fan_meirenji.content({target:a},{},yae);
+await cards.sst_meirenji.content({target:a},{},yae);
 assert.deepEqual(log.filter(x=>x[0]==='gain'),[['gain',1],['gain',3]]);
 assert.equal(yae.hand.length,2);assert.equal(a.hand.length,2);assert(!log.some(x=>x[0]==='damage'));
 log.length=0;b.alive=false;yae.hand=[];a.hand=[{},{},{},{}];
-await cards.fan_meirenji.content({target:a},{},yae);
+await cards.sst_meirenji.content({target:a},{},yae);
 assert.deepEqual(log.at(-1),['damage',2,1,yae]);
 log.length=0;a.hp=-3;a.maxHp=4;
-await cards.fan_xiaolicangdao.content({target:a},{},yae);
+await cards.sst_xiaolicangdao.content({target:a},{},yae);
 assert.deepEqual(log[0],['draw',2,5]);assert.equal(log[1][0],'damage');assert.equal(log[1][2],1);
 log.length=0;a.afterDraw=()=>a.alive=false;
-await cards.fan_xiaolicangdao.content({target:a},{},yae);assert.equal(log.length,1);
-for(const card of Object.values(cards)) {assert(!card.vanish);assert(!card.destroy);assert.equal(card.derivation,'fan_yaemiko');}
+await cards.sst_xiaolicangdao.content({target:a},{},yae);assert.equal(log.length,1);
+for(const card of Object.values(cards)) {assert(!card.vanish);assert(!card.destroy);assert.equal(card.derivation,'sst_yaemiko');}
 for(const skill of Object.values(skills).filter(s => s.persevereSkill)) {assert.equal(skill.locked,false);assert(skill.persevereSkill);}
 console.log('yaemiko: skill timing, choices, charge caps, female user and physical cards passed');
 
 // Normal voice occurs after draw and charging; conversion selects only Easter pool.
 voices.length=0; yae.hand=[{color:'black'},{color:'black'}]; a.alive=true;a.afterDraw=null;
-const held=new Set(['fan_wuxiang']);a.hasSkill=id=>held.has(id);
-lib.skill.fan_wuxiang={resolveCharge:async(target,n,voice,silent)=>{assert.equal(n,3);assert(silent);assert.equal(voices.length,0);held.delete('fan_wuxiang');held.add('fan_yushen');}};
-await skills.fan_mingshen.content({cards:[...yae.hand],target:a},{},yae);
-assert.deepEqual(voices,['fan_mingshen_easter_voice']);
+const held=new Set(['sst_wuxiang']);a.hasSkill=id=>held.has(id);
+lib.skill.sst_wuxiang={resolveCharge:async(target,n,voice,silent)=>{assert.equal(n,3);assert(silent);assert.equal(voices.length,0);held.delete('sst_wuxiang');held.add('sst_yushen');}};
+await skills.sst_mingshen.content({cards:[...yae.hand],target:a},{},yae);
+assert.deepEqual(voices,['sst_mingshen_easter_voice']);
 console.log('yaemiko voices: post-resolution Easter replaces normal voice');

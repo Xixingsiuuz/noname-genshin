@@ -2,17 +2,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { installSkillButtons, orderCharacterSkills } from "../ui/confirm.js";
 
-const orderLib = { character: { fan_ajax: { skills: ['fan_jingwu', 'fan_kuanglan'] } }, skill: {
-  fan_jingwu: { group: ['fan_jingwu_sha', 'fan_jingwu_shan'] },
-  fan_jingwu_sha_backup: { sourceSkill: 'fan_jingwu_sha' },
+const orderLib = { character: { sst_ajax: { skills: ['sst_jingwu', 'sst_kuanglan'] } }, skill: {
+  sst_jingwu: { group: ['sst_jingwu_sha', 'sst_jingwu_shan'] },
+  sst_jingwu_sha_backup: { sourceSkill: 'sst_jingwu_sha' },
 } };
-const orderPlayer = { name: 'fan_ajax' };
-assert.deepEqual(orderCharacterSkills(['fan_kuanglan', 'fan_jingwu_sha', 'recast'], orderPlayer, orderLib), ['fan_jingwu_sha', 'fan_kuanglan', 'recast']);
-assert.deepEqual(orderCharacterSkills(['fan_kuanglan', 'fan_jingwu_shan', 'fan_jingwu_sha'], orderPlayer, orderLib), ['fan_jingwu_shan', 'fan_jingwu_sha', 'fan_kuanglan']);
-assert.deepEqual(orderCharacterSkills(['fan_kuanglan', 'fan_jingwu_sha_backup'], orderPlayer, orderLib), ['fan_jingwu_sha_backup', 'fan_kuanglan']);
-assert.deepEqual(orderCharacterSkills(['fan_kuanglan'], orderPlayer, orderLib), ['fan_kuanglan']);
-const fakeControl = { skills: ['fan_kuanglan', 'fan_jingwu_sha'], style: {},
-  classList: { add() {} }, childNodes: [{ link: 'fan_kuanglan' }, { link: 'fan_jingwu_sha' }],
+const orderPlayer = { name: 'sst_ajax' };
+assert.deepEqual(orderCharacterSkills(['sst_kuanglan', 'sst_jingwu_sha', 'recast'], orderPlayer, orderLib), ['sst_jingwu_sha', 'sst_kuanglan', 'recast']);
+assert.deepEqual(orderCharacterSkills(['sst_kuanglan', 'sst_jingwu_shan', 'sst_jingwu_sha'], orderPlayer, orderLib), ['sst_jingwu_shan', 'sst_jingwu_sha', 'sst_kuanglan']);
+assert.deepEqual(orderCharacterSkills(['sst_kuanglan', 'sst_jingwu_sha_backup'], orderPlayer, orderLib), ['sst_jingwu_sha_backup', 'sst_kuanglan']);
+assert.deepEqual(orderCharacterSkills(['sst_kuanglan'], orderPlayer, orderLib), ['sst_kuanglan']);
+const fakeControl = { skills: ['sst_kuanglan', 'sst_jingwu_sha'], style: {},
+  classList: { add() {} }, childNodes: [{ link: 'sst_kuanglan' }, { link: 'sst_jingwu_sha' }],
   appendChild(node) { this.childNodes.splice(this.childNodes.indexOf(node), 1); this.childNodes.push(node); } };
 // No document yet: DOM cache correction is tested below after installing the fixture document.
 
@@ -31,9 +31,9 @@ globalThis.ResizeObserver = class {
 globalThis.document = { getElementById: () => true, fonts: { addEventListener: (name, fn) => { fontEvents[name] = fn; } } };
 const cachedUI = { create: { skills: () => undefined }, skills: fakeControl };
 installSkillButtons(cachedUI, { event: { player: orderPlayer } }, orderLib);
-cachedUI.create.skills(['fan_kuanglan', 'fan_jingwu_sha']);
-assert.deepEqual(fakeControl.childNodes.map(node => node.link), ['fan_jingwu_sha', 'fan_kuanglan']);
-assert.deepEqual(fakeControl.skills, ['fan_jingwu_sha', 'fan_kuanglan']);
+cachedUI.create.skills(['sst_kuanglan', 'sst_jingwu_sha']);
+assert.deepEqual(fakeControl.childNodes.map(node => node.link), ['sst_jingwu_sha', 'sst_kuanglan']);
+assert.deepEqual(fakeControl.skills, ['sst_jingwu_sha', 'sst_kuanglan']);
 function control(widths) {
   const values = new Set();
   return { style: {}, childNodes: widths.map(offsetWidth => ({ offsetWidth })),

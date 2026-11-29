@@ -24,7 +24,7 @@ const player = {
     return event;
   },
 };
-const skill = skills.fan_feiren;
+const skill = skills.sst_feiren;
 const nameButton = nature => ({ link: ["基本", "", "sha", nature] });
 const sleeveButton = { link: material };
 const reset = () => {
@@ -71,10 +71,10 @@ for (const nature of [undefined, "thunder", "fire"]) {
     await skill.content({ cards: event.result.cards, cost_data: event.result.cost_data }, { player: target }, player);
     assert.equal(uses.length, 1);
     assert.equal(uses[0].card.nature, nature);
-    assert.equal(uses[0].card.storage.fan_feiren, true);
+    assert.equal(uses[0].card.storage.sst_feiren, true);
     assert.equal(uses[0].cards[0], material);
     assert.equal(uses[0].to, target);
-    assert.deepEqual(logs, ["fan_feiren"]);
+    assert.deepEqual(logs, ["sst_feiren"]);
   }
 }
 reset(); inspect = () => {}; selectedResult = { bool: false };

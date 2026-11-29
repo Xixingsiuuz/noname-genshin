@@ -1,8 +1,8 @@
 import { lib, game, get, ui, _status } from "../../../../noname.js";
 
-const tag = "fan_yingxin_hand";
+const tag = "sst_yingxin_hand";
 const evaluatingSharedHand = new WeakSet();
-const voiceCounts = { fan_yingxin_start: 1, fan_yingxin_draw: 2, fan_zhuyao_lose: 2, fan_zhuyao_draw: 2, fan_zhuyao_chengshi: 1, fan_citlali_lianying: 2, fan_miyan_use: 2, fan_miyan_turn: 2 };
+const voiceCounts = { sst_yingxin_start: 1, sst_yingxin_draw: 2, sst_zhuyao_lose: 2, sst_zhuyao_draw: 2, sst_zhuyao_chengshi: 1, sst_citlali_lianying: 2, sst_miyan_use: 2, sst_miyan_turn: 2 };
 const voices = {};
 for (const [name, count] of Object.entries(voiceCounts)) {
   if (count === 1) voices[name] = { audio: `ext:原神/audio/citlali/skill/${name}.mp3` };
@@ -10,8 +10,8 @@ for (const [name, count] of Object.entries(voiceCounts)) {
 }
 function speak(name, player) { game.trySkillAudio(voiceCounts[name] === 1 ? name : name + [1, 2].randomGet(), player); }
 function partners(player) {
-  return game.filterPlayer(source => source.hasSkill("fan_yingxin") && source.storage.fan_yingxin_target === player)
-    .concat(player.hasSkill("fan_yingxin") && player.storage.fan_yingxin_target?.isIn() ? [player.storage.fan_yingxin_target] : [])
+  return game.filterPlayer(source => source.hasSkill("sst_yingxin") && source.storage.sst_yingxin_target === player)
+    .concat(player.hasSkill("sst_yingxin") && player.storage.sst_yingxin_target?.isIn() ? [player.storage.sst_yingxin_target] : [])
     .filter((target, i, list) => target !== player && list.indexOf(target) === i);
 }
 function syncHand(player) {
@@ -21,18 +21,18 @@ function syncHand(player) {
   const added = real.filter(card => !fake.some(c => c._cardid === card.cardid));
   if (added.length) player.directgains(game.createFakeCards(added), null, tag);
 }
-function lossSnapshot(event) { return event.fan_yingxin_loss; }
+function lossSnapshot(event) { return event.sst_yingxin_loss; }
 function isLastLoss(event) { return !!lossSnapshot(event)?.last; }
 function emptyHandBenefit(owner, observer, materials) {
   const hand = owner.getCards("h");
   if (!hand.length || !hand.every(c => materials.includes(c))) return 0;
   const side = Math.sign(get.attitude(observer, owner));
-  let value = owner.hasSkill("fan_yingxin") || partners(owner).length ? side : 0;
-  if (!owner.hasSkill("fan_zhuyao")) return value;
+  let value = owner.hasSkill("sst_yingxin") || partners(owner).length ? side : 0;
+  if (!owner.hasSkill("sst_zhuyao")) return value;
   const red = hand.some(c => get.color(c, owner) === "red"), black = hand.some(c => get.color(c, owner) === "black");
   if (red) {
     value += side;
-    const target = owner.storage.fan_yingxin_target;
+    const target = owner.storage.sst_yingxin_target;
     if (target?.isIn()) value += Math.sign(get.attitude(observer, target));
   }
   if (black) {
@@ -64,11 +64,11 @@ export function miyanValue(player, card, discard = false) {
   const turnCost = _status.currentPhase === player ? 1.8 : player.hp <= 1 ? 3 : 2.5;
   // Native getUseValue already includes the share skill's empty-hand effect AI.
   return player.getUseValue({ ...card, cards: discard ? [] : hand }, undefined, true)
-    + (!discard && player.hasSkill("fan_yingxin_share") ? 0 : synergy) + 1 - cost - turnCost;
+    + (!discard && player.hasSkill("sst_yingxin_share") ? 0 : synergy) + 1 - cost - turnCost;
 }
 
-const revisedMiyan = "fan_miyan_revised";
-const revisedUsed = "fan_miyan_revised_used";
+const revisedMiyan = "sst_miyan_revised";
+const revisedUsed = "sst_miyan_revised_used";
 function revisedHand(player) {
   const hand = player.getCards("h");
   return player.isIn() && !player.isTurnedOver() && !player.hasSkill(revisedUsed)
@@ -83,12 +83,12 @@ function revisedChoices(player) {
 }
 
 export default {
-  fan_miyan_revised_used: { charlotte: true },
-  fan_miyan_revised: {
+  sst_miyan_revised_used: { charlotte: true },
+  sst_miyan_revised: {
     audio: false, direct: true, locked: false,
     trigger: { global: "damageEnd" },
     filter(event, player) {
-      return (event.player === player || event.player === player.storage.fan_yingxin_target)
+      return (event.player === player || event.player === player.storage.sst_yingxin_target)
         && revisedChoices(player).length > 0;
     },
     async content(event, trigger, player) {
@@ -113,10 +113,10 @@ export default {
       } else {
         const next = player.chooseToUse({
           prompt: "谜烟：使用" + get.translation(card), prompt2: false, chooseonly: true,
-          fan_miyan_revised_card: card, norestore: true, _backupevent: "fan_miyan_revised_backup",
+          sst_miyan_revised_card: card, norestore: true, _backupevent: "sst_miyan_revised_backup",
           custom: { add: {}, replace: { window() {} } },
         });
-        next.backup("fan_miyan_revised_backup");
+        next.backup("sst_miyan_revised_backup");
         next.set("fanPairedConfirm", true).set("manualConfirm", true);
         result = await next.forResult();
       }
@@ -127,14 +127,14 @@ export default {
       // Consume the turn quota before discard triggers can cause nested damage.
       player.addTempSkill(revisedUsed, "phaseAfter");
       player.logSkill(revisedMiyan, null, null, null, []);
-      speak("fan_miyan_use", player);
+      speak("sst_miyan_use", player);
       await player.discard(hand);
       if (!player.isIn()) return;
       if (lib.filter.cardEnabled(card, player) && targets.every(t => t.isIn() && player.canUse(card, t, undefined, true))) {
         await player.useCard(card, targets);
       }
       if (!player.isIn()) return;
-      speak("fan_miyan_turn", player);
+      speak("sst_miyan_turn", player);
       await player.turnOver();
       if (!player.isIn()) return;
       const basics = Array.from(ui.cardPile.childNodes).filter(c => get.type(c, false) === "basic");
@@ -143,17 +143,17 @@ export default {
     subSkill: {
       backup: {
         audio: false, sourceSkill: revisedMiyan, selectCard: -1, filterCard: () => false,
-        viewAs() { return _status.event.fan_miyan_revised_card; },
+        viewAs() { return _status.event.sst_miyan_revised_card; },
         manualConfirm: true,
       },
     },
     ai: { threaten: 1.4 },
   },
   ...voices,
-  fan_yingxin: {
+  sst_yingxin: {
     audio: false, forced: true, locked: true,
     trigger: { global: "phaseBefore", player: "enterGame" },
-    filter(event, player) { return !player.storage.fan_yingxin_target && (event.name !== "phase" || game.phaseNumber === 0) && game.hasPlayer(t => t !== player); },
+    filter(event, player) { return !player.storage.sst_yingxin_target && (event.name !== "phase" || game.phaseNumber === 0) && game.hasPlayer(t => t !== player); },
     async content(event, trigger, player) {
       const result = await player.chooseTarget(true, "映心：选择一名其他角色", (card, owner, target) => target !== owner)
         .set("prompt2", false).set("ai", target => {
@@ -162,54 +162,54 @@ export default {
         }).forResult();
       const target = result.targets?.[0];
       if (!target?.isIn() || !player.isIn()) return;
-      player.storage.fan_yingxin_target = target;
+      player.storage.sst_yingxin_target = target;
       // Serialize the chosen character and resolved caption into the replay;
       // ordinary markSkill only records the skill ID, not this target storage.
-      player.markSkillCharacter("fan_yingxin", target, "映心", "映心角色：" + get.translation(target));
-      target.addAdditionalSkill("fan_yingxin_" + player.playerid, "fan_yingxin_share");
+      player.markSkillCharacter("sst_yingxin", target, "映心", "映心角色：" + get.translation(target));
+      target.addAdditionalSkill("sst_yingxin_" + player.playerid, "sst_yingxin_share");
       syncHand(player); syncHand(target);
-      speak("fan_yingxin_start", player);
+      speak("sst_yingxin_start", player);
     },
-    intro: { content(storage, player) { return player.storage.fan_yingxin_target ? "映心角色：" + get.translation(player.storage.fan_yingxin_target) : "尚未选择角色"; } },
+    intro: { content(storage, player) { return player.storage.sst_yingxin_target ? "映心角色：" + get.translation(player.storage.sst_yingxin_target) : "尚未选择角色"; } },
     onremove(player) {
-      const target = player.storage.fan_yingxin_target;
-      delete player.storage.fan_yingxin_target;
-      if (target) { target.removeAdditionalSkill("fan_yingxin_" + player.playerid); syncHand(target); }
+      const target = player.storage.sst_yingxin_target;
+      delete player.storage.sst_yingxin_target;
+      if (target) { target.removeAdditionalSkill("sst_yingxin_" + player.playerid); syncHand(target); }
       syncHand(player);
     },
-    group: ["fan_yingxin_share", "fan_yingxin_record", "fan_yingxin_draw"],
+    group: ["sst_yingxin_share", "sst_yingxin_record", "sst_yingxin_draw"],
     ai: { threaten: 1.6 },
   },
-  fan_yingxin_record: {
+  sst_yingxin_record: {
     audio: false, silent: true, forced: true, locked: true, firstDo: true, priority: 100,
     trigger: { global: ["loseBefore", "loseEnd"] },
-    filter(event, player) { return event.player === player || (player.hasSkill("fan_yingxin") && event.player === player.storage.fan_yingxin_target); },
+    filter(event, player) { return event.player === player || (player.hasSkill("sst_yingxin") && event.player === player.storage.sst_yingxin_target); },
     async content(event, trigger) {
       if (event.triggername === "loseBefore") {
         // Save identity and color before hand/zone tags are cleared or later draws occur.
-        (trigger.fan_yingxin_before || (trigger.fan_yingxin_before = trigger.player.getCards("h").map(card => ({ card, color: get.color(card, trigger.player) }))));
-      } else if (!trigger.fan_yingxin_loss) {
-        const before = trigger.fan_yingxin_before || [];
+        (trigger.sst_yingxin_before || (trigger.sst_yingxin_before = trigger.player.getCards("h").map(card => ({ card, color: get.color(card, trigger.player) }))));
+      } else if (!trigger.sst_yingxin_loss) {
+        const before = trigger.sst_yingxin_before || [];
         const hs = trigger.hs || [];
-        trigger.fan_yingxin_loss = {
+        trigger.sst_yingxin_loss = {
           last: before.length > 0 && before.every(entry => hs.includes(entry.card)),
           colors: before.filter(entry => hs.includes(entry.card)).map(entry => entry.color),
         };
       }
     },
   },
-  fan_yingxin_draw: {
+  sst_yingxin_draw: {
     audio: false, forced: true, locked: true, popup: false,
     trigger: { global: "loseEnd" },
-    filter(event, player) { return isLastLoss(event) && (event.player === player || event.player === player.storage.fan_yingxin_target); },
+    filter(event, player) { return isLastLoss(event) && (event.player === player || event.player === player.storage.sst_yingxin_target); },
     async content(event, trigger, player) {
       if (!trigger.player.isIn()) return;
-      player.logSkill("fan_yingxin", trigger.player, null, null, []);
-      speak("fan_yingxin_draw", player);
+      player.logSkill("sst_yingxin", trigger.player, null, null, []);
+      speak("sst_yingxin_draw", player);
       await trigger.player.draw();
     },
   },
-  fan_yingxin_share: {
+  sst_yingxin_share: {
     audio: false, forced: true, locked: true, popup: false, firstDo: true, priority: 90,
     init: syncHand,
     onremove(player) { game.deleteFakeCards(player.getCards("s", card => card.hasGaintag(tag))); },
@@ -248,11 +248,11 @@ export default {
       } },
     },
   },
-  fan_zhuyao: {
+  sst_zhuyao: {
     audio: false, forced: true, locked: true,
     trigger: { player: "loseAfter" },
-    group: "fan_yingxin_record",
-    derivation: ["fan_citlali_lianying"],
+    group: "sst_yingxin_record",
+    derivation: ["sst_citlali_lianying"],
     filter: isLastLoss,
     async content(event, trigger, player) {
       const colors = lossSnapshot(trigger).colors;
@@ -261,27 +261,27 @@ export default {
         const result = await player.chooseTarget(true, "诸曜：令一名角色失去1点体力")
           .set("prompt2", false).set("ai", target => get.effect(target, { name: "losehp" }, player, player)).forResult();
         const target = result.targets?.[0];
-        if (target?.isIn()) { speak("fan_zhuyao_lose", player); player.line(target, "green"); await target.loseHp(); }
+        if (target?.isIn()) { speak("sst_zhuyao_lose", player); player.line(target, "green"); await target.loseHp(); }
       }
       if (red && player.isIn()) {
-        const targets = [player, player.storage.fan_yingxin_target].filter(t => t?.isIn()).sortBySeat(_status.currentPhase || player);
-        speak("fan_zhuyao_draw", player);
+        const targets = [player, player.storage.sst_yingxin_target].filter(t => t?.isIn()).sortBySeat(_status.currentPhase || player);
+        speak("sst_zhuyao_draw", player);
         for (const target of targets) if (target.isIn()) await target.draw();
       }
       if (black && red && player.isIn()) {
-        speak("fan_zhuyao_chengshi", player);
-        player.addTempSkill("fan_zhuyao_chengshi_effect", { player: "phaseBegin" });
-        player.addAdditionalSkill("fan_zhuyao_chengshi_effect", "fan_citlali_lianying");
+        speak("sst_zhuyao_chengshi", player);
+        player.addTempSkill("sst_zhuyao_chengshi_effect", { player: "phaseBegin" });
+        player.addAdditionalSkill("sst_zhuyao_chengshi_effect", "sst_citlali_lianying");
       }
     },
     ai: { threaten: 1.5 },
   },
-  fan_zhuyao_chengshi_effect: {
-    charlotte: true, onremove(player) { player.removeAdditionalSkill("fan_zhuyao_chengshi_effect"); },
+  sst_zhuyao_chengshi_effect: {
+    charlotte: true, onremove(player) { player.removeAdditionalSkill("sst_zhuyao_chengshi_effect"); },
   },
   // Local v1.11.6 character/sb.js sblianying; independently packaged so disabling
   // the native SB character pack does not remove Citlali's derived skill.
-  fan_citlali_lianying: {
+  sst_citlali_lianying: {
     audio: false, direct: true, locked: false,
     trigger: { global: "phaseEnd" },
     filter(event, player) { return event.player !== player; },
@@ -289,8 +289,8 @@ export default {
       const result = await player.chooseBool("你可以发动【连营】").set("prompt2", false)
         .set("ai", () => game.hasPlayer(t => get.attitude(player, t) > 0)).forResult();
       if (!result.bool || !player.isIn()) return;
-      player.logSkill("fan_citlali_lianying", null, null, null, []);
-      speak("fan_citlali_lianying", player);
+      player.logSkill("sst_citlali_lianying", null, null, null, []);
+      speak("sst_citlali_lianying", player);
       let num = 1;
       player.getHistory("lose", evt => { if (evt.cards2) num += evt.cards2.length; });
       const cards = get.cards(Math.min(5, num));
@@ -325,11 +325,11 @@ export default {
     },
     ai: { threaten: 1.3 },
   },
-  fan_miyan: {
+  sst_miyan: {
     audio: false, direct: true, locked: false,
     trigger: { global: "damageEnd" },
     filter(event, player) {
-      return (event.player === player || event.player === player.storage.fan_yingxin_target)
+      return (event.player === player || event.player === player.storage.sst_yingxin_target)
         && !player.isTurnedOver() && virtualCards(player).length > 0;
     },
     async content(event, trigger, player) {
@@ -340,20 +340,20 @@ export default {
         .set("prompt2", false).set("fanPairedConfirm", true).set("manualConfirm", true)
         .set("ai", button => miyanValue(player, { name: button.link[2], nature: button.link[3] })).forResult();
       if (!result.bool || !player.isIn() || player.isTurnedOver()) return;
-      const link = result.links[0], card = { name: link[2], nature: link[3], storage: { fan_miyan: true } };
+      const link = result.links[0], card = { name: link[2], nature: link[3], storage: { sst_miyan: true } };
       if (!virtualCards(player).some(c => c.name === card.name && c.nature === card.nature)) return;
       const hand = player.getCards("h").slice();
       const next = player.chooseToUse({
         prompt: "谜烟：使用" + get.translation(card), prompt2: false,
-        fan_miyan_card: card, fan_miyan_hand: hand,
-        norestore: true, _backupevent: "fan_miyan_backup",
+        sst_miyan_card: card, sst_miyan_hand: hand,
+        norestore: true, _backupevent: "sst_miyan_backup",
         custom: { add: {}, replace: { window() {} } },
       });
-      next.backup("fan_miyan_backup");
+      next.backup("sst_miyan_backup");
       next.set("fanPairedConfirm", true).set("manualConfirm", true);
       const used = await next.forResult();
       if (!used.bool || !player.isIn()) return;
-      speak("fan_miyan_turn", player);
+      speak("sst_miyan_turn", player);
       await player.turnOver();
       if (!player.isIn()) return;
       const basics = Array.from(ui.cardPile.childNodes).filter(c => get.type(c, false) === "basic");
@@ -361,21 +361,21 @@ export default {
     },
     subSkill: {
       backup: {
-        audio: false, sourceSkill: "fan_miyan", position: "h", selectCard: -1,
+        audio: false, sourceSkill: "sst_miyan", position: "h", selectCard: -1,
         manualConfirm: true, popname: true,
-        filterCard(card, player) { return (_status.event.fan_miyan_hand || []).includes(card) && player.getCards("h").includes(card)
+        filterCard(card, player) { return (_status.event.sst_miyan_hand || []).includes(card) && player.getCards("h").includes(card)
           && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false; },
-        viewAs() { return _status.event.fan_miyan_card; },
+        viewAs() { return _status.event.sst_miyan_card; },
         filterOk() {
-          const player = get.player(), expected = _status.event.fan_miyan_hand, hand = player.getCards("h");
+          const player = get.player(), expected = _status.event.sst_miyan_hand, hand = player.getCards("h");
           return !player.isTurnedOver() && expected.length > 0 && hand.length === expected.length
             && expected.every(c => hand.includes(c) && ui.selected.cards.includes(c));
         },
         // AsyncCompiler preserves this module's speak closure; StepCompiler
         // rebuilds ordinary functions and cannot access module-local helpers.
         async precontent(event, trigger, player) {
-          player.logSkill("fan_miyan", null, null, null, []);
-          speak("fan_miyan_use", player);
+          player.logSkill("sst_miyan", null, null, null, []);
+          speak("sst_miyan_use", player);
         },
       },
     },

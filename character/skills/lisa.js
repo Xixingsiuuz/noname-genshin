@@ -1,6 +1,6 @@
 import { game, get, _status } from "../../../../noname.js";
 export default {
-  fan_guancang: {
+  sst_guancang: {
     audio: false, locked: false, enable: "phaseUse", usable: 1,
     filter(event, player) { return game.hasPlayer(target => target !== player && target.countCards("h") <= player.countCards("h")); },
     async content(event, trigger, player) {
@@ -24,7 +24,7 @@ export default {
       }, 0);
     } } },
   },
-  fan_wucha: {
+  sst_wucha: {
     audio: false, locked: false, trigger: { player: "phaseUseEnd" }, forced: true,
     filter(event, player) {
       return player.isDamaged() && !player.getHistory("useCard", use => use.card.name === "sha" && use.getParent("phaseUse") === event).length;

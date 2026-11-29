@@ -6,7 +6,7 @@ export function qualifiesForCosmic(cards,starNumber,number=card=>card.number){
  return cards.length===2&&Number.isFinite(starNumber)&&cards.reduce((sum,c)=>sum+number(c),starNumber)===12;
 }
 export async function exchangeStardust(event,player){
- const star=event.cards?.find(c=>c.name==="fan_xingchenlong");
+ const star=event.cards?.find(c=>c.name==="sst_xingchenlong");
  const starNumber=get.number(star||event.card,player);
  const available=player.getCards("he",c=>lib.filter.cardDiscardable(c,player));
  if(!available.length)return;
@@ -21,5 +21,5 @@ export async function exchangeStardust(event,player){
  // chooseToDiscard.done为discard，discard.done为实际lose事件。
  const paid=(next.done?.done?.cards2||[]).filter(c=>result.cards?.includes(c)&&numbers.has(c));
  if(paid.length&&player.isIn())await player.draw(paid.length);
- if(player.isIn()&&qualifiesForCosmic(paid,starNumber,c=>numbers.get(c)))await player.gain(createCynoReward(game, star ?? event.card, "fan_yuzhouyaobian", "heart", 12),"draw");
+ if(player.isIn()&&qualifiesForCosmic(paid,starNumber,c=>numbers.get(c)))await player.gain(createCynoReward(game, star ?? event.card, "sst_yuzhouyaobian", "heart", 12),"draw");
 }

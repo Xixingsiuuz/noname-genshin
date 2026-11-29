@@ -1,9 +1,9 @@
 import { get } from "../../../../noname.js";
 
-const care = "fan_jingyang_hehu";
+const care = "sst_jingyang_hehu";
 
 export default {
-  fan_jingyang: {
+  sst_jingyang: {
     audio: "ext:原神/audio/sigewinne/skill:3",
     enable: "phaseUse",
     usable: 1,
@@ -26,7 +26,7 @@ export default {
     },
   },
   // 标记效果归持有者所有，不依赖施加标记的希格雯仍在场或仍有静养。
-  fan_jingyang_hehu: {
+  sst_jingyang_hehu: {
     audio: "ext:原神/audio/sigewinne/skill:3",
     charlotte: true,
     marktext: "护",
@@ -39,7 +39,7 @@ export default {
       await player.recover();
     },
   },
-  fan_jiyu: {
+  sst_jiyu: {
     audio: "ext:原神/audio/sigewinne/skill:3",
     trigger: { global: "damageEnd" },
     direct: true,
@@ -51,7 +51,7 @@ export default {
     async content(event, trigger, player) {
       const target = trigger.player;
       const num = trigger.num;
-      const result = await player.chooseTarget(get.prompt("fan_jiyu", target),
+      const result = await player.chooseTarget(get.prompt("sst_jiyu", target),
         `移除一名角色的“呵护”，令${get.translation(target)}回复或失去${num}点体力`,
         (card, player, current) => current.hasMark(care)
       ).set("ai", current => {
@@ -66,7 +66,7 @@ export default {
       const choice = await player.chooseControl("回复体力", "失去体力")
         .set("prompt", `激愈：令${get.translation(target)}回复或失去${num}点体力`)
         .set("ai", () => get.attitude(player, target) > 0 ? 0 : 1).forResult();
-      player.logSkill("fan_jiyu", [holder, target]);
+      player.logSkill("sst_jiyu", [holder, target]);
       holder.removeMark(care, holder.countMark(care));
       holder.removeSkill(care);
       if (choice.index === 0) await target.recover(num);

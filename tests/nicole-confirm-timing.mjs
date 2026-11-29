@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const text=readFileSync(new URL('../extension.js',import.meta.url),'utf8');
 const body=text.slice(text.indexOf('        const submit ='),text.indexOf('        submit.fanTianlinAuto'));
-const lib={skill:{backup:{fan_tianlin_auto:true}}},status={};let paused=false,clicks=0;
+const lib={skill:{backup:{sst_tianlin_auto:true}}},status={};let paused=false,clicks=0;
 const ui={click:{ok(){clicks++;paused=false;delete status.event.skill}}};
 const game={check:()=>status.event.filterOk()};
 const submit=new Function('lib','ui','_status','game',body+'\nreturn submit;')(lib,ui,status,game);

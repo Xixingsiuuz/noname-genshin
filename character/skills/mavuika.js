@@ -1,7 +1,7 @@
 import { lib, game, get, ui, _status } from "../../../../noname.js";
 
-const canConvert = player => player.countMark("fan_chihun") > 0
-  && player.storage.fan_chihun_round !== game.roundNumber;
+const canConvert = player => player.countMark("sst_chihun") > 0
+  && player.storage.sst_chihun_round !== game.roundNumber;
 const ordinaryBasic = (name, nature) => get.type(name) === "basic"
   && (name !== "sha" || !nature || nature === "fire" || nature === "thunder");
 const basicOptions = (event, player) => get.inpileVCardList(([, , name]) => get.type(name) === "basic")
@@ -14,11 +14,11 @@ function confirmChihun(valid) {
   const event = _status.event;
   if (!valid(event?.player)) return false;
   if (!["chooseToUse", "chooseToRespond"].includes(event?.name)
-    || event.skill !== "fan_chihun_use_backup" || !event.isMine() || pendingChihun.has(event)) return true;
+    || event.skill !== "sst_chihun_use_backup" || !event.isMine() || pendingChihun.has(event)) return true;
   pendingChihun.add(event);
   queueMicrotask(() => {
     try {
-      if (_status.event === event && event.skill === "fan_chihun_use_backup"
+      if (_status.event === event && event.skill === "sst_chihun_use_backup"
         && valid(event.player) && game.check()) {
         // 与原生 checkEnd.autoConfirm 一致：ok() 无按钮参数时不会关闭确认控件。
         // 最后一次 check 会重建控件，必须在其后关闭，避免用牌已结算仍残留空确认。
@@ -46,8 +46,8 @@ function chargeChoice(player, choices) {
   let best = "cancel2", bestValue = 0;
   for (const value of choices) {
     const count = Number(value);
-    if (count > player.countMark("fan_chihun")) continue;
-    const available = attacks + (player.countMark("fan_chihun") > count ? virtual : 0);
+    if (count > player.countMark("sst_chihun")) continue;
+    const available = attacks + (player.countMark("sst_chihun") > count ? virtual : 0);
     const extra = Math.max(0, Math.min(available, quota + count) - Math.min(attacks + virtual, quota));
     const defenseCost = player.hp <= 2 && player.countCards("h", { name: "shan" }) === 0 ? 1 : 0.3;
     const score = extra * 2 - count * defenseCost - (available < quota + count ? 2 : 0);
@@ -61,12 +61,12 @@ function fireValue(player, target, count) {
 }
 
 export default {
-  fan_chihun_gain: { audio: "ext:原神/audio/mavuika/skill:3" },
-  fan_chihun_overflow: { audio: "ext:原神/audio/mavuika/skill:2" },
-  fan_chihun_convert: { audio: "ext:原神/audio/mavuika/skill:2" },
-  fan_fentian_charge: { audio: "ext:原神/audio/mavuika/skill:2" },
-  fan_fentian_fire: { audio: "ext:原神/audio/mavuika/skill:3" },
-  fan_chihun: {
+  sst_chihun_gain: { audio: "ext:原神/audio/mavuika/skill:3" },
+  sst_chihun_overflow: { audio: "ext:原神/audio/mavuika/skill:2" },
+  sst_chihun_convert: { audio: "ext:原神/audio/mavuika/skill:2" },
+  sst_fentian_charge: { audio: "ext:原神/audio/mavuika/skill:2" },
+  sst_fentian_fire: { audio: "ext:原神/audio/mavuika/skill:3" },
+  sst_chihun: {
     audio: false,
     locked: false,
     marktext: "战",
@@ -80,16 +80,16 @@ export default {
     },
     async content(event, trigger, player) {
       if (!player.isIn()) return;
-      if (player.countMark("fan_chihun") >= 4) {
-        game.trySkillAudio("fan_chihun_overflow", player, true);
+      if (player.countMark("sst_chihun") >= 4) {
+        game.trySkillAudio("sst_chihun_overflow", player, true);
         await player.draw();
       } else {
-        const before = player.countMark("fan_chihun");
-        player.addMark("fan_chihun", 1);
-        if (player.countMark("fan_chihun") > before) game.trySkillAudio("fan_chihun_gain", player, true);
+        const before = player.countMark("sst_chihun");
+        player.addMark("sst_chihun", 1);
+        if (player.countMark("sst_chihun") > before) game.trySkillAudio("sst_chihun_gain", player, true);
       }
     },
-    group: "fan_chihun_use",
+    group: "sst_chihun_use",
     subSkill: {
       use: {
         audio: false,
@@ -155,11 +155,11 @@ export default {
                   event.result.bool = false;
                   return;
                 }
-                player.removeMark("fan_chihun", 1);
-                player.storage.fan_chihun_round = game.roundNumber;
-                player.addTempSkill("fan_chihun_used", { global: "roundStart" });
-                player.logSkill("fan_chihun");
-                game.trySkillAudio("fan_chihun_convert", player, true);
+                player.removeMark("sst_chihun", 1);
+                player.storage.sst_chihun_round = game.roundNumber;
+                player.addTempSkill("sst_chihun_used", { global: "roundStart" });
+                player.logSkill("sst_chihun");
+                game.trySkillAudio("sst_chihun_convert", player, true);
               },
             };
           },
@@ -175,28 +175,28 @@ export default {
       used: { charlotte: true },
     },
   },
-  fan_fentian: {
+  sst_fentian: {
     audio: false,
     locked: false,
     trigger: { player: "phaseUseBegin" },
     direct: true,
-    filter: (event, player) => player.countMark("fan_chihun") > 0,
+    filter: (event, player) => player.countMark("sst_chihun") > 0,
     async content(event, trigger, player) {
-      const choices = Array.from({ length: player.countMark("fan_chihun") }, (_, i) => String(i + 1));
+      const choices = Array.from({ length: player.countMark("sst_chihun") }, (_, i) => String(i + 1));
       const result = await player.chooseControl(...choices, "cancel2")
         .set("prompt", "焚天：选择移除的战意数")
         .set("prompt2", false)
         .set("ai", () => chargeChoice(player, choices)).forResult();
       if (result.control === "cancel2") return;
       const count = Number(result.control);
-      if (!player.isIn() || !Number.isInteger(count) || count < 1 || count > player.countMark("fan_chihun")) return;
-      player.logSkill("fan_fentian");
-      player.removeMark("fan_chihun", count);
-      player.addTempSkill("fan_fentian_buff", { player: "phaseUseAfter" });
-      player.addMark("fan_fentian_buff", count, false);
-      game.trySkillAudio("fan_fentian_charge", player, true);
+      if (!player.isIn() || !Number.isInteger(count) || count < 1 || count > player.countMark("sst_chihun")) return;
+      player.logSkill("sst_fentian");
+      player.removeMark("sst_chihun", count);
+      player.addTempSkill("sst_fentian_buff", { player: "phaseUseAfter" });
+      player.addMark("sst_fentian_buff", count, false);
+      game.trySkillAudio("sst_fentian_charge", player, true);
     },
-    group: "fan_fentian_end",
+    group: "sst_fentian_end",
     subSkill: {
       buff: {
         audio: false,
@@ -205,7 +205,7 @@ export default {
         intro: { content: "本出牌阶段【杀】的使用次数+#" },
         mod: {
           cardUsable(card, player, num) {
-            if (card.name === "sha") return num + player.countMark("fan_fentian_buff");
+            if (card.name === "sha") return num + player.countMark("sst_fentian_buff");
           },
         },
       },
@@ -218,20 +218,20 @@ export default {
         filter: (event, player) => phaseSha(player, event) > 0 && player.getCardUsable("sha") <= 0,
         async content(event, trigger, player) {
           const count = phaseSha(player, trigger);
-          const result = await player.chooseTarget(get.prompt("fan_fentian"),
+          const result = await player.chooseTarget(get.prompt("sst_fentian"),
             `对一名角色造成${count}点火焰伤害`, () => true)
             .set("ai", target => fireValue(player, target, count)).forResult();
           if (!result.bool) return;
           const target = result.targets[0];
           if (!player.isIn() || !target.isIn()) return;
-          player.logSkill("fan_fentian", target);
-          game.trySkillAudio("fan_fentian_fire", player, true);
+          player.logSkill("sst_fentian", target);
+          game.trySkillAudio("sst_fentian_fire", player, true);
           await target.damage(count, "fire", player);
         },
       },
     },
   },
-  fan_zailin: {
+  sst_zailin: {
     audio: "ext:原神/audio/mavuika/skill:3",
     logAudio: () => false,
     locked: false,
@@ -242,15 +242,15 @@ export default {
     skillAnimation: true,
     animationColor: "fire",
     trigger: { player: "dying" },
-    filter: (event, player) => !player.storage.fan_zailin && player.hasZhuSkill("fan_zailin"),
+    filter: (event, player) => !player.storage.sst_zailin && player.hasZhuSkill("sst_zailin"),
     check: (event, player) => game.countPlayer(target => target.group === "shu") > 0,
     async content(event, trigger, player) {
-      if (player.storage.fan_zailin || !player.isIn() || !player.hasZhuSkill("fan_zailin")) return;
+      if (player.storage.sst_zailin || !player.isIn() || !player.hasZhuSkill("sst_zailin")) return;
       const count = game.countPlayer(target => target.group === "shu");
-      player.awakenSkill("fan_zailin");
+      player.awakenSkill("sst_zailin");
       // X 在发动时取快照，先完整结算回复，再选择并逐个结算伤害。
       if (count > 0) {
-        game.trySkillAudio("fan_zailin", player, true);
+        game.trySkillAudio("sst_zailin", player, true);
         await player.recover(count);
       }
       if (!count || !player.isIn()) return;

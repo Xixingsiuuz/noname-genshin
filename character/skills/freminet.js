@@ -1,6 +1,6 @@
 import { game, ui, get } from "../../../../noname.js";
 export default {
- fan_shenqian: {
+ sst_shenqian: {
   audio: false, locked: false, forced: true,
   trigger: { player: "useCardToPlayered", target: "useCardToTargeted" },
   filter(event, player, name) { return name === "useCardToTargeted" || event.isFirstTarget; },

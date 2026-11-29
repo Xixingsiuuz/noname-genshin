@@ -7,7 +7,7 @@ const game = { trySkillAudio: (...args) => played.push(args), hasPlayer: f => ot
 const get = { attitude: () => 1, value: () => 3 };
 const ui = { selected: { buttons: [], targets: [] } };
 const skills = new Function("game", "get", "ui", source.replace(/^import .*;\r?\n/, "").replace("export default", "return"))(game, get, ui);
-const state = { marks: 0, history: [], stat: { fan_shenpan: 1 } };
+const state = { marks: 0, history: [], stat: { sst_shenpan: 1 } };
 const player = {
   countMark: () => state.marks,
   addMark: (_, n) => state.marks += n,
@@ -18,8 +18,8 @@ const player = {
   line() {}, logSkill() {},
 };
 const choice = result => ({ set() { return this; }, forResult: async () => result });
-const gain = skills.fan_yilong.subSkill.gain;
-const damage = skills.fan_yilong.subSkill.damage;
+const gain = skills.sst_yilong.subSkill.gain;
+const damage = skills.sst_yilong.subSkill.damage;
 const evt = { getg: p => p === others[0] ? [{}, {}, {}] : [{}], getParent: () => undefined, num: 3, source: others[0] };
 assert.ok(gain.filter(evt, player));
 await gain.content({}, evt, player);
@@ -63,29 +63,29 @@ for (const discarded of [true, false]) {
       assert.equal(opts.filterTarget(null, player, player), false);
       return choice({ bool: true, links: [num], targets: [target] });
     };
-    await skills.fan_shenpan.content({}, null, player);
+    await skills.sst_shenpan.content({}, null, player);
     assert.equal(state.marks, 9 - num);
     assert.deepEqual(calls, discarded ? ["choice"] : ["choice", "damage"]);
   }
 }
-state.history = [{ skill: "fan_shenpan", removed: 3 }, { skill: "fan_shenpan", removed: 2 }];
-assert.equal(skills.fan_leiyu.filter({}, player), false);
-state.history.push({ skill: "fan_shenpan", removed: 1 });
-assert.equal(skills.fan_leiyu.filter({}, player), true);
+state.history = [{ skill: "sst_shenpan", removed: 3 }, { skill: "sst_shenpan", removed: 2 }];
+assert.equal(skills.sst_leiyu.filter({}, player), false);
+state.history.push({ skill: "sst_shenpan", removed: 1 });
+assert.equal(skills.sst_leiyu.filter({}, player), true);
 const rewards = [];
 const recipient = { async gainMaxHp(n) { rewards.push(["max", n]); }, async recover(n) { rewards.push(["recover", n]); }, isIn: () => true };
 player.chooseTarget = () => choice({ bool: true, targets: [recipient] });
-await skills.fan_leiyu.content({}, null, player);
+await skills.sst_leiyu.content({}, null, player);
 assert.deepEqual(rewards, [["max", 1], ["recover", 1]]);
 player.chooseTarget = () => choice({ bool: false });
-await skills.fan_leiyu.content({}, null, player);
+await skills.sst_leiyu.content({}, null, player);
 assert.equal(rewards.length, 2);
 state.history = [];
-assert.equal(skills.fan_leiyu.filter({}, player), false);
+assert.equal(skills.sst_leiyu.filter({}, player), false);
 state.marks = 3;
 player.chooseButtonTarget = () => choice({ bool: false });
-await skills.fan_shenpan.content({}, null, player);
-assert.equal(state.stat.fan_shenpan, 0);
+await skills.sst_shenpan.content({}, null, player);
+assert.equal(state.stat.sst_shenpan, 0);
 assert.equal(state.marks, 3);
 assert.equal(state.history.length, 0);
 console.log("PASS: 遗龙按牌数/伤害计数与上限、阶段判断、审判弃牌/无来源伤害、取消退次、泪雨门槛与奖励");

@@ -34,24 +34,24 @@ lib.skill.rejiushi = { audio: 2 };
 const original = Audio.skill;
 const before = Object.fromEntries(Object.keys(lib.skill).map(id => [id, original.call(Audio, { skill: id }).fileList]));
 installSkillVoices(get);
-assert.equal(Audio.skill({ skill: "fan_bowu" }).textList.length, 4);
-assert.equal(Audio.skill({ skill: "fan_xunlin" }).textList.length, 6);
-assert.equal(Audio.skill({ skill: "fan_zhaohuan" }).textList.length, 18);
-assert.equal(Audio.skill({ skill: "fan_zhaohuan" }).fileList.length, 18);
-assert.deepEqual(skillVoiceGroups.fan_huanwu, ["fan_huanwu", "fan_huanwu_use_voice"]);
-for (const [skill, count] of [["fan_zhengyan", 5], ["fan_jipin", 4], ["fan_huanwu", 6], ["fan_miwen", 3], ["fan_wenbu", 3], ["fan_tongxuan", 3], ["fan_shiqi", 3]]) {
+assert.equal(Audio.skill({ skill: "sst_bowu" }).textList.length, 4);
+assert.equal(Audio.skill({ skill: "sst_xunlin" }).textList.length, 6);
+assert.equal(Audio.skill({ skill: "sst_zhaohuan" }).textList.length, 18);
+assert.equal(Audio.skill({ skill: "sst_zhaohuan" }).fileList.length, 18);
+assert.deepEqual(skillVoiceGroups.sst_huanwu, ["sst_huanwu", "sst_huanwu_use_voice"]);
+for (const [skill, count] of [["sst_zhengyan", 5], ["sst_jipin", 4], ["sst_huanwu", 6], ["sst_miwen", 3], ["sst_wenbu", 3], ["sst_tongxuan", 3], ["sst_shiqi", 3]]) {
   assert.equal(Audio.skill({ skill }).fileList.length, count, skill + " detail pool count");
   assert.equal(Audio.skill({ skill }).textList.length, count, skill + " detail subtitle count");
 }
-for (const [id, count] of [["fan_huaqiu", 5], ["fan_wenshou", 8], ["fan_huanjing", 3]]) {
+for (const [id, count] of [["sst_huaqiu", 5], ["sst_wenshou", 8], ["sst_huanjing", 3]]) {
   assert.equal(Audio.skill({ skill: id }).fileList.length, count, id + " preview count");
   assert.ok(!Audio.skill({ skill: id }).textList.includes("此技能暂无语音。"));
 }
-assert.deepEqual(Audio.skill({ skill: "fan_lanyin" }).textList, ["此技能暂无语音。"]);
-assert.deepEqual(skillVoiceGroups.fan_yinyou, ["fan_yinyou"]);
-assert.deepEqual(skillVoiceGroups.fan_qingzhan, ["fan_qingzhan", "fan_qingzhan_success"]);
-assert.deepEqual(skillVoiceGroups.fan_songshi, ["fan_songshi_voice"]);
-for (const [id, count] of [["fan_yinyou", 3], ["fan_qingzhan", 4], ["fan_jiushi", 2], ["fan_songshi", 3], ["fan_bowen", 7], ["fan_shizhi", 5]]) {
+assert.deepEqual(Audio.skill({ skill: "sst_lanyin" }).textList, ["此技能暂无语音。"]);
+assert.deepEqual(skillVoiceGroups.sst_yinyou, ["sst_yinyou"]);
+assert.deepEqual(skillVoiceGroups.sst_qingzhan, ["sst_qingzhan", "sst_qingzhan_success"]);
+assert.deepEqual(skillVoiceGroups.sst_songshi, ["sst_songshi_voice"]);
+for (const [id, count] of [["sst_yinyou", 3], ["sst_qingzhan", 4], ["sst_jiushi", 2], ["sst_songshi", 3], ["sst_bowen", 7], ["sst_shizhi", 5]]) {
   assert.equal(Audio.skill({skill:id}).textList.length, count);
   assert(!Audio.skill({skill:id}).textList.includes("此技能暂无语音。"));
 }
@@ -88,7 +88,7 @@ for (const [id, files] of Object.entries(before)) {
 }
 const characters = loadedCharacters;
 for (const role of [...roles, "alhaitham", "venti", "linnea"]) {
-  const characterId = role === "zhongli_rework" ? "fan_re_zhongli" : "fan_" + role;
+  const characterId = role === "zhongli_rework" ? "sst_re_zhongli" : "sst_" + role;
   for (const id of characters[characterId][3]) assert(id in skillVoiceGroups, role + ":" + id);
   const die = characters[characterId][4].find(tag => tag.startsWith("die:"));
   if (die) {
@@ -96,47 +96,47 @@ for (const role of [...roles, "alhaitham", "venti", "linnea"]) {
     assert.equal(audio.textList.length, audio.fileList.length, role + " death subtitles");
   }
 }
-assert.deepEqual(Audio.skill({ skill: "fan_zhenyue" }).fileList, []);
-assert.equal(Audio.skill({skill:'fan_yanjian'}).fileList.length,8);
-assert.equal(Audio.skill({skill:'fan_yanjian'}).textList.filter(line=>line==='黄毛小儿！').length,1);
-assert(!Audio.skill({skill:'fan_yanjian'}).fileList.some(file=>file.includes('fan_yanjian_full_damage3')));
-assert(original.call(Audio,{skill:'fan_yanjian_full_damage',args:[]}).textList.includes('黄毛小儿！'));
-assert.deepEqual(Audio.skill({ skill: "fan_sanxiang" }).textList, ["此技能暂无语音。"]);
-for (const [skill, voice] of [["fan_yunjian", "fan_sanxiang_leave_yun"],
-  ["fan_yanjian", "fan_sanxiang_leave_yan"], ["fan_renjian", "fan_sanxiang_leave_ren"]]) {
+assert.deepEqual(Audio.skill({ skill: "sst_zhenyue" }).fileList, []);
+assert.equal(Audio.skill({skill:'sst_yanjian'}).fileList.length,8);
+assert.equal(Audio.skill({skill:'sst_yanjian'}).textList.filter(line=>line==='黄毛小儿！').length,1);
+assert(!Audio.skill({skill:'sst_yanjian'}).fileList.some(file=>file.includes('sst_yanjian_full_damage3')));
+assert(original.call(Audio,{skill:'sst_yanjian_full_damage',args:[]}).textList.includes('黄毛小儿！'));
+assert.deepEqual(Audio.skill({ skill: "sst_sanxiang" }).textList, ["此技能暂无语音。"]);
+for (const [skill, voice] of [["sst_yunjian", "sst_sanxiang_leave_yun"],
+  ["sst_yanjian", "sst_sanxiang_leave_yan"], ["sst_renjian", "sst_sanxiang_leave_ren"]]) {
   for (const line of original.call(Audio, { skill: voice }).textList) {
     assert(Audio.skill({ skill }).textList.includes(line), skill + " includes its form farewell");
-    for (const other of ["fan_yunjian", "fan_yanjian", "fan_renjian"].filter(id => id !== skill)) {
+    for (const other of ["sst_yunjian", "sst_yanjian", "sst_renjian"].filter(id => id !== skill)) {
       assert(!Audio.skill({ skill: other }).textList.includes(line), other + " excludes another form's farewell");
     }
   }
 }
-assert.deepEqual(Audio.skill({ skill: "fan_langhua", info: false }).textList, []);
-assert("fan_shanyao" in skillVoiceGroups, "Furina now has audio");
+assert.deepEqual(Audio.skill({ skill: "sst_langhua", info: false }).textList, []);
+assert("sst_shanyao" in skillVoiceGroups, "Furina now has audio");
 console.log(`PASS: native Audio detail text for ${Object.keys(skillVoiceGroups).length} skills across ${roles.length + 1} characters; branch/death subtitles, silent skills, idempotence and unchanged playback (no live UI test).`);
 
 
 
-for (const [skill, count] of Object.entries({fan_shanyao_loss:3,fan_shanyao_heal:3,fan_shanyao_loss_success:5,fan_shanyao_heal_success:5,fan_huanyan:3,fan_zhongyu_guard:2,fan_zhongyu_success:1,fan_zhongyu_failure:1,fan_duqi:2})) {
+for (const [skill, count] of Object.entries({sst_shanyao_loss:3,sst_shanyao_heal:3,sst_shanyao_loss_success:5,sst_shanyao_heal_success:5,sst_huanyan:3,sst_zhongyu_guard:2,sst_zhongyu_success:1,sst_zhongyu_failure:1,sst_duqi:2})) {
  assert.equal(Audio.skill({skill,args:[]}).fileList.length,count,skill+' actual pool');
 }
 console.log('PASS: Furina native audio pool sizes');
 
-assert.deepEqual(Audio.skill({skill:"fan_pianzhuan"}).textList.slice(4),["嘿！","呀！","哈！"]);
-assert.equal(Audio.skill({skill:"fan_pianzhuan"}).textList.length,7);
-assert.equal(original.call(Audio,{skill:"fan_pianzhuan_guard_voice"}).fileList.length,3,"hidden detail voices remain playable");
+assert.deepEqual(Audio.skill({skill:"sst_pianzhuan"}).textList.slice(4),["嘿！","呀！","哈！"]);
+assert.equal(Audio.skill({skill:"sst_pianzhuan"}).textList.length,7);
+assert.equal(original.call(Audio,{skill:"sst_pianzhuan_guard_voice"}).fileList.length,3,"hidden detail voices remain playable");
 
 // Native Audio regression: logAudio suppression requires an explicit args array.
-for (const id of ["fan_baie", "fan_huohua", "fan_taopao"]) {
+for (const id of ["sst_baie", "sst_huohua", "sst_taopao"]) {
   assert(original.call(Audio, {skill: id}).fileList.length > 0, id + " manual pool stays playable");
   assert.deepEqual(original.call(Audio, {skill: id, args: []}).fileList, [], id + " explicit log args suppress duplicate playback");
 }
 for (const [path, call] of [
-  ["albedo", 'player.logSkill("fan_baie", target, null, null, []);'],
+  ["albedo", 'player.logSkill("sst_baie", target, null, null, []);'],
   ["klee", 'owner.logSkill(skill, targets, null, null, []);'],
-  ["klee", 'player.logSkill("fan_taopao", target, null, null, []);'],
+  ["klee", 'player.logSkill("sst_taopao", target, null, null, []);'],
 ]) assert(read("character/skills/" + path + ".js").includes(call), path + " passes explicit suppression args");
 console.log("PASS: Albedo and Klee native log/manual audio deduplication; manual pools retained.");
 
-assert.deepEqual(original.call(Audio, {skill: "fan_ruyue"}).fileList, [], "Arlecchino main log is already silent");
+assert.deepEqual(original.call(Audio, {skill: "sst_ruyue"}).fileList, [], "Arlecchino main log is already silent");
 

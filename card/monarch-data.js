@@ -1,9 +1,9 @@
-export const monarchFaces={fan_fanshenzhidiwang:["spade",13],fan_tiandi:["spade",8],fan_xiedi:["spade",6],fan_yuanxiedi:["spade",8],fan_diwanglingyu:["spade",1]};
+export const monarchFaces={sst_fanshenzhidiwang:["spade",13],sst_tiandi:["spade",8],sst_xiedi:["spade",6],sst_yuanxiedi:["spade",8],sst_diwanglingyu:["spade",1]};
 function roll(random){const n=random();if(!Number.isFinite(n)||n<0||n>=1)throw new RangeError("随机数须在[0,1)内");return n;}
 export function sampleMonarch(random=Math.random){
  const count=roll(random)<.5?2:3,result=[];
  for(let i=0;i<count;i++)result.push({source:"pile",name:roll(random)<2/3?"sha":"guohe"});
- for(let i=count;i<5;i++){let name=["fan_tiandi","fan_xiedi","fan_diwanglingyu"][Math.floor(roll(random)*3)];if(name==="fan_xiedi"&&roll(random)<1/3)name="fan_yuanxiedi";result.push({source:"derived",name});}
+ for(let i=count;i<5;i++){let name=["sst_tiandi","sst_xiedi","sst_diwanglingyu"][Math.floor(roll(random)*3)];if(name==="sst_xiedi"&&roll(random)<1/3)name="sst_yuanxiedi";result.push({source:"derived",name});}
  return result;
 }
 // 不移动任何实体牌：先不放回抽牌名，再在该牌名中均匀抽一张。

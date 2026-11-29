@@ -1,11 +1,11 @@
 import { game, get, lib, _status } from "../../../../noname.js";
 
 export default {
-  fan_guiwang_damage: { audio: "ext:原神/audio/itto/skill:true" },
-  fan_guiwang_hurt: { audio: "ext:原神/audio/itto/skill:2" },
-  fan_guiwang_move: { audio: ["ext:原神/audio/itto/skill/fan_guiwang_move1.ogg", "ext:原神/audio/itto/skill/fan_guiwang_move2.ogg"] },
-  fan_yongyi_lose: { audio: "ext:原神/audio/itto/skill:3" },
-  fan_guiwang: {
+  sst_guiwang_damage: { audio: "ext:原神/audio/itto/skill:true" },
+  sst_guiwang_hurt: { audio: "ext:原神/audio/itto/skill:2" },
+  sst_guiwang_move: { audio: ["ext:原神/audio/itto/skill/sst_guiwang_move1.ogg", "ext:原神/audio/itto/skill/sst_guiwang_move2.ogg"] },
+  sst_yongyi_lose: { audio: "ext:原神/audio/itto/skill:3" },
+  sst_guiwang: {
     audio: "ext:原神/audio/itto/skill:2",
     logAudio: () => false,
     chargeSkill: 5,
@@ -21,7 +21,7 @@ export default {
         player.addCharge(1);
         // 读取实际触发分支，兼容自伤时分别触发受伤与伤害来源的情况。
         if (player.countCharge() > chargeBefore) {
-          speak(event.triggername === "damageSource" ? "fan_guiwang_damage" : "fan_guiwang_hurt");
+          speak(event.triggername === "damageSource" ? "sst_guiwang_damage" : "sst_guiwang_hurt");
         }
         const movable = player.canMoveCard(null, true);
         const full = () => player.countCharge() > 0 && player.countCharge() >= player.getMaxCharge();
@@ -38,13 +38,13 @@ export default {
           .forResult();
         const choice = links?.[0];
         if (choice === "背水" && (!full() || !player.canMoveCard(null, true))) continue;
-        if (choice === "背水") speak("fan_guiwang");
+        if (choice === "背水") speak("sst_guiwang");
         if (choice === "摸牌" || choice === "背水") await player.draw();
         if ((choice === "移动装备" || choice === "背水") && player.isIn() && player.canMoveCard(null, true)) {
           const move = player.moveCard({ nojudge: true, forced: true, prompt: "鬼王：移动一张装备牌" });
           // 原生 moveCard 在最终选牌确认后创建 equip 子事件；此时尚未执行装备效果。
           move.pushHandler("onNextEquip", (equip, { state }) => {
-            if (state === "begin") speak("fan_guiwang_move");
+            if (state === "begin") speak("sst_guiwang_move");
           });
           await move;
         }
@@ -62,7 +62,7 @@ export default {
       }
     },
   },
-  fan_yongyi: {
+  sst_yongyi: {
     audio: "ext:原神/audio/itto/skill:4",
     logAudio: () => false,
     enable: "phaseUse",
@@ -77,21 +77,21 @@ export default {
       let announced = false;
       compare.pushHandler("onNextShowCards", (show, { state }) => {
         if (state === "begin" && !announced) {
-          game.trySkillAudio("fan_yongyi", player, true);
+          game.trySkillAudio("sst_yongyi", player, true);
           announced = true;
         }
       });
       const result = await compare.forResult();
       // 平局双方均没赢，次数在惩罚（可能引发嵌套伤害）前返还。
-      if (!result.bool) player.getStat("skill").fan_yongyi--;
+      if (!result.bool) player.getStat("skill").sst_yongyi--;
       if (result.cancelled || typeof result.num1 !== "number" || typeof result.num2 !== "number") return;
-      if (!result.bool) game.trySkillAudio("fan_yongyi_lose", player, true);
+      if (!result.bool) game.trySkillAudio("sst_yongyi_lose", player, true);
       const losers = result.num1 === result.num2 ? [player, target] : [result.bool ? target : player];
       losers.sortBySeat(_status.currentPhase || player);
       for (const loser of losers) {
         if (!loser.isIn()) continue;
         const other = loser === player ? target : player;
-        const canDiscard = loser.countCards("e", card => lib.filter.cardDiscardable(card, loser, "fan_yongyi")) > 0;
+        const canDiscard = loser.countCards("e", card => lib.filter.cardDiscardable(card, loser, "sst_yongyi")) > 0;
         let discard = false;
         if (canDiscard) discard = (await loser.chooseControl("弃置装备", "受到伤害")
           .set("prompt", "勇仪：选择一项").set("prompt2", false).set("ai", () => "弃置装备").forResult()).control === "弃置装备";

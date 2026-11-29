@@ -5,7 +5,7 @@ Array.prototype.randomGet=function(){return this[0];};
 Array.prototype.add=function(x){if(!this.includes(x))this.push(x);return this;};
 Array.prototype.remove=function(x){const i=this.indexOf(x);if(i>=0)this.splice(i,1);return this;};
 const characters=new Function(read('../character/character.js').replace('export default','return'))();
-assert.deepEqual(characters.fan_qiqi.slice(0,4),['female','wei','3/3/3',['fan_due','fan_huihai']]);
+assert.deepEqual(characters.sst_qiqi.slice(0,4),['female','wei','3/3/3',['sst_due','sst_huihai']]);
 assert(read('../character/skill.js').includes('...qiqiSkills'));
 const trace=[];let yes=true;
 const status={_rest_return:{},dying:[]};
@@ -48,7 +48,7 @@ function actor(id){const classes=new Set();return {id,playerid:id,hp:0,maxHp:3,s
  dieAfter(){trace.push(['modeResult',this.id]);},dieAfter2(){trace.push(['modeReward',this.id]);},
  };}
 let q,a;
-function reset(){trace.length=0;yes=true;status._rest_return={};status.dying=[];q=actor('q');a=actor('a');q.hp=3;q.mounted.add('fan_huihai');game.players=[q,a];game.dead=[];
+function reset(){trace.length=0;yes=true;status._rest_return={};status.dying=[];q=actor('q');a=actor('a');q.hp=3;q.mounted.add('sst_huihai');game.players=[q,a];game.dead=[];
  for(const [p,other] of [[q,a],[a,q]])p.previous=p.next=p.previousSeat=p.nextSeat=other;
  status.roundStart=q;}
 async function dispatch(name,event){
@@ -64,28 +64,28 @@ async function dispatch(name,event){
 }
 async function death(target){const event={player:target,excludeMark:[],getParent:()=>({name:'dying'}),trigger:async n=>dispatch(n,event),cancel(){this.cancelled=true;}};
  await dispatch('dieBefore',event);if(!event.cancelled){for(const step of dieSteps)await step(event,null,target);await dispatch('dieAfter',event);}return event;}
-reset();let e=await death(a);assert(e.reserveOut);assert(q.storage.fan_huihai_used);assert(a.isRest());assert.equal(a.cards.length,0);
+reset();let e=await death(a);assert(e.reserveOut);assert(q.storage.sst_huihai_used);assert(a.isRest());assert.equal(a.cards.length,0);
 assert(!trace.some(t=>t[0]==='modeResult'||t[0]==='modeReward'||t[0]==='deathAudio'));
-assert.equal(trace.filter(t=>t[0]==='fan_huihai_voice1').length,1);assert.equal(status._rest_return.a.count,1);
-assert(!skills.fan_huihai.filter({player:q},q));
-assert.equal(skills.fan_huihai.locked,false);
+assert.equal(trace.filter(t=>t[0]==='sst_huihai_voice1').length,1);assert.equal(status._rest_return.a.count,1);
+assert(!skills.sst_huihai.filter({player:q},q));
+assert.equal(skills.sst_huihai.locked,false);
 // Owner loss and departure do not cancel the granted return effect.
 q.mounted.clear();q.classList.add('out');await dispatch('phaseBefore',{player:q});assert(a.isRest());
 await dispatch('phaseBefore',{player:a,skill:'extra'});assert(a.isRest());
 await dispatch('phaseBefore',{player:a});assert(a.isIn());assert.equal(a.hp,2);assert.equal(a.cards.length,2);
-assert(!a.hasSkill('fan_huihai_rest'));assert(!a.storage.fan_huihai_rest);
+assert(!a.hasSkill('sst_huihai_rest'));assert(!a.storage.sst_huihai_rest);
 assert.deepEqual(trace.at(-1),['draw','a',2,2]);await dispatch('restEnd',{player:a});assert.equal(a.cards.length,2);
 // Self rescue retains the spent limited state through death, rest and revival.
 reset();e=await death(q);assert(e.reserveOut);assert(q.isRest());assert.equal(status.roundStart,q);
-await dispatch('phaseBefore',{player:q});assert(q.isIn());assert.equal(q.hp,2);assert(q.storage.fan_huihai_used);assert.equal(q.cards.length,2);
+await dispatch('phaseBefore',{player:q});assert(q.isIn());assert.equal(q.hp,2);assert(q.storage.sst_huihai_used);assert.equal(q.cards.length,2);
 // Cancel: native mode result/reward and three-way native death routing remain enabled.
-reset();yes=false;e=await death(a);assert(!e.reserveOut);assert(a.isDead());assert(!q.storage.fan_huihai_used);
+reset();yes=false;e=await death(a);assert(!e.reserveOut);assert(a.isDead());assert(!q.storage.sst_huihai_used);
 assert(trace.some(t=>t[0]==='modeResult'));assert(trace.some(t=>t[0]==='modeReward'));assert(trace.some(t=>t[0]==='deathAudio'));
-assert(!trace.some(t=>t[0]==='fan_huihai_voice1'));assert.equal(a.cards.length,0);
+assert(!trace.some(t=>t[0]==='sst_huihai_voice1'));assert.equal(a.cards.length,0);
 // Enemy AI declines; self AI accepts. Reserved native rests are not stolen.
 reset();a.friend=-4;yes=false;await death(a);assert(trace.some(t=>t[0]==='AI'&&t[1]===false));
-reset();assert(!skills.fan_huihai.filter({player:a,reserveOut:true,getParent:()=>({})},q));
-assert(!skills.fan_huihai.filter({player:a,getParent:()=>({name:'giveup'})},q));
+reset();assert(!skills.sst_huihai.filter({player:a,reserveOut:true,getParent:()=>({})},q));
+assert(!skills.sst_huihai.filter({player:a,getParent:()=>({name:'giveup'})},q));
 // Rest immunity follows mbmowang; a nested death cannot destroy the reservation.
 reset();await death(a);e=await death(a);assert(e.cancelled);assert(a.isRest());
 // HP adjustment obeys the current upper limit and does not increase max HP.
@@ -93,15 +93,15 @@ a.maxHp=1;await dispatch('phaseBefore',{player:a});assert.equal(a.hp,1);assert.e
 // Real native death mark cleanup is enabled (reserveDead:false). Keep only the
 // existing talisman, for both self and ally rescues; never recreate after return.
 for(const self of [false,true]){
- reset();const target=self?q:a;target.addSkill('fan_due_zhenfu');target.markSkill('unrelated');
- const mark=target.marks.fan_due_zhenfu;
- e=await death(target);assert.deepEqual(e.excludeMark,['fan_due_zhenfu']);
- assert.equal(target.marks.fan_due_zhenfu,mark);assert(!target.marks.unrelated);assert(target.hasSkill('fan_due_zhenfu'));
- await dispatch('damageSource',{source:target,num:1});assert(target.hasSkill('fan_due_zhenfu'),'rest disables ordinary triggers');
- await dispatch('phaseBefore',{player:target});assert.equal(target.marks.fan_due_zhenfu,mark);assert.equal(target.hp,2);
- await dispatch('damageSource',{source:target,num:1});assert.equal(target.hp,3);assert(!target.hasSkill('fan_due_zhenfu'));assert(!target.marks.fan_due_zhenfu);
+ reset();const target=self?q:a;target.addSkill('sst_due_zhenfu');target.markSkill('unrelated');
+ const mark=target.marks.sst_due_zhenfu;
+ e=await death(target);assert.deepEqual(e.excludeMark,['sst_due_zhenfu']);
+ assert.equal(target.marks.sst_due_zhenfu,mark);assert(!target.marks.unrelated);assert(target.hasSkill('sst_due_zhenfu'));
+ await dispatch('damageSource',{source:target,num:1});assert(target.hasSkill('sst_due_zhenfu'),'rest disables ordinary triggers');
+ await dispatch('phaseBefore',{player:target});assert.equal(target.marks.sst_due_zhenfu,mark);assert.equal(target.hp,2);
+ await dispatch('damageSource',{source:target,num:1});assert.equal(target.hp,3);assert(!target.hasSkill('sst_due_zhenfu'));assert(!target.marks.sst_due_zhenfu);
  const heals=trace.filter(t=>t[0]==='recover').length;await dispatch('damageSource',{source:target,num:1});assert.equal(trace.filter(t=>t[0]==='recover').length,heals);
 }
-reset();e=await death(a);assert.deepEqual(e.excludeMark,[]);assert(!a.marks.fan_due_zhenfu,'no talisman is created');
-reset();a.addSkill('fan_due_zhenfu');yes=false;e=await death(a);assert.deepEqual(e.excludeMark,[]);assert(!a.marks.fan_due_zhenfu,'declining does not exempt normal cleanup');
+reset();e=await death(a);assert.deepEqual(e.excludeMark,[]);assert(!a.marks.sst_due_zhenfu,'no talisman is created');
+reset();a.addSkill('sst_due_zhenfu');yes=false;e=await death(a);assert.deepEqual(e.excludeMark,[]);assert(!a.marks.sst_due_zhenfu,'declining does not exempt normal cleanup');
 console.log('PASS Qiqi Huihai: actual native die/rest/restEnd/revive/return bodies, mounted triggers, self/ally/cancel/enemy AI, native mode bypass, cleanup, extra-turn exclusion, independent return, limited state, low max HP. Harness simulation, not a game session.');

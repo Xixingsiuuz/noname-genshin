@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 const read = name => readFileSync(new URL("../card/" + name + ".js", import.meta.url), "utf8")
   .replace(/^import[^\n]*\n/gm, "").replace(/^export /gm, "");
 const sounds = [];
-const lib = { config: { background_audio: true }, card: { derived: { derivation: "fan_cyno" } } };
+const lib = { config: { background_audio: true }, card: { derived: { derivation: "sst_cyno" } } };
 const skill = new Function("game", "lib", read("cyno-sound") + ";return cynoSoundSkill;")({
   playAudio: (directory, name) => sounds.push(name),
 }, lib);
@@ -25,10 +25,10 @@ assert(skill.filter(use, null, "useCard1"));
 await run({ triggername: "useCard1" }, use);
 await run({ triggername: "useCard1" }, use);
 assert(!skill.filter({ ...use }, null, "useCard1"));
-const cosmicUse = { card: { name: "fan_yuzhouyaobian" }, player: { getHistory: () => [] } };
+const cosmicUse = { card: { name: "sst_yuzhouyaobian" }, player: { getHistory: () => [] } };
 assert(skill.filter(cosmicUse, null, "useCard1"));
 await run({ triggername: "useCard1" }, cosmicUse);
-const conversion = { skill: "fan_kaiyiya_shan", player: { getVCards: () => [] } };
+const conversion = { skill: "sst_kaiyiya_shan", player: { getVCards: () => [] } };
 assert(skill.filter(conversion, null, "respond"));
 await run({ triggername: "respond" }, conversion);
 const neutralized = { card: { name: "derived" } };
@@ -46,13 +46,13 @@ const trains = new Function("playCynoSound", "game", read("trains") + ";return t
 );
 const target = { isIn: () => true, async damage() { played.push("damage"); } };
 const player = { isIn: () => true, inRange: () => true, getEquip: () => turret };
-const turret = { name: "fan_paotalieche" };
-for (const id of ["fan_paotalieche_shoot", "fan_potianjuai_shoot"]) {
+const turret = { name: "sst_paotalieche" };
+for (const id of ["sst_paotalieche_shoot", "sst_potianjuai_shoot"]) {
   await trains[id].content({ targets: [target] }, null, player);
   assert.deepEqual(played.splice(0), ["attack", "explode", "damage"]);
 }
 const range = [1, 1];
-trains.fan_potianjuai_targets.mod.selectTarget({ name: "sha" }, player, range);
+trains.sst_potianjuai_targets.mod.selectTarget({ name: "sha" }, player, range);
 assert.equal(range[1], Infinity);
 assert.deepEqual(played, []);
 console.log("PASS 赛诺卡牌音效：手牌来源、重复触发、转化、无效、静音与列车开炮");

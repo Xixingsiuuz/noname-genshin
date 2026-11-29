@@ -3,7 +3,7 @@ import { duck, duckOf, canReceiveDuck } from "../../card/aino.js";
 
 const fieldDuck = () => game.findPlayer(player => duckOf(player));
 const cost = (player, target) => Math.max(1, get.distance(player, target));
-const canPay = (card, player) => lib.filter.cardDiscardable(card, player, "fan_chongya");
+const canPay = (card, player) => lib.filter.cardDiscardable(card, player, "sst_chongya");
 
 const inDiscardPile = card => !card._selfDestroyed && get.position(card, true) === "d";
 
@@ -50,7 +50,7 @@ function discardedEquips(event) {
 }
 
 export default {
-  fan_miaoxie: {
+  sst_miaoxie: {
     trigger: { global: ["loseAfter", "loseAsyncAfter"] },
     forced: true,
     locked: false,
@@ -59,7 +59,7 @@ export default {
       await player.draw(discardedEquips(trigger).length);
     },
   },
-  fan_chongya: {
+  sst_chongya: {
     locked: true,
     trigger: { player: "phaseZhunbeiBegin" },
     forced: true,
@@ -69,7 +69,7 @@ export default {
         await player.equip(game.createCard(duck, "spade", 5));
       }
     },
-    group: "fan_chongya_move",
+    group: "sst_chongya_move",
     subSkill: {
       move: {
         locked: true,

@@ -56,9 +56,9 @@ for (const [id,info] of Object.entries(skills)) for (const [sub,skill] of Object
 const brokenSkills = new Function("game","get","lib","ui","_status",source.replace(/^import .*;\r?\n/gm,"")
   .replace("async content(event, trigger, player) { snapshot(trigger, player); }", "content(event, trigger, player) { snapshot(trigger, player); }")
   .replace("export default","return"))(game,get,lib,ui,status);
-await assert.rejects(compiledContent(brokenSkills.fan_huohua.subSkill.record.content,{}, {}, {isDead:()=>false,isOut:()=>false}),
+await assert.rejects(compiledContent(brokenSkills.sst_huohua.subSkill.record.content,{}, {}, {isDead:()=>false,isOut:()=>false}),
   error=>error instanceof ReferenceError && /snapshot is not defined/.test(error.message));
-assert.equal(compiler.compile(skills.fan_huohua.subSkill.record.content).type,"async");
+assert.equal(compiler.compile(skills.sst_huohua.subSkill.record.content).type,"async");
 const engine = read("../../../noname/library/element/player.js");
 const damageBody = engine.slice(engine.indexOf("  damage(params) {"), engine.indexOf("\n  recover(params) {"));
 const nativeDamage = new Function("game","get","lib","_status","return ({"+damageBody+"}).damage")(game,get,lib,status);
@@ -130,76 +130,76 @@ async function processDamage(evt, afterDamage) {
   status.event=before;
 }
 let {klee,a,b,c,d}=setup();
-klee.skills=["fan_huohua"];
+klee.skills=["sst_huohua"];
 let use={name:"useCard",player:klee,card:{name:"sha"},getParent:()=>null};
 await processDamage(damageEvent(use,b));
 assert.deepEqual(hits.map(h=>h[0]),["b","c","a"],"neighbors resolve from current phase seat");
 assert.deepEqual(hits.slice(1).map(h=>h[1]),[undefined,undefined],"native damage nocard prevents inheritance");
-assert.deepEqual(sounds,["fan_huohua_blast"],"one voice for both neighbors");
+assert.deepEqual(sounds,["sst_huohua_blast"],"one voice for both neighbors");
 sounds.length=0;await processDamage(damageEvent(use,b,klee,2));assert.equal(sounds.length,1,"multi-point damage still one trigger");
 await processDamage(damageEvent(use,b));assert.equal(sounds.length,2,"independent damage triggers may speak again");
 sounds.length=0;await processDamage(damageEvent(use,b,klee,0));assert.equal(sounds.length,0);
 await processDamage(damageEvent(use,klee));assert.equal(sounds.length,0,"own sha damaging self excluded");
-({klee,a,b,c,d}=setup());klee.skills=["fan_huohua"];
+({klee,a,b,c,d}=setup());klee.skills=["sst_huohua"];
 use={name:"useCard",player:klee,card:{name:"sha",nature:"fire"},getParent:()=>null};
 a.linked=c.linked=true;
 await processDamage({...damageEvent(use,a),nature:"fire"});
 assert.equal(sounds.length,2,"direct and native chain damage each splash once");
 assert.equal(hits.filter(h=>h[1]==="sha").length,2);
 // 溅射先命中横置邻居，抢先引发技能伤害传导，不能将其误认为杀。
-({klee,a,b,c,d}=setup());klee.skills=["fan_huohua"];
+({klee,a,b,c,d}=setup());klee.skills=["sst_huohua"];
 use={name:"useCard",player:klee,card:{name:"sha",nature:"fire"},getParent:()=>null};
 a.linked=b.linked=c.linked=true;
 await processDamage({...damageEvent(use,a),nature:"fire"});
 assert.equal(sounds.length,1);assert.equal(hits.filter(h=>h[1]==="sha").length,1);
 // 致死时保留已扣血时的邻居；首个溅射导致另一邻居离场时跳过。
-({klee,a,b,c,d}=setup());klee.skills=["fan_huohua"];
+({klee,a,b,c,d}=setup());klee.skills=["sst_huohua"];
 use={name:"useCard",player:klee,card:{name:"sha"},getParent:()=>null};
 onHit=evt=>{if(evt.player===c)a.alive=false};
 await processDamage(damageEvent(use,b),()=>{b.alive=false;b.prev=d;b.next=d});
 assert.deepEqual(hits.map(h=>h[0]),["b","c"]);
 // 转移操作同屏支持先目标后牌，以及取消、支付失败。
-({klee,a,b,c,d}=setup());klee.skills=["fan_taopao"];
+({klee,a,b,c,d}=setup());klee.skills=["sst_taopao"];
 use={name:"useCard",player:d,card:{name:"sha",nature:"fire"},targets:[klee,c],triggeredTargets2:[klee],getParent:()=>null};
 let trigger={name:"useCardToTarget",player:d,card:use.card,getParent:()=>use};
 const cost={physical:true,value:3};klee.cards=[cost];choice={bool:false};
-assert(skills.fan_taopao.filter(trigger,klee));
-a.range=b.range=false;assert(!skills.fan_taopao.filter(trigger,klee),"no eligible target rejects activation");delete a.range;delete b.range;
-await compiledContent(skills.fan_taopao.content,{},trigger,klee);assert.equal(sounds.length,0);
+assert(skills.sst_taopao.filter(trigger,klee));
+a.range=b.range=false;assert(!skills.sst_taopao.filter(trigger,klee),"no eligible target rejects activation");delete a.range;delete b.range;
+await compiledContent(skills.sst_taopao.content,{},trigger,klee);assert.equal(sounds.length,0);
 ui.selected.cards=[];ui.selected.targets=[a];assert(options.filterTarget(null,klee,a));assert(!options.filterOk());
 ui.selected.cards=[cost];assert(options.filterOk());ui.selected.targets=[];assert(!options.filterOk());
 assert(!options.filterTarget(null,klee,c));assert(!options.filterTarget(null,klee,d));
 choice={bool:true,cards:[cost],targets:[a]};payment=false;
-await compiledContent(skills.fan_taopao.content,{},trigger,klee);assert.deepEqual(use.targets,[klee,c]);assert.equal(sounds.length,0);
-payment=true;await compiledContent(skills.fan_taopao.content,{},trigger,klee);
-assert.deepEqual(use.targets,[a,c]);assert.deepEqual(sounds,["fan_taopao"]);assert(klee.skills.includes("fan_taopao_effect"));
-assert(!skills.fan_taopao.filter(trigger,klee),"actual cost consumed");
+await compiledContent(skills.sst_taopao.content,{},trigger,klee);assert.deepEqual(use.targets,[klee,c]);assert.equal(sounds.length,0);
+payment=true;await compiledContent(skills.sst_taopao.content,{},trigger,klee);
+assert.deepEqual(use.targets,[a,c]);assert.deepEqual(sounds,["sst_taopao"]);assert(klee.skills.includes("sst_taopao_effect"));
+assert(!skills.sst_taopao.filter(trigger,klee),"actual cost consumed");
 // 原技能暂时失效不撤销已经赋予此杀的效果。
-klee.skills.remove("fan_taopao");a.linked=c.linked=true;
+klee.skills.remove("sst_taopao");a.linked=c.linked=true;
 await processDamage({...damageEvent(use,a,d),nature:"fire"});
-assert.equal(sounds.filter(id=>id==="fan_huohua_blast").length,2);
+assert.equal(sounds.filter(id=>id==="sst_huohua_blast").length,2);
 const nested={name:"useCard",player:d,card:use.card,getParent:()=>use};
 const count=sounds.length;await processDamage(damageEvent(nested,b,d));assert.equal(sounds.length,count,"nested use of same card is distinct");
-await dispatch("useCardAfter",nested);assert(klee.skills.includes("fan_taopao_effect"));
-await dispatch("useCardAfter",use);assert(!klee.skills.includes("fan_taopao_effect"));
+await dispatch("useCardAfter",nested);assert(klee.skills.includes("sst_taopao_effect"));
+await dispatch("useCardAfter",use);assert(!klee.skills.includes("sst_taopao_effect"));
 await processDamage(damageEvent(use,b,d));assert.equal(sounds.length,count,"effect ends with its use");
 // 友方传导也触发；规则不按敌友过滤。
-({klee,a,b,c,d}=setup());klee.skills=["fan_huohua"];b.friend=true;
+({klee,a,b,c,d}=setup());klee.skills=["sst_huohua"];b.friend=true;
 use={name:"useCard",player:klee,card:{name:"sha"},getParent:()=>null};
 await processDamage(damageEvent(use,b));assert.equal(sounds.length,1);
 // 两人局上下家同一人去重，排除可莉。
 b.prev=b.next=a;sounds.length=hits.length=0;
 await processDamage(damageEvent(use,b));assert.deepEqual(hits.map(h=>h[0]),["b","a"]);
-const positive=skills.fan_huohua.ai.effect.player_use(use.card,klee,b)[1];a.friend=true;
-const negative=skills.fan_huohua.ai.effect.player_use(use.card,klee,b)[1];assert(positive>negative);
+const positive=skills.sst_huohua.ai.effect.player_use(use.card,klee,b)[1];a.friend=true;
+const negative=skills.sst_huohua.ai.effect.player_use(use.card,klee,b)[1];assert(positive>negative);
 // 同一界面选牌价值与目标收益随最新状态重新计算，允许急救式高代价转移。
-klee.skills=["fan_taopao"];klee.cards=[{physical:true,value:3}];a.friend=false;
+klee.skills=["sst_taopao"];klee.cards=[{physical:true,value:3}];a.friend=false;
 use={name:"useCard",player:d,card:{name:"sha"},targets:[klee],triggeredTargets2:[klee]};
 trigger={card:use.card,player:d,getParent:()=>use};choice={bool:false};
-await compiledContent(skills.fan_taopao.content,{},trigger,klee);
+await compiledContent(skills.sst_taopao.content,{},trigger,klee);
 const enemyScore=options.ai2(a);a.friend=true;const friendScore=options.ai2(a);assert(enemyScore>friendScore);
 ui.selected.cards=[klee.cards[0]];ui.selected.targets=[a];assert(options.filterOk());
 ui.selected.cards=[];assert(!options.filterOk(),"removing material disables confirmation");
-assert.equal(skills.fan_huohua.locked,true);assert.equal(skills.fan_taopao.locked,false);
+assert.equal(skills.sst_huohua.locked,true);assert.equal(skills.sst_taopao.locked,false);
 for(const key of ["add","remove","sortBySeat"]) delete Array.prototype[key];
 console.log("PASS: Klee native content compilers (old snapshot ReferenceError reproduced), attached triggers, native damage/nocard and chain bodies, damage/chain splash order, death snapshot, seat order, one voice, redirect joint selection/cancel/payment, multi-target, nested use isolation, expiry and friend/enemy AI (simulation; no live game).");

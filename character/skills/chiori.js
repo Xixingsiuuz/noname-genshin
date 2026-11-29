@@ -1,23 +1,23 @@
 import { game, get, ui } from "../../../../noname.js";
 
-const tag = "fan_yuxiu";
+const tag = "sst_yuxiu";
 const sleeves = player => player.getCards("s", card => card.hasGaintag(tag));
 const attacks = () => [undefined, "thunder", "fire"].map(nature => ({
-  name: "sha", nature, storage: { fan_feiren: true },
+  name: "sha", nature, storage: { sst_feiren: true },
 }));
 const validSleeve = (card, player) => sleeves(player).includes(card)
   && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false;
 const legalAttack = (player, target, nature, material) => target.isIn()
   && (!material || validSleeve(material, player))
   && player.canUse({ name: "sha", nature, cards: material ? [material] : [],
-    storage: { fan_feiren: true } }, target, false);
+    storage: { sst_feiren: true } }, target, false);
 const lostSleeves = (event, player) => {
   const loss = event.getl?.(player);
   return (loss?.ss || []).filter(card => loss.gaintag_map?.[card.cardid]?.includes(tag));
 };
 
 export default {
-  fan_yuxiu: {
+  sst_yuxiu: {
     audio: "ext:原神/audio/chiori/skill:3",
     trigger: { player: "phaseDiscardBegin" },
     popup: false,
@@ -35,7 +35,7 @@ export default {
       ).set("complexCard", true).set("ai", card => 7 - get.value(card)).forResult();
     },
     async content(event, trigger, player) {
-      player.logSkill("fan_yuxiu");
+      player.logSkill("sst_yuxiu");
       const next = player.loseToSpecial(event.cards, tag);
       next.visible = true;
       await next;
@@ -51,7 +51,7 @@ export default {
       if (cards.length) player.loseToDiscardpile(cards);
     },
     // 袖位于特殊牌区（s），原版丈八蛇矛的 hs 选牌范围已包含袖。
-    group: ["fan_yuxiu_gain", "fan_yuxiu_use"],
+    group: ["sst_yuxiu_gain", "sst_yuxiu_use"],
     subSkill: {
       use: {
         audio: "ext:原神/audio/chiori/skill:3",
@@ -60,13 +60,13 @@ export default {
         locked: false,
         popup: false,
         filter(event, player) {
-          if (event.card?.storage?.fan_feiren) return false;
+          if (event.card?.storage?.sst_feiren) return false;
           return player.getHistory("lose", loss => (loss.getParent() === event || loss.relatedEvent === event)
             && loss.ss?.some(card => event.cards?.includes(card)
               && loss.gaintag_map?.[card.cardid]?.includes(tag))).length > 0;
         },
         async content(event, trigger, player) {
-          game.trySkillAudio("fan_yuxiu_use", player, true);
+          game.trySkillAudio("sst_yuxiu_use", player, true);
         },
       },
       gain: {
@@ -99,7 +99,7 @@ export default {
       },
     },
   },
-  fan_feiren: {
+  sst_feiren: {
     audio: "ext:原神/audio/chiori/skill:3",
     trigger: { global: "phaseZhunbeiBegin" },
     round: 1,
@@ -141,7 +141,7 @@ export default {
         })
         .set("ai", button => Array.isArray(button.link)
           ? get.effect(trigger.player, { name: "sha", nature: button.link[3],
-            storage: { fan_feiren: true } }, player, player)
+            storage: { sst_feiren: true } }, player, player)
           : 7 - get.value(button.link))
         .set("processAI", () => {
           let best, score = 0;
@@ -149,7 +149,7 @@ export default {
             for (const option of options) {
               if (!legalAttack(player, trigger.player, option[3], material)) continue;
               const value = get.effect(trigger.player, { name: "sha", nature: option[3],
-                cards: [material], storage: { fan_feiren: true } }, player, player);
+                cards: [material], storage: { sst_feiren: true } }, player, player);
               const current = value > 0 ? value + (7 - get.value(material)) / 100 : 0;
               if (current > score) { score = current; best = { bool: true, links: [option], cards: [material] }; }
             }
@@ -164,17 +164,17 @@ export default {
       event.result = { bool: true, cards: materials, cost_data: names[0][3] };
     },
     async content(event, trigger, player) {
-      const card = { name: "sha", nature: event.cost_data, storage: { fan_feiren: true } };
+      const card = { name: "sha", nature: event.cost_data, storage: { sst_feiren: true } };
       if (event.cards?.length !== 1
         || !legalAttack(player, trigger.player, event.cost_data, event.cards[0])) return;
-      player.logSkill("fan_feiren", trigger.player);
+      player.logSkill("sst_feiren", trigger.player);
       // 属性保存在虚拟牌上，避免给同一时段的其他杀附加无视防具。
       await player.useCard(card, event.cards, trigger.player, false);
     },
     ai: {
       unequip: true,
       skillTagFilter(player, tag, arg) {
-        return arg?.card?.name === "sha" && arg.card.storage?.fan_feiren === true;
+        return arg?.card?.name === "sha" && arg.card.storage?.sst_feiren === true;
       },
     },
   },

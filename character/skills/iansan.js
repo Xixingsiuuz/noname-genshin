@@ -16,7 +16,7 @@ export function trainingColors(player, phase) {
 }
 
 export default {
-  fan_jiaolian: {
+  sst_jiaolian: {
     audio: false, locked: false, forced: true,
     trigger: { player: "phaseUseEnd" },
     filter(event, player) {
@@ -30,13 +30,13 @@ export default {
       if (!colors.has("red") || !colors.has("black") || !player.isIn()) return;
       const result = await player.chooseTarget("教练：你可以令一名其他角色获得此技能", (card, owner, target) => target !== owner)
         .set("prompt2", false).set("ai", target => {
-          if (target.hasSkill("fan_jiaolian")) return 0;
+          if (target.hasSkill("sst_jiaolian")) return 0;
           return get.attitude(player, target) * (1 + Math.min(target.countCards("h"), 5));
         }).forResult();
       const target = result.targets?.[0];
       if (!result.bool || !target?.isIn()) return;
       player.line(target, "green");
-      await target.addTempSkills("fan_jiaolian", { player: "phaseAfter" });
+      await target.addTempSkills("sst_jiaolian", { player: "phaseAfter" });
     },
     ai: {
       threaten: 1.4,
@@ -47,25 +47,25 @@ export default {
       } },
     },
   },
-  fan_liliang: {
+  sst_liliang: {
     audio: false, locked: false, forced: true,
     trigger: { player: "damageEnd" },
-    filter(event, player) { return player.storage.fan_liliang_round !== game.roundNumber; },
+    filter(event, player) { return player.storage.sst_liliang_round !== game.roundNumber; },
     async content(event, trigger, player) {
-      if (player.storage.fan_liliang_round === game.roundNumber) return;
-      player.storage.fan_liliang_round = game.roundNumber;
-      player.addSkill("fan_liliang_limit");
-      player.addMark("fan_liliang_limit", 1, false);
+      if (player.storage.sst_liliang_round === game.roundNumber) return;
+      player.storage.sst_liliang_round = game.roundNumber;
+      player.addSkill("sst_liliang_limit");
+      player.addMark("sst_liliang_limit", 1, false);
       await player.draw();
     },
     ai: { maixie: true, effect: { target(card, source, target) {
-      if (get.tag(card, "damage") && target.hp > 1 && target.storage.fan_liliang_round !== game.roundNumber) return [1, .5];
+      if (get.tag(card, "damage") && target.hp > 1 && target.storage.sst_liliang_round !== game.roundNumber) return [1, .5];
     } } },
   },
-  fan_liliang_limit: {
+  sst_liliang_limit: {
     audio: false, charlotte: true, mark: true, marktext: "力",
     intro: { content: "手牌上限+#" },
-    mod: { maxHandcard(player, num) { return num + player.countMark("fan_liliang_limit"); } },
+    mod: { maxHandcard(player, num) { return num + player.countMark("sst_liliang_limit"); } },
   },
 };
 

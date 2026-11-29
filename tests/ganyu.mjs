@@ -21,7 +21,7 @@ const NativeCharge = new Function("game", "get", "lib", "return class {" + engin
 let answer = { bool: true, links: ["charge"] }, change = () => {}, settings;
 class Player extends NativeCharge {
   storage = {}; charge = 0; hp = 3; hand = []; damageHistory = []; temp = new Set(); alive = true; effect = -2;
-  getSkills() { return ["fan_liutian"]; }
+  getSkills() { return ["sst_liutian"]; }
   countMark() { return this.charge; }
   addMark(id, num) { this.charge += num; }
   removeMark(id, num) { this.charge -= num; }
@@ -46,32 +46,32 @@ class Player extends NativeCharge {
   async gain(card) { this.gained = card; card.pos = "h"; }
 }
 const owner = new Player(), other = new Player(), third = new Player(), players = [owner, other, third];
-const liu = skills.fan_liutian, lin = skills.fan_linji, star = skills.fan_xingzuo;
+const liu = skills.sst_liutian, lin = skills.sst_linji, star = skills.sst_xingzuo;
 liu.init(owner); liu.init(owner); assert.equal(owner.countCharge(), 1);
 owner.addCharge(10); assert.equal(owner.countCharge(), 2);
 owner.removeCharge(1); assert.equal(owner.countCharge(), 1);
 assert(liu.filter({}, owner)); await liu.content({}, {}, owner);
-assert.equal(owner.countCharge(), 0); assert(owner.temp.has("fan_liutian_ready"));
-const ready = skills.fan_liutian_ready;
+assert.equal(owner.countCharge(), 0); assert(owner.temp.has("sst_liutian_ready"));
+const ready = skills.sst_liutian_ready;
 assert.equal(ready.mod.targetInRange({ name: "sha" }), true);
 assert.equal(ready.mod.targetInRange({ name: "juedou" }), undefined);
 assert(!ready.filter({ card: { name: "shan" } }));
 const use = { card: { name: "sha" }, baseDamage: 1, targets: [other, third] };
 assert(ready.filter(use)); await ready.content({}, use, owner);
-assert.equal(use.baseDamage, 2); assert(!owner.temp.has("fan_liutian_ready"));
+assert.equal(use.baseDamage, 2); assert(!owner.temp.has("sst_liutian_ready"));
 use.targets = []; assert.equal(use.baseDamage, 2, "cancelled targets do not refund the bound buff");
 const nested = { baseDamage: 1 }; assert.equal(nested.baseDamage, 1);
 const spoken = voices.length; await liu.content({}, {}, owner); assert.equal(voices.length, spoken);
 const begin = { player: other };
 assert(lin.filter(begin, owner)); await lin.content({}, begin, owner);
-assert.equal(owner.countCharge(), 1); assert.equal(owner.storage.fan_linji_count, 1);
-assert.equal(voices.at(-1), "fan_linji");
+assert.equal(owner.countCharge(), 1); assert.equal(owner.storage.sst_linji_count, 1);
+assert.equal(voices.at(-1), "sst_linji");
 assert.deepEqual(settings.selectButton, [0, 1]); assert(!settings.filterOk());
 ui.selected.buttons = [{ link: "charge" }]; assert(settings.filterOk()); ui.selected.buttons = []; assert(!settings.filterOk());
-const mod = skills.fan_linji_distance.mod;
+const mod = skills.sst_linji_distance.mod;
 function distance(from, to) {
   let n = 2;
-  if (to.temp.has("fan_linji_distance")) n = mod.globalTo(from, to, n) ?? n;
+  if (to.temp.has("sst_linji_distance")) n = mod.globalTo(from, to, n) ?? n;
   return n;
 }
 assert.equal(distance(other, owner), 3); assert.equal(distance(owner, other), 2);
@@ -83,15 +83,15 @@ assert(!lin.filter(begin, owner));
 answer = { bool: true, links: ["draw"] }; const beforeRepeat = voices.length;
 await lin.content({}, begin, owner); assert.equal(owner.drawn, undefined); assert.equal(voices.length, beforeRepeat);
 game.roundNumber++;
-answer = { bool: false }; await lin.content({}, begin, owner); assert.equal(owner.storage.fan_linji_round, 1);
+answer = { bool: false }; await lin.content({}, begin, owner); assert.equal(owner.storage.sst_linji_round, 1);
 answer = { bool: true, links: ["draw"] }; await lin.content({}, begin, owner);
-assert.equal(owner.drawn, 1); assert.equal(owner.storage.fan_linji_count, 1); assert(!lin.filter(begin, owner));
+assert.equal(owner.drawn, 1); assert.equal(owner.storage.sst_linji_count, 1); assert(!lin.filter(begin, owner));
 game.roundNumber++; assert(lin.filter(begin, owner));
 owner.addCharge(1); answer = { bool: true, links: ["charge"] };
 await lin.content({}, begin, owner); assert.equal(settings.filterButton({ link: "charge" }), false);
-assert.equal(owner.countCharge(), 2); assert.equal(owner.storage.fan_linji_round, 2);
+assert.equal(owner.countCharge(), 2); assert.equal(owner.storage.sst_linji_round, 2);
 owner.removeCharge(1); change = () => owner.addCharge(1);
-await lin.content({}, begin, owner); assert.equal(owner.storage.fan_linji_round, 2); change = () => {};
+await lin.content({}, begin, owner); assert.equal(owner.storage.sst_linji_round, 2); change = () => {};
 // AI accounts for future Sha, exhausted normal quota, friends, enemies, prohibition and range.
 owner.hand = [{ name: "sha" }]; other.effect = 3; third.effect = -3; other.far = true;
 assert(liu.ai.result.player(owner) > 0); other.forbidden = true; assert.equal(liu.ai.result.player(owner), 0);
@@ -109,7 +109,7 @@ moves.push({ name: "lose", type: "discard", cards2: [a, b, c], getParent: () => 
   { name: "lose", type: "discard", cards2: [card()], getParent: () => oldPhase },
   { name: "lose", type: "use", cards2: [card()], getParent: () => phase });
 assert(star.filter(phase, owner)); answer = { bool: true, links: [b] };
-await star.content({}, phase, owner); assert.equal(owner.gained, b); assert.equal(voices.at(-1), "fan_xingzuo");
+await star.content({}, phase, owner); assert.equal(owner.gained, b); assert.equal(voices.at(-1), "sst_xingzuo");
 assert(settings.ai({ link: b }) > settings.ai({ link: a }));
 owner.gained = null; answer = { bool: true, links: [a] }; change = () => { a.pos = "h"; };
 await star.content({}, phase, owner); assert.equal(owner.gained, null); change = () => {};
@@ -119,16 +119,16 @@ answer = { bool: false }; const last = voices.length; await star.content({}, pha
 owner.alive = false; assert(!star.filter(phase, owner));
 // Definitions are actually reachable from the registered character; no unattached recorder shortcut.
 const characters = loadedCharacters;
-for (const id of characters.fan_ganyu[3]) { assert(skills[id]); assert.equal(skills[id].locked, false); }
+for (const id of characters.sst_ganyu[3]) { assert(skills[id]); assert.equal(skills[id].locked, false); }
 assert.equal(lin.trigger.global, "phaseZhunbeiBegin"); assert.equal(star.trigger.global, "phaseDiscardEnd");
 assert.equal(liu.usable, 1);
 const translations = new Function("nativeGet", "lib", read("character/translate.js").replace(/^import .*;\r?\n/gm, "").replace(/export /g, "") + "\nreturn { characterTranslate, skills: createSkillTranslate() };")({ poptip: id => id }, { translate: {} });
-assert.equal(translations.characterTranslate.fan_ganyu, "甘雨");
-for (const id of characters.fan_ganyu[3]) { assert(translations.skills[id]); assert(translations.skills[id + "_info"]); }
-assert.equal(translations.skills.fan_xingzuo, "星佐");
+assert.equal(translations.characterTranslate.sst_ganyu, "甘雨");
+for (const id of characters.sst_ganyu[3]) { assert(translations.skills[id]); assert(translations.skills[id + "_info"]); }
+assert.equal(translations.skills.sst_xingzuo, "星佐");
 console.log("PASS: Ganyu native charge cap, payment, useCard binding, one-way distance, round quota, cancelled/stale choices, exact discard phase, damage gate and AI (simulation; no live game).");
 
 const targetEvent = { isFirstTarget: true, getParent: () => use };
-assert(skills.fan_liutian_sha.filter(targetEvent));
-await skills.fan_liutian_sha.content({},targetEvent,owner);
-assert(!skills.fan_liutian_sha.filter(targetEvent));
+assert(skills.sst_liutian_sha.filter(targetEvent));
+await skills.sst_liutian_sha.content({},targetEvent,owner);
+assert(!skills.sst_liutian_sha.filter(targetEvent));

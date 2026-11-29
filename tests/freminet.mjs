@@ -7,7 +7,7 @@ const cards=[1,2,3].map(n=>({n,parentNode:pile}));
 let draws=0;
 const context={game:{updateRoundNumber(){},log(){}},ui:{cardPile:pile},get:{bottomCards(n,back){assert.equal(n,3);assert.equal(back,true);return cards;}}};
 vm.createContext(context);vm.runInContext(code,context);
-const skill=context.skills.fan_shenqian;
+const skill=context.skills.sst_shenqian;
 assert.equal(skill.filter({isFirstTarget:true},null,'useCardToPlayered'),true);
 assert.equal(skill.filter({isFirstTarget:false},null,'useCardToPlayered'),false);
 assert.equal(skill.filter({},null,'useCardToTargeted'),true);

@@ -12,21 +12,21 @@ function profit(player, card) {
   return available(player, card).reduce((sum, cards) => sum + cards.reduce((value, item) => value + get.value(item, player), 0) / cards.length, 0) - get.value(card, player);
 }
 const eligible = (event, player) => event.num > 0 && event.player !== player && event.player.isIn()
-  && event.player.hp <= event.player.maxHp / 2 && !player.hasSkill("fan_baie_used");
+  && event.player.hp <= event.player.maxHp / 2 && !player.hasSkill("sst_baie_used");
 
 export default {
-  fan_xiansheng: {
+  sst_xiansheng: {
     enable: "phaseUse", usable: 1, locked: false,
-    audio: ["ext:原神/audio/albedo/skill/fan_xiansheng.mp3", "ext:原神/audio/albedo/skill/fan_xiansheng_burst.mp3"], logAudio: () => false,
+    audio: ["ext:原神/audio/albedo/skill/sst_xiansheng.mp3", "ext:原神/audio/albedo/skill/sst_xiansheng_burst.mp3"], logAudio: () => false,
     position: "he", selectCard: 1,
-    filterCard(card, player) { return lib.filter.cardDiscardable(card, player, "fan_xiansheng"); },
+    filterCard(card, player) { return lib.filter.cardDiscardable(card, player, "sst_xiansheng"); },
     manualConfirm: true, fanPairedConfirm: true,
     prompt: "弃置一张牌，获得缺少花色的牌", prompt2: false,
     filter(event, player) { return player.countDiscardableCards(player, "he") > 0; },
     check(card) { return profit(_status.event.player, card); },
     async content(event, trigger, player) {
       // 原生主动技能已完成弃置及其连带触发，再固定本次可获得的花色。
-      game.trySkillAudio("fan_xiansheng", player, true);
+      game.trySkillAudio("sst_xiansheng", player, true);
       if (!player.isIn()) return;
       const groups = available(player);
       if (!groups.length) return;
@@ -38,14 +38,14 @@ export default {
     ai: {
       order: 2,
       result: { player(player) {
-        const cards = player.getCards("he").filter(card => lib.filter.cardDiscardable(card, player, "fan_xiansheng"));
+        const cards = player.getCards("he").filter(card => lib.filter.cardDiscardable(card, player, "sst_xiansheng"));
         return cards.length ? Math.max(...cards.map(card => profit(player, card))) : 0;
       } },
     },
   },
-  fan_baie: {
+  sst_baie: {
     trigger: { global: "damageAfter" }, direct: true, locked: false,
-    audio: ["ext:原神/audio/albedo/skill/fan_baie.mp3", "ext:原神/audio/albedo/skill/fan_baie_ascension.mp3"], logAudio: () => false,
+    audio: ["ext:原神/audio/albedo/skill/sst_baie.mp3", "ext:原神/audio/albedo/skill/sst_baie_ascension.mp3"], logAudio: () => false,
     filter: eligible,
     async content(event, trigger, player) {
       if (!eligible(trigger, player)) return;
@@ -54,11 +54,11 @@ export default {
         .set("prompt2", false).set("ai", () => get.damageEffect(target, player, player) > 0).forResult();
       if (!result.bool || !eligible(trigger, player) || !player.isIn()) return;
       // 在嵌套伤害前消耗资格，防止自己的追加伤害再次触发。
-      player.addTempSkill("fan_baie_used", { global: "phaseBefore" });
-      player.logSkill("fan_baie", target, null, null, []);
-      game.trySkillAudio("fan_baie", player, true);
+      player.addTempSkill("sst_baie_used", { global: "phaseBefore" });
+      player.logSkill("sst_baie", target, null, null, []);
+      game.trySkillAudio("sst_baie", player, true);
       await target.damage(1, player, "nocard");
     },
   },
-  fan_baie_used: { charlotte: true },
+  sst_baie_used: { charlotte: true },
 };

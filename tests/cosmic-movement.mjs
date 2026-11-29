@@ -5,7 +5,7 @@ const useSounds=[];
 const{cosmicMovementSkill:skill,protectedCosmic}=new Function('game','get','_status','playCynoUseSound',source+';return{cosmicMovementSkill,protectedCosmic};')({}, {owner:c=>c.owner}, {}, use=>useSounds.push(use));
 Object.defineProperty(Array.prototype,'sortBySeat',{configurable:true,value(){return this}});
 function setup(){
- const card={name:'fan_yuzhouyaobian'},normal={name:'sha'};
+ const card={name:'sst_yuzhouyaobian'},normal={name:'sha'};
  const owner={hand:[card,normal],exp:[],dead:false,moves:0,isDead(){return this.dead},getCards(){return this.hand},getExpansions(){return this.exp},addSkill(){},markSkill(){},addToExpansion(cards){
   const gaintag=[];
   // 原生 add 返回数组；实际失牌发生在等待 GameEvent 时，不能在 add 中提前移牌。
@@ -13,7 +13,7 @@ function setup(){
   return{gaintag,async then(resolve,reject){try{
    await Promise.resolve();
    assert(!skill.filter({name:'lose',cards:[...cards],player:owner}),'嵌套 loseBefore 必须仍有重入保护');
-   assert(gaintag.includes('fan_yuzhou_return'));
+   assert(gaintag.includes('sst_yuzhou_return'));
    owner.moves++;
    for(const c of cards){owner.hand.splice(owner.hand.indexOf(c),1);owner.exp.push(c);}
    resolve();

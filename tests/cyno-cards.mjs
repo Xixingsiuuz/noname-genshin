@@ -7,11 +7,11 @@ const sample = new Function(source + ';return sampleDarkMagician;')();
 const low = sample(() => 0);
 assert.equal(low.length, 5);
 assert.equal(low.filter(c => c.source === 'pile').length, 2);
-assert(low.slice(2).every(c => c.name === 'fan_modaoqishi'));
+assert(low.slice(2).every(c => c.name === 'sst_modaoqishi'));
 const high = sample(() => .999999);
 assert.equal(high.filter(c => c.source === 'pile').length, 3);
 assert(high.slice(0, 3).every(c => c.name === 'wuzhong'));
-assert(high.slice(3).every(c => c.name === 'fan_yongyuanzhihun'));
+assert(high.slice(3).every(c => c.name === 'sst_yongyuanzhihun'));
 for (const value of [-1, 1, NaN]) assert.throws(() => sample(() => value), RangeError);
 const cardsSource = read('../card/cyno.js').replace(/^import .*;\r?\n/gm, '').replace(/export /g, '');
 const cards = new Function('game', 'get', 'sampleDarkMagician', 'gainCynoPackCards', 'createCynoReward', cardsSource + ';return cynoCards;')({}, { poptip: id => id }, sample, gainCynoPackCards, createCynoReward);
@@ -34,12 +34,12 @@ assert(tester.includes('Object.keys(createCardPackage().card)'));
 assert(tester.includes('lib.card[id]?.derivation'));
 assert(read('../character/skill.js').includes('...cynoCardSkills'));
 const skills = new Function('lib', 'get', 'ui', '_status', read('../card/cyno-skills.js').replace(/^import .*;\r?\n/gm, '').replace('export default', 'return'))({}, {}, {}, {});
-assert.equal(skills.fan_yongyuanzhihun_skill.fan_cyno_open_choice, true);
-assert.equal(skills.fan_yongyuanzhihun_skill.direct, true);
-assert.equal(skills.fan_yongyuanzhihun_skill.chooseButton.forced, undefined, '牌名选择保留原生取消');
-assert.equal(skills.fan_heimodaozhen_skill.direct, undefined, '看牌前保留确认');
-assert.equal(skills.fan_heimodaozhen_skill.prompt2, false);
-assert.match(skills.fan_heimodaozhen_skill.content.toString(), /chooseToMove\([^\n]+, true\)/, '看牌后的选择强制完成');
+assert.equal(skills.sst_yongyuanzhihun_skill.sst_cyno_open_choice, true);
+assert.equal(skills.sst_yongyuanzhihun_skill.direct, true);
+assert.equal(skills.sst_yongyuanzhihun_skill.chooseButton.forced, undefined, '牌名选择保留原生取消');
+assert.equal(skills.sst_heimodaozhen_skill.direct, undefined, '看牌前保留确认');
+assert.equal(skills.sst_heimodaozhen_skill.prompt2, false);
+assert.match(skills.sst_heimodaozhen_skill.content.toString(), /chooseToMove\([^\n]+, true\)/, '看牌后的选择强制完成');
 console.log('赛诺：抽样分支、原生销毁区域判定、卡包与模块测试入口检查通过（模拟测试）。');
 const pile = [];
 function entity(name) { const card = { name, remove() { pile.splice(pile.indexOf(card), 1); } }; return card; }
@@ -49,13 +49,13 @@ const runtime = new Function('game', 'get', 'sampleDarkMagician', 'gainCynoPackC
   updateRoundNumber() {}, createCard: (name, suit, number) => ({ name, suit, number }),
 }, {
   poptip: id => id, cardPile2: fn => pile.find(fn), cards: num => pile.splice(0, num),
-}, () => [{ source: 'pile', name: 'wuxie' }, { source: 'pile', name: 'wuxie' }, ...Array.from({length:3}, () => ({source:'derived',name:'fan_heimoshushi'}))], gainCynoPackCards, createCynoReward);
+}, () => [{ source: 'pile', name: 'wuxie' }, { source: 'pile', name: 'wuxie' }, ...Array.from({length:3}, () => ({source:'derived',name:'sst_heimoshushi'}))], gainCynoPackCards, createCynoReward);
 const user = { gain() { assert.fail('转移后不应向原使用者发放奖励'); } };
 const target = { isIn: () => true, async gain(cards, animation) { batches.push({cards, animation}); } };
-assert.equal(runtime.fan_heimoshumiyi.filterTarget(null, user, user), true);
-assert.equal(runtime.fan_heimoshumiyi.filterTarget(null, user, target), false);
-assert.equal(runtime.fan_heimoshumiyi.modTarget, true);
-await runtime.fan_heimoshumiyi.content({ player: user, target }, null, user);
+assert.equal(runtime.sst_heimoshumiyi.filterTarget(null, user, user), true);
+assert.equal(runtime.sst_heimoshumiyi.filterTarget(null, user, target), false);
+assert.equal(runtime.sst_heimoshumiyi.modTarget, true);
+await runtime.sst_heimoshumiyi.content({ player: user, target }, null, user);
 assert.equal(batches.length, 2);
 assert.deepEqual(batches[0].cards.map(c=>c.name), ['wuxie','sha']);
 assert.equal(new Set(batches[0].cards).size, 2);
@@ -66,7 +66,7 @@ assert(batches.every(batch=>batch.animation==='draw'));
 const skillSource = read('../character/skills/cyno.js').replace(/^import .*;\r?\n/gm, '').replace('export default {', 'const cynoSkills = {').replace(/export /g, '');
 const mockGame = {
   createEvent(name) {
-    assert.equal(name, 'fan_zhaohuan_gain');
+    assert.equal(name, 'sst_zhaohuan_gain');
     return {
       setContent(content) { this.content = content; },
       then(resolve, reject) { return this.content(this, undefined, this.player).then(resolve, reject); },
@@ -76,10 +76,10 @@ const mockGame = {
 const gainPack = new Function('game', 'lib', skillSource + ';return gainPack;')(mockGame, {card: runtime});
 pile.push(entity('wuxie'), entity('sha'));
 batches.length = 0;
-await gainPack(target, 'fan_heimoshumiyi');
+await gainPack(target, 'sst_heimoshumiyi');
 assert.equal(batches.flatMap(batch => batch.cards).length, 5, '召唤王直接开包时也须给赛诺发牌');
-assert.equal(skills.fan_heimoshushi_rule.prompt2, false);
-assert.equal(typeof skills.fan_heimoshushi_rule.prompt, 'string');
+assert.equal(skills.sst_heimoshushi_rule.prompt2, false);
+assert.equal(typeof skills.sst_heimoshushi_rule.prompt, 'string');
 console.log('两批暗置获得、重复牌名缺牌回退、衍生牌梅花7与简短居中提示配置检查通过。');
 
 const counts = {};

@@ -34,16 +34,16 @@ function plans(player, from, to) {
       .map(target => ({ from: source, to: target, card, value: moveValue(player, source, target, card) }))));
 }
 export default {
-  fan_daiji: {
+  sst_daiji: {
     audio: false,
     locked: true,
     forced: true,
     trigger: { global: "useCardAfter" },
-    group: "fan_daiji_record",
+    group: "sst_daiji_record",
     filter(event, player) {
       const phase = event.getParent("phaseUse", true);
       return event.player !== player && phase?.player === event.player && !phase.skipped
-        && event.fan_daiji_targets?.includes(player) && !respondedTo(event, player);
+        && event.sst_daiji_targets?.includes(player) && !respondedTo(event, player);
     },
     async content(event, trigger, player) {
       const phase = trigger.getParent("phaseUse", true);
@@ -60,8 +60,8 @@ export default {
         async content(event, trigger, player) {
           const use = trigger.getParent("useCard", true);
           if (use) {
-            use.fan_daiji_targets ??= [];
-            if (!use.fan_daiji_targets.includes(player)) use.fan_daiji_targets.push(player);
+            use.sst_daiji_targets ??= [];
+            if (!use.sst_daiji_targets.includes(player)) use.sst_daiji_targets.push(player);
           }
         },
       },
@@ -78,7 +78,7 @@ export default {
       } },
     },
   },
-  fan_qiaoshi: {
+  sst_qiaoshi: {
     audio: false, locked: false,
     enable: "phaseUse", usable: 1,
     filter: (event, player) => player.canMoveCard(null, true),
@@ -96,7 +96,7 @@ export default {
         choice.set("ai", button => moveValue(player, choice.targets0, choice.targets1, button.link));
       });
       const result = await move.forResult();
-      if (!result.bool) { player.getStat().skill.fan_qiaoshi--; return; }
+      if (!result.bool) { player.getStat().skill.sst_qiaoshi--; return; }
       const destination = result.targets?.[1];
       if (!result.card || result.position !== "e" || !destination?.isIn()) return;
       await player.draw(destination.countCards("e"));

@@ -18,45 +18,45 @@ function actor(id,seat,attitude=-2){
  chooseControl(){return {set(k,v){if(k==='ai')trace.push(['ai',v()]);return this},async forResult(){return {control:choice}}}},
  logSkill(id,target,a,b,args){assert.deepEqual(args,[]);trace.push(id)},addSkill(id){this.mounted.add(id)},removeSkill(id){this.mounted.delete(id)},
  addToExpansion(cards,owner,animate){assert.equal(owner,this);assert.equal(animate,'giveAuto');const tags=[];tags.add=x=>tags.push(x);const self=this;
- return {gaintag:tags,then(resolve,reject){assert(tags.includes('fan_fengya_store'));const loss={name:'addToExpansion',getl:p=>({hs:p===self?cards:[]})};self.h=[];self.x.push(...cards);trace.push('store');dispatch('addToExpansionAfter',loss).then(resolve,reject)}}},
+ return {gaintag:tags,then(resolve,reject){assert(tags.includes('sst_fengya_store'));const loss={name:'addToExpansion',getl:p=>({hs:p===self?cards:[]})};self.h=[];self.x.push(...cards);trace.push('store');dispatch('addToExpansionAfter',loss).then(resolve,reject)}}},
  async gain(card,animation){assert.equal(animation,'draw');this.x.remove(card);this.h.push(card);trace.push('return')},
  async draw(){this.h.push({});trace.push('draw')},async recover(){this.hp=Math.min(this.maxHp,this.hp+1);trace.push('heal')},async damage(n,from){assert.equal(from,jean);this.hp-=n;trace.push('damage')},loseToDiscardpile(cards){this.x=[]},
  };
 }
 const jean=actor('jean',0,2),enemy=actor('enemy',1),ally=actor('ally',2,2);
-jean.mounted=new Set(['fan_fengya','fan_shiya']);game.players=[jean,enemy,ally];status.currentPhase=enemy;
+jean.mounted=new Set(['sst_fengya','sst_shiya']);game.players=[jean,enemy,ally];status.currentPhase=enemy;
 async function dispatch(name,event){for(const p of game.players){for(const id of [...p.mounted]){const s=skills[id];if(Object.values(s.trigger||{}).flat().includes(name)&&s.filter(event,p))await s.content({},event,p)}}}
 function use(t){const u={targets:[t],triggeredTargets1:[t]};return {card:{name:'sha'},target:t,getParent:()=>u}}
-let t=use(enemy);enemy.h=[{},{}];yes=false;await skills.fan_fengya.content({},t,jean);assert.equal(enemy.h.length,2);assert.equal(played.length,0);
-yes=true;await skills.fan_fengya.content({},t,jean);assert.equal(enemy.h.length,0);assert.equal(enemy.x.length,2);assert.equal(enemy.hp,2);assert.deepEqual(t.getParent().targets,[]);assert.deepEqual(trace.filter(x=>typeof x==='string'),['fan_fengya','store','fan_shiya','damage']);assert.deepEqual(played,['fan_fengya_voice1','fan_fengya_voice2']);
-const loss={getl:p=>({hs:p===enemy?[{}]:[]})};assert(!skills.fan_shiya.filter(loss,jean),'per target per round');
-await dispatch('phaseAfter',{});assert.equal(enemy.h.length,1);assert.equal(enemy.x.length,1);jean.mounted.clear();await dispatch('phaseAfter',{});assert.equal(enemy.x.length,0);assert(!enemy.mounted.has('fan_fengya_store'),'return remains mounted independently');
-jean.mounted.add('fan_shiya');enemy.h=[];game.roundNumber++;choice='取消';await dispatch('loseAfter',loss);assert(skills.fan_shiya.filter(loss,jean),'cancel preserves quota');
-choice='摸牌回血';await dispatch('loseAfter',loss);assert.deepEqual(trace.slice(-2),['draw','heal']);assert(!skills.fan_shiya.filter(loss,jean));
+let t=use(enemy);enemy.h=[{},{}];yes=false;await skills.sst_fengya.content({},t,jean);assert.equal(enemy.h.length,2);assert.equal(played.length,0);
+yes=true;await skills.sst_fengya.content({},t,jean);assert.equal(enemy.h.length,0);assert.equal(enemy.x.length,2);assert.equal(enemy.hp,2);assert.deepEqual(t.getParent().targets,[]);assert.deepEqual(trace.filter(x=>typeof x==='string'),['sst_fengya','store','sst_shiya','damage']);assert.deepEqual(played,['sst_fengya_voice1','sst_fengya_voice2']);
+const loss={getl:p=>({hs:p===enemy?[{}]:[]})};assert(!skills.sst_shiya.filter(loss,jean),'per target per round');
+await dispatch('phaseAfter',{});assert.equal(enemy.h.length,1);assert.equal(enemy.x.length,1);jean.mounted.clear();await dispatch('phaseAfter',{});assert.equal(enemy.x.length,0);assert(!enemy.mounted.has('sst_fengya_store'),'return remains mounted independently');
+jean.mounted.add('sst_shiya');enemy.h=[];game.roundNumber++;choice='取消';await dispatch('loseAfter',loss);assert(skills.sst_shiya.filter(loss,jean),'cancel preserves quota');
+choice='摸牌回血';await dispatch('loseAfter',loss);assert.deepEqual(trace.slice(-2),['draw','heal']);assert(!skills.sst_shiya.filter(loss,jean));
 // A new round refreshes even without owning a recorder at roundStart.
-game.roundNumber++;enemy.h=[];assert(skills.fan_shiya.filter(loss,jean));
+game.roundNumber++;enemy.h=[];assert(skills.sst_shiya.filter(loss,jean));
 // Only real hand losses: expansion loss, unrelated player and empty history do not qualify.
-assert(!skills.fan_shiya.filter({getl:()=>({hs:[],xs:[{}]})},jean));
+assert(!skills.sst_shiya.filter({getl:()=>({hs:[],xs:[{}]})},jean));
 // Actual native getl rejects the inner loss of a composite movement.
 const playerSource=read('../../../noname/library/element/player.js');
 const body=playerSource.slice(playerSource.indexOf('    next.getl = function(player) {',playerSource.indexOf('  lose(')));
 const match=body.match(/next.getl = function\(player\) \{([\s\S]*?)\n    \};/);assert(match);
 const nativeGetl=new Function('player',match[1]);
-const inner={player:enemy,hs:[{}],getlx:false,getl:nativeGetl};assert(!skills.fan_shiya.filter(inner,jean));
+const inner={player:enemy,hs:[{}],getlx:false,getl:nativeGetl};assert(!skills.sst_shiya.filter(inner,jean));
 // Multiple losses use seat order, recheck hand/state and skip departed characters.
 game.players=[jean,ally,enemy];ally.h=[];enemy.h=[];choice='造成伤害';
 const both={getl:p=>({hs:p!==jean?[{}]:[]})};assert.deepEqual((()=>{const r=game.players.filter(p=>p!==jean);return r.sortBySeat(enemy)})(),[enemy,ally]);
-await dispatch('loseAsyncAfter',both);assert.deepEqual(jean.storage.fan_shiya.targets,['enemy','ally']);
+await dispatch('loseAsyncAfter',both);assert.deepEqual(jean.storage.sst_shiya.targets,['enemy','ally']);
 // Voice window is shared by E branches, resets after eight seconds, Q is separate.
-const before=played.length;skills.fan_fengya_voice1 && assert.equal(played[before-1],'fan_fengya_voice2');
-now+=9000;enemy.h=[{}];game.roundNumber++;jean.mounted.add('fan_fengya');await skills.fan_fengya.content({},use(enemy),jean);assert.equal(played[before],'fan_fengya_voice1');
+const before=played.length;skills.sst_fengya_voice1 && assert.equal(played[before-1],'sst_fengya_voice2');
+now+=9000;enemy.h=[{}];game.roundNumber++;jean.mounted.add('sst_fengya');await skills.sst_fengya.content({},use(enemy),jean);assert.equal(played[before],'sst_fengya_voice1');
 // Exercise the installed choice AI, including its current HP and quota inputs.
 game.roundNumber++;enemy.h=[];ally.h=[];trace.length=0;choice='取消';
 await dispatch('loseAsyncAfter',both);assert.deepEqual(trace.filter(x=>Array.isArray(x)).map(x=>x[1]),[1,0]);
 ally.hp=ally.maxHp;trace.length=0;await dispatch('loseAsyncAfter',both);assert.deepEqual(trace.filter(x=>Array.isArray(x)).map(x=>x[1]),[1,0]);
-assert(Number.isFinite(skills.fan_fengya.ai.effect.player({name:'sha'},jean,{...enemy,countCards:()=>3} )[1]));
+assert(Number.isFinite(skills.sst_fengya.ai.effect.player({name:'sha'},jean,{...enemy,countCards:()=>3} )[1]));
 // Departed targets and targets that regain cards are not processed.
-enemy.out=true;ally.h=[{}];assert(!skills.fan_shiya.filter(both,jean));enemy.out=false;
+enemy.out=true;ally.h=[{}];assert(!skills.sst_shiya.filter(both,jean));enemy.out=false;
 
-assert.equal(skills.fan_shiya.locked,false);assert.equal(skills.fan_fengya.locked,false);
+assert.equal(skills.sst_shiya.locked,false);assert.equal(skills.sst_fengya.locked,false);
 console.log('PASS Jean: mounted loss/return events, inner native getl, cancellation, quota/round, seat order, draw then heal, shared voice window. Simulation, not live game.');

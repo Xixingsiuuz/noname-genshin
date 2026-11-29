@@ -2,7 +2,7 @@ import { selectConversionMaterial } from "../../ui/conversion-material.js";
 import { game, get, lib, ui, _status } from "../../../../noname.js";
 
 const stages = ["获得手牌", "造成伤害", "摸两张牌"];
-const stage = player => player.storage.fan_jingwu_index || 0;
+const stage = player => player.storage.sst_jingwu_index || 0;
 const evaluatingBonus = new WeakSet();
 // 与本地 SP 赵云 chongzhen.logTarget 相同；不从外层/最近用牌猜测来源。
 function opponent(event) {
@@ -67,7 +67,7 @@ function conversion(name) {
       effect: {
         player(card, player, target, current, linking) {
           if (linking || evaluatingBonus.has(player) || card.name !== name) return;
-          if (![ `fan_jingwu_${name}`, `fan_jingwu_${name}_backup` ].includes(_status.event.skill)
+          if (![ `sst_jingwu_${name}`, `sst_jingwu_${name}_backup` ].includes(_status.event.skill)
             || !ui.selected.cards.some(c => material(c, player))) return;
           return [1, bonus(player, target) + projectedChain(card, player, target) / 5];
         },
@@ -85,18 +85,18 @@ function attackConversion() {
     audio: false, locked: false, direct: true,
     enable: base.enable,
     onChooseToRespond(event) {
-      if (event.skill !== "fan_jingwu_sha_backup" || !event.isMine() || event.fan_jingwu_submitPending) return;
-      event.fan_jingwu_submitPending = true;
+      if (event.skill !== "sst_jingwu_sha_backup" || !event.isMine() || event.sst_jingwu_submitPending) return;
+      event.sst_jingwu_submitPending = true;
       // 原生本步在 game.check 后仍可能 pause；待本步完成后再提交，兼容自动确认关闭。
       setTimeout(() => {
-        delete event.fan_jingwu_submitPending;
-        if (_status.event !== event || event.skill !== "fan_jingwu_sha_backup" || event.result?.card
+        delete event.sst_jingwu_submitPending;
+        if (_status.event !== event || event.skill !== "sst_jingwu_sha_backup" || event.result?.card
           || !event.isMine()) return;
-        const info = lib.skill.fan_jingwu_sha_backup;
+        const info = lib.skill.sst_jingwu_sha_backup;
         if (!info?.viewAsFilter(event.player)) return;
         const filter = event._backup?.filterCard;
         if (typeof filter !== "function" || !filter(info.viewAs, event.player, event)) return;
-        if (!game.check() || _status.event !== event || event.skill !== "fan_jingwu_sha_backup"
+        if (!game.check() || _status.event !== event || event.skill !== "sst_jingwu_sha_backup"
           || event.result?.card || !info.viewAsFilter(event.player) || !info.filterOk()) return;
         ui.confirm?.close();
         if (event.skillDialog === true) event.skillDialog = false;
@@ -165,67 +165,67 @@ function candidates(player, slot) {
   return Array.from(ui.cardPile.childNodes).filter(card => get.type(card) === "equip"
     && get.subtypes(card, false).includes(`equip${slot}`) && player.canUse(card, player));
 }
-const kuanglanCount = player => player.storage.fan_kuanglan_count || 0;
+const kuanglanCount = player => player.storage.sst_kuanglan_count || 0;
 function currentTurn(event) {
   const turn = event?.name === "phase" ? event : event?.getParent?.("phase");
   return turn?.name === "phase" ? turn : null;
 }
 function pendingUses(player, turn) {
-  return (turn?.fan_kuanglan_due || []).filter(owner => owner === player).length
-    + (player.storage.fan_kuanglan_unbound || 0);
+  return (turn?.sst_kuanglan_due || []).filter(owner => owner === player).length
+    + (player.storage.sst_kuanglan_unbound || 0);
 }
 
 export default {
-  fan_jingwu_gain_voice: { audio: ["ext:原神/audio/ajax/skill/fan_jingwu_gain_voice.mp3", "ext:原神/audio/ajax/skill/fan_jingwu_gain_voice2.mp3"] },
-  fan_jingwu_damage_voice: { audio: ["ext:原神/audio/ajax/skill/fan_jingwu_damage_voice.mp3", "ext:原神/audio/ajax/skill/fan_jingwu_damage_voice2.mp3"] },
-  fan_jingwu_draw_voice: { audio: ["ext:原神/audio/ajax/skill/fan_jingwu_draw_voice.mp3", "ext:原神/audio/ajax/skill/fan_jingwu_draw_voice2.mp3"] },
-  fan_jingwu_convert_voice: { audio: ["ext:原神/audio/ajax/skill/fan_jingwu_convert_voice.mp3", "ext:原神/audio/ajax/skill/fan_jingwu_convert_voice2.mp3"] },
-  fan_kuanglan_repay_voice: { audio: "ext:原神/audio/ajax/skill:2" },
-  fan_jingwu: {
+  sst_jingwu_gain_voice: { audio: ["ext:原神/audio/ajax/skill/sst_jingwu_gain_voice.mp3", "ext:原神/audio/ajax/skill/sst_jingwu_gain_voice2.mp3"] },
+  sst_jingwu_damage_voice: { audio: ["ext:原神/audio/ajax/skill/sst_jingwu_damage_voice.mp3", "ext:原神/audio/ajax/skill/sst_jingwu_damage_voice2.mp3"] },
+  sst_jingwu_draw_voice: { audio: ["ext:原神/audio/ajax/skill/sst_jingwu_draw_voice.mp3", "ext:原神/audio/ajax/skill/sst_jingwu_draw_voice2.mp3"] },
+  sst_jingwu_convert_voice: { audio: ["ext:原神/audio/ajax/skill/sst_jingwu_convert_voice.mp3", "ext:原神/audio/ajax/skill/sst_jingwu_convert_voice2.mp3"] },
+  sst_kuanglan_repay_voice: { audio: "ext:原神/audio/ajax/skill:2" },
+  sst_jingwu: {
     audio: false, locked: false,
-    group: ["fan_jingwu_sha", "fan_jingwu_shan", "fan_jingwu_effect"],
+    group: ["sst_jingwu_sha", "sst_jingwu_shan", "sst_jingwu_effect"],
     mark: true, marktext: "武",
     intro: { content: (storage, player) => `下次发动：${stages[stage(player)]}` },
     // 进度跨回合保留；暂时失效不重置。实际失去该技能才清理。
-    onremove(player) { delete player.storage.fan_jingwu_index; },
+    onremove(player) { delete player.storage.sst_jingwu_index; },
     subSkill: {
       sha: attackConversion(), shan: conversion("shan"),
       effect: {
         trigger: { player: ["useCard", "respond"] },
         forced: true, locked: false, popup: false, audio: false,
-        filter: event => ["fan_jingwu_sha", "fan_jingwu_sha_backup", "fan_jingwu_shan"].includes(event.skill),
+        filter: event => ["sst_jingwu_sha", "sst_jingwu_sha_backup", "sst_jingwu_shan"].includes(event.skill),
         async content(event, trigger, player) {
           const index = stage(player), target = opponent(trigger);
           // 先消耗本次阶段，附加伤害或获得牌引发的嵌套发动读取新阶段。
-          player.storage.fan_jingwu_index = (index + 1) % 3;
-          player.syncStorage("fan_jingwu_index");
-          player.markSkill("fan_jingwu");
+          player.storage.sst_jingwu_index = (index + 1) % 3;
+          player.syncStorage("sst_jingwu_index");
+          player.markSkill("sst_jingwu");
           const voiceReadyAt = trigger.card.name === "sha" ? Date.now() + 900 : 0;
           const speakEffect = id => {
             const delay = voiceReadyAt - Date.now();
             if (delay > 0) setTimeout(() => game.trySkillAudio(id, player, true), delay);
             else game.trySkillAudio(id, player, true);
           };
-          if (trigger.card.name === "sha") game.trySkillAudio("fan_jingwu_convert_voice", player, true);
+          if (trigger.card.name === "sha") game.trySkillAudio("sst_jingwu_convert_voice", player, true);
           if (index === 0 && target?.isIn() && target.countGainableCards(player, "h") > 0) {
-            speakEffect("fan_jingwu_gain_voice");
+            speakEffect("sst_jingwu_gain_voice");
             await player.gainPlayerCard(target, "h", true);
           } else if (index === 1 && target?.isIn()) {
-            speakEffect("fan_jingwu_damage_voice");
+            speakEffect("sst_jingwu_damage_voice");
             await target.damage(1, player);
           }
           else if (index === 2 && player.isIn()) {
             const draw = player.draw(2);
             await draw;
-            if (draw.result?.cards?.length) speakEffect("fan_jingwu_draw_voice");
+            if (draw.result?.cards?.length) speakEffect("sst_jingwu_draw_voice");
           }
           if (target?.isIn() && !target.isLinked()) await target.link(true);
         },
       },
     },
   },
-  fan_kuanglan: {
-    audio: ["ext:原神/audio/ajax/skill/fan_kuanglan.mp3", "ext:原神/audio/ajax/skill/fan_kuanglan2.mp3"], logAudio: () => false,
+  sst_kuanglan: {
+    audio: ["ext:原神/audio/ajax/skill/sst_kuanglan.mp3", "ext:原神/audio/ajax/skill/sst_kuanglan2.mp3"], logAudio: () => false,
     locked: false, enable: "phaseUse", usable: 1,
     filter: (event, player) => emptySlots(player).length > 0,
     mark: true, marktext: "澜",
@@ -233,16 +233,16 @@ export default {
     prompt: "狂澜：补充空置装备栏", prompt2: false,
     async content(event, trigger, player) {
       // 发动即计入本局次数；先登记，补装中的嵌套事件也能看到最新次数及代价。
-      player.storage.fan_kuanglan_count = kuanglanCount(player) + 1;
-      player.syncStorage("fan_kuanglan_count");
-      player.markSkill("fan_kuanglan");
+      player.storage.sst_kuanglan_count = kuanglanCount(player) + 1;
+      player.syncStorage("sst_kuanglan_count");
+      player.markSkill("sst_kuanglan");
       const turn = currentTurn(event);
-      if (turn) ((turn.fan_kuanglan_due || (turn.fan_kuanglan_due = []))).push(player);
-      else player.storage.fan_kuanglan_unbound = (player.storage.fan_kuanglan_unbound || 0) + 1;
-      player.storage.fan_kuanglan_pending = (player.storage.fan_kuanglan_pending || 0) + 1;
-      player.addSkill("fan_kuanglan_repay");
+      if (turn) ((turn.sst_kuanglan_due || (turn.sst_kuanglan_due = []))).push(player);
+      else player.storage.sst_kuanglan_unbound = (player.storage.sst_kuanglan_unbound || 0) + 1;
+      player.storage.sst_kuanglan_pending = (player.storage.sst_kuanglan_pending || 0) + 1;
+      player.addSkill("sst_kuanglan_repay");
       const slots = emptySlots(player);
-      game.trySkillAudio("fan_kuanglan", player, true);
+      game.trySkillAudio("sst_kuanglan", player, true);
       for (const slot of slots) {
         if (!player.isIn()) break;
         if (!player.hasEmptySlot(slot)) continue;
@@ -269,13 +269,13 @@ export default {
           if (player.hp <= totalCost) return -20 - totalCost;
           const incrementalCost = count + pending;
           const healthWeight = player.hp - totalCost <= 1 ? 2 : 1.2;
-          return available.length * (player.hasSkill("fan_jingwu") ? (materials ? 1.6 : 2.2) : 1)
+          return available.length * (player.hasSkill("sst_jingwu") ? (materials ? 1.6 : 2.2) : 1)
             - incrementalCost * healthWeight;
         },
       },
     },
   },
-  fan_kuanglan_repay: {
+  sst_kuanglan_repay: {
     charlotte: true, forced: true, locked: false, popup: false, audio: false,
     trigger: { global: "phaseEnd" },
     mark: true, marktext: "偿", intro: { content: "狂澜：对应回合结束时，每次发动均失去本局累计发动次数的体力" },
@@ -284,15 +284,15 @@ export default {
       const times = pendingUses(player, trigger);
       if (!times) return;
       // 只消费本次回合的登记；嵌套额外回合不能提前结算外层回合的代价。
-      trigger.fan_kuanglan_due = (trigger.fan_kuanglan_due || []).filter(owner => owner !== player);
-      delete player.storage.fan_kuanglan_unbound;
-      player.storage.fan_kuanglan_pending = Math.max(0, (player.storage.fan_kuanglan_pending || 0) - times);
-      if (!player.storage.fan_kuanglan_pending) {
-        delete player.storage.fan_kuanglan_pending;
-        player.removeSkill("fan_kuanglan_repay");
+      trigger.sst_kuanglan_due = (trigger.sst_kuanglan_due || []).filter(owner => owner !== player);
+      delete player.storage.sst_kuanglan_unbound;
+      player.storage.sst_kuanglan_pending = Math.max(0, (player.storage.sst_kuanglan_pending || 0) - times);
+      if (!player.storage.sst_kuanglan_pending) {
+        delete player.storage.sst_kuanglan_pending;
+        player.removeSkill("sst_kuanglan_repay");
       }
       for (let i = 0; i < times && player.isIn(); i++) {
-        game.trySkillAudio("fan_kuanglan_repay_voice", player, true);
+        game.trySkillAudio("sst_kuanglan_repay_voice", player, true);
         await player.loseHp(kuanglanCount(player));
       }
     },

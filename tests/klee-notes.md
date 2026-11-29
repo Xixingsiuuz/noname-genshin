@@ -1,6 +1,6 @@
 # 可莉：实现与验证
 
-武将 `fan_klee`，女，蜀，3体力、1护甲，称号“逃跑的太阳”。牌面文本录入 `character/translate.js`；原图保留在 `image/character/originals/klee.png`，头像按 `(680,60,2280,2300)` 裁剪为400×560。2026-10-26按对局截图反馈将人物向右移动30像素（头像宽度的7.5%），保持缩放与上下取景不变，已检查脸部及上半身；未进入游戏复测。
+武将 `sst_klee`，女，蜀，3体力、1护甲，称号“逃跑的太阳”。牌面文本录入 `character/translate.js`；原图保留在 `image/character/originals/klee.png`，头像按 `(680,60,2280,2300)` 裁剪为400×560。2026-10-26按对局截图反馈将人物向右移动30像素（头像宽度的7.5%），保持缩放与上下取景不变，已检查脸部及上半身；未进入游戏复测。
 
 ## 结算
 
@@ -24,7 +24,7 @@
 
 ## 验证范围
 
-2026-10-26修复命中杀时报 `fan_huohua_record: ReferenceError: snapshot is not defined`：原记录器为普通 `content`，本地 `StepCompiler` 会通过函数构造器重建其函数体，失去模块闭包；改为 `async content`，使其通过保留原函数的 `AsyncCompiler`/`ArrayCompiler` 执行。规则、AI和语音池不变。
+2026-10-26修复命中杀时报 `sst_huohua_record: ReferenceError: snapshot is not defined`：原记录器为普通 `content`，本地 `StepCompiler` 会通过函数构造器重建其函数体，失去模块闭包；改为 `async content`，使其通过保留原函数的 `AsyncCompiler`/`ArrayCompiler` 执行。规则、AI和语音池不变。
 
 `tests/klee.mjs` 现加载本地五个原生编译器类，技能记录、伤害结算、逃跑交互和附加效果均经过编译执行，而非直接调用内容函数；保留修复前的普通函数版本，断言其实际编译执行会抛出同一个 `snapshot is not defined`。事件步骤模拟沿用本地延迟写入step的语义，沙盒构造器选择使用普通Function，报错片段登记为诊断替身；不宣称已经验证真实游戏沙盒或界面。
 

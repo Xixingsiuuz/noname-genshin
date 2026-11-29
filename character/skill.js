@@ -1,3 +1,14 @@
+import xinyanSkills from "./skills/xinyan.js";
+import rosariaSkills from "./skills/rosaria.js";
+import fischlSkills from "./skills/fischl.js";
+import razorSkills from "./skills/razor.js";
+import barbaraSkills from "./skills/barbara.js";
+import beidouSkills from "./skills/beidou.js";
+import dionaSkills from "./skills/diona.js";
+import ningguangSkills from "./skills/ningguang.js";
+import xingqiuSkills from "./skills/xingqiu.js";
+import bennettSkills from "./skills/bennett.js";
+import xianglingSkills from "./skills/xiangling.js";
 import kaeyaSkills from "./skills/kaeya.js";
 import amberSkills from "./skills/amber.js";
 import lisaSkills from "./skills/lisa.js";
@@ -104,7 +115,23 @@ import albedoSkills from "./skills/albedo.js";
 
 import xiaoSkills from "./skills/xiao.js";
 
+import noelleSkills from "./skills/noelle.js";
+import chongyunSkills from "./skills/chongyun.js";
+import sucroseSkills from "./skills/sucrose.js";
 export default {
+  ...fischlSkills,
+ ...noelleSkills,
+ ...chongyunSkills,
+ ...sucroseSkills,
+  ...barbaraSkills,
+  ...beidouSkills,
+  ...rosariaSkills,
+ ...xinyanSkills,
+  ...dionaSkills,
+  ...ningguangSkills,
+  ...xingqiuSkills,
+  ...bennettSkills,
+  ...xianglingSkills,
   ...kaeyaSkills,
   ...amberSkills,
   ...lisaSkills,
@@ -150,6 +177,7 @@ export default {
   ...ayakaSkills,
   ...ayatoSkills,
   ...ittoSkills,
+  ...razorSkills,
   ...kokomiSkills,
  ...kazuhaSkills,
   ...yaemikoSkills,
@@ -194,7 +222,7 @@ export default {
   ...clorindeSkills,
   ...zhuxingSkills,
   ...cynoCardSkills,
-  fan_cyno_card_sound: cynoSoundSkill,
+  sst_cyno_card_sound: cynoSoundSkill,
   ...blueEyesSkills,
   ...stardustSkills,
   ...utopiaSkills,

@@ -6,7 +6,7 @@ function installPreview() {
   const clear = () => { for (const node of nodes.values()) node.remove(); nodes.clear(); };
   const update = event => {
     clear();
-    if (event !== _status.event || event.skill !== "fan_hewei" || !event.isMine() || ui.selected.cards.length !== 1) return;
+    if (event !== _status.event || event.skill !== "sst_hewei" || !event.isMine() || ui.selected.cards.length !== 1) return;
     const partner = ui.selected.targets[0];
     if (!partner) return;
     for (const target of surrounded(event.player, partner)) {
@@ -33,11 +33,11 @@ function benefit(player, partner) {
     + (!target.isLinked() ? get.effect(target, { name: "tiesuo" }, player, player) : 0), 0);
 }
 export default {
-  fan_hewei: {
+  sst_hewei: {
     audio: false, locked: false, enable: "phaseUse", usable: 1,
     onChooseToUse: installPreview,
     position: "he", selectCard: 1,
-    filterCard: (card, player) => lib.filter.cardDiscardable(card, player, "fan_hewei"),
+    filterCard: (card, player) => lib.filter.cardDiscardable(card, player, "sst_hewei"),
     selectTarget: 1, complexSelect: true, complexTarget: true,
     filterTarget: () => ui.selected.cards.length === 1,
     manualConfirm: true, fanPairedConfirm: true,
@@ -58,7 +58,7 @@ export default {
     },
     ai: { order: 7, result: { target: () => 0, player: (player, target) => benefit(player, target) / 5 - 1 } },
   },
-  fan_guzhen: {
+  sst_guzhen: {
     audio: false, locked: false, trigger: { global: "damageEnd" }, direct: true,
     filter: event => event.num > 0 && game.hasNature(event),
     async content(event, trigger, player) {
@@ -104,7 +104,7 @@ export default {
       const target = result.targets[0];
       const choice = chooser.fanGuzhenChoice || (recovery(target) > draw(target) ? "heal" : "draw");
       if (!target.isIn()) return;
-      player.logSkill("fan_guzhen", target);
+      player.logSkill("sst_guzhen", target);
       if (choice === "heal") { if (target.isDamaged()) await target.recover(); }
       else await target.draw(2);
     },

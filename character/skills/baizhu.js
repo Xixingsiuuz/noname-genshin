@@ -1,39 +1,39 @@
 import { lib, game, ui, get, _status } from "../../../../noname.js";
 
-const giftTag = "fan_wenbu_gift";
-const freeTag = "fan_tongxuan_free";
+const giftTag = "sst_wenbu_gift";
+const freeTag = "sst_tongxuan_free";
 const phaseOf = () => _status.event.getParent("phaseUse");
-const canVisit = (player, target) => target !== player && target.isIn() && target.hasSkill("fan_wenbu")
-  && !(phaseOf()?.fan_wenbu_visits || []).includes(target);
+const canVisit = (player, target) => target !== player && target.isIn() && target.hasSkill("sst_wenbu")
+  && !(phaseOf()?.sst_wenbu_visits || []).includes(target);
 
 export default {
-  fan_wenbu: { audio: "ext:原神/audio/baizhu/skill:3", global: "fan_wenbu_give" },
-  fan_wenbu_give: {
+  sst_wenbu: { audio: "ext:原神/audio/baizhu/skill:3", global: "sst_wenbu_give" },
+  sst_wenbu_give: {
     enable: "phaseUse",
     filter: (event, player) => player.countCards("h") > 0 && game.hasPlayer(target => canVisit(player, target)),
     position: "h", selectCard: [0, 1], filterCard: true,
     filterOk: () => ui.selected.cards.length === 1 && ui.selected.targets.length === 1,
     discard: false, lose: false, delay: false,
     // 唯一对象固定绑定，由原生 selectTarget:-1 自动选中；多人时才手选。
-    selectTarget: () => _status.event.fan_wenbu_target ? -1 : 1,
-    filterTarget: (card, player, target) => (!_status.event.fan_wenbu_target || target === _status.event.fan_wenbu_target)
+    selectTarget: () => _status.event.sst_wenbu_target ? -1 : 1,
+    filterTarget: (card, player, target) => (!_status.event.sst_wenbu_target || target === _status.event.sst_wenbu_target)
       && canVisit(player, target),
     prompt: "问卜：交给白术一张手牌",
     onChooseToUse(event) {
       const phase = event.getParent("phaseUse");
-      const targets = game.filterPlayer(target => target !== event.player && target.hasSkill("fan_wenbu")
-        && !(phase?.fan_wenbu_visits || []).includes(target));
-      event.set("fan_wenbu_target", targets.length === 1 ? targets[0] : null);
+      const targets = game.filterPlayer(target => target !== event.player && target.hasSkill("sst_wenbu")
+        && !(phase?.sst_wenbu_visits || []).includes(target));
+      event.set("sst_wenbu_target", targets.length === 1 ? targets[0] : null);
       event.set("fanPairedConfirm", true).set("manualConfirm", true);
     },
     async content(event, trigger, player) {
       const target = event.target;
       const phase = event.getParent("phaseUse");
-      if (!phase || !target.isIn() || !target.hasSkill("fan_wenbu") || !player.getCards("h").includes(event.cards[0])) return;
-      (phase.fan_wenbu_visits || (phase.fan_wenbu_visits = []));
-      if (phase.fan_wenbu_visits.includes(target)) return;
-      phase.fan_wenbu_visits.push(target);
-      game.trySkillAudio("fan_wenbu", target, true, true);
+      if (!phase || !target.isIn() || !target.hasSkill("sst_wenbu") || !player.getCards("h").includes(event.cards[0])) return;
+      (phase.sst_wenbu_visits || (phase.sst_wenbu_visits = []));
+      if (phase.sst_wenbu_visits.includes(target)) return;
+      phase.sst_wenbu_visits.push(target);
+      game.trySkillAudio("sst_wenbu", target, true, true);
       const gain = target.gain(event.cards, player, "giveAuto");
       gain.gaintag.add(giftTag);
       await gain;
@@ -41,7 +41,7 @@ export default {
     },
     ai: { order: 5, result: { player: player => player.isDamaged() ? 2 : 0, target: 1 } },
   },
-  fan_tongxuan: {
+  sst_tongxuan: {
     audio: "ext:原神/audio/baizhu/skill:3",
     enable: "phaseUse", usable: 1, locked: false,
     async content(event, trigger, player) {
@@ -107,31 +107,31 @@ export default {
     },
     ai: { order: 7, result: { player: 1 } },
   },
-  fan_shiqi: {
+  sst_shiqi: {
     audio: "ext:原神/audio/baizhu/skill:3",
     trigger: { global: "dying" }, limited: true, skillAnimation: true, animationColor: "wood", locked: false,
-    filter: (event, player) => !player.storage.fan_shiqi_used && event.player !== player && event.player.isIn() && event.player.hp <= 0,
+    filter: (event, player) => !player.storage.sst_shiqi_used && event.player !== player && event.player.isIn() && event.player.hp <= 0,
     prompt: "你可以发动【拾柒】救援该角色", prompt2: false,
     check: (event, player) => get.attitude(player, event.player) > 0,
     async content(event, trigger, player) {
       const target = trigger.player;
-      if (player.storage.fan_shiqi_used || !target.isIn() || target.hp > 0) return;
-      player.storage.fan_shiqi_used = true;
-      player.awakenSkill("fan_shiqi");
+      if (player.storage.sst_shiqi_used || !target.isIn() || target.hp > 0) return;
+      player.storage.sst_shiqi_used = true;
+      player.awakenSkill("sst_shiqi");
       const originals = target.getOriginalSkills().slice();
       await target.recover(target.maxHp - target.hp);
       if (!target.isIn()) return;
       target.clearSkills(true);
-      (target.storage.fan_shiqi_returns || (target.storage.fan_shiqi_returns = []));
-      target.storage.fan_shiqi_returns.push({ owner: player, skills: originals });
-      target.addSkill("fan_shiqi_return");
+      (target.storage.sst_shiqi_returns || (target.storage.sst_shiqi_returns = []));
+      target.storage.sst_shiqi_returns.push({ owner: player, skills: originals });
+      target.addSkill("sst_shiqi_return");
     },
     ai: { expose: 0.3 },
   },
-  fan_shiqi_return: {
+  sst_shiqi_return: {
     charlotte: true, superCharlotte: true, forced: true, popup: false,
     trigger: { player: "phaseZhunbeiBegin" },
-    filter: (event, player) => event.player === player && !!player.storage.fan_shiqi_returns?.length,
+    filter: (event, player) => event.player === player && !!player.storage.sst_shiqi_returns?.length,
     async content(event, trigger, player) {
       // 原生判定完整结算改判等效果后，读取最终判定点数。
       const result = await player.judge({
@@ -139,7 +139,7 @@ export default {
         judge2: result => result.number === 7,
       }).forResult();
       if (result.number !== 7 || !player.isIn()) return;
-      const originals = [...new Set((player.storage.fan_shiqi_returns || []).flatMap(record => record.skills))];
+      const originals = [...new Set((player.storage.sst_shiqi_returns || []).flatMap(record => record.skills))];
       const pool = originals.filter(skill => lib.skill[skill] && !player.hasSkill(skill, null, false, false));
       if (pool.length) await player.addSkills(pool.randomGet());
     },

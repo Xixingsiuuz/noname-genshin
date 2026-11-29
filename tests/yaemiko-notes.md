@@ -1,6 +1,6 @@
 # 八重神子实现与结算节点
 
-- 武将：`fan_yaemiko`，女，魏，3体力，1初始护甲，称号“浮世笑百姿”。三个技能均为持恒技，显式 `locked: false`，不把持恒等同锁定。
+- 武将：`sst_yaemiko`，女，魏，3体力，1初始护甲，称号“浮世笑百姿”。三个技能均为持恒技，显式 `locked: false`，不把持恒等同锁定。
 - 技能栏按提供的武将牌文字录入；以下内容仅作开发说明。
 - 原画保留在 `image/character/yaemiko-original.jpg`；游戏立绘另存 `image/character/portraits/yaemiko.png`，已目视检查脸部和上半身位置。
 

@@ -6,7 +6,7 @@ export function usedSuits(player) {
 export function freeCard(card, player) {
   const phase = _status.event?.getParent("phase");
   return _status.currentPhase === player && _status.event?.getParent("phaseUse")?.player === player
-    && phase?.fan_yinlu_suits?.includes(get.suit(card, player));
+    && phase?.sst_yinlu_suits?.includes(get.suit(card, player));
 }
 export function returnedUse(event) {
   const ordering = event.getParent();
@@ -17,17 +17,17 @@ export function returnCards(event, use) {
   return event.cards.filter(card => use.cards.includes(card) && get.position(card, true) === "d");
 }
 export default {
-  fan_yinlu: {
+  sst_yinlu: {
     audio: false, locked: false, direct: true,
     trigger: { global: "phaseAfter" },
     filter(event, player) {
       const x = 4 - usedSuits(event.player).length;
-      return event.player.isIn() && player.storage.fan_yinlu_round !== game.roundNumber
+      return event.player.isIn() && player.storage.sst_yinlu_round !== game.roundNumber
         && player.countDiscardableCards(player, "he") >= x;
     },
     async content(event, trigger, player) {
       const target = trigger.player, used = usedSuits(target), x = 4 - used.length;
-      if (!target.isIn() || player.storage.fan_yinlu_round === game.roundNumber) return;
+      if (!target.isIn() || player.storage.sst_yinlu_round === game.roundNumber) return;
       const value = get.attitude(player, target) * (2.5 + Math.min(4, target.countCards("h")) * .5);
       let result;
       if (x) result = await player.chooseToDiscard("he", x, `引路：你可以弃置${x}张牌，令${get.translation(target)}执行额外回合`)
@@ -35,15 +35,15 @@ export default {
       else result = await player.chooseBool("引路：你可以令" + get.translation(target) + "执行额外回合")
         .set("prompt2", false).set("choice", value > 0).forResult();
       if (!result.bool) return;
-      player.storage.fan_yinlu_round = game.roundNumber;
-      player.logSkill("fan_yinlu", target);
+      player.storage.sst_yinlu_round = game.roundNumber;
+      player.logSkill("sst_yinlu", target);
       if (!target.isIn()) return;
-      target.addSkill("fan_yinlu_effect");
-      const extra = target.insertPhase("fan_yinlu");
-      extra.fan_yinlu_suits = suits.filter(suit => !used.includes(suit));
+      target.addSkill("sst_yinlu_effect");
+      const extra = target.insertPhase("sst_yinlu");
+      extra.sst_yinlu_suits = suits.filter(suit => !used.includes(suit));
     },
   },
-  fan_yinlu_effect: {
+  sst_yinlu_effect: {
     charlotte: true, locked: false, forced: true, popup: false,
     marktext: "路",
     onremove: true,
@@ -53,22 +53,22 @@ export default {
         return `使用${storage.map(suit => get.translation(suit)).join("、")}花色的牌无距离和次数限制。`;
       },
     },
-    group: ["fan_yinlu_effect_start", "fan_yinlu_effect_clear"],
+    group: ["sst_yinlu_effect_start", "sst_yinlu_effect_clear"],
     subSkill: { start: {
       charlotte: true, forced: true, popup: false,
       trigger: { player: "phaseBefore" },
-      filter: event => Array.isArray(event.fan_yinlu_suits),
+      filter: event => Array.isArray(event.sst_yinlu_suits),
       async content(event, trigger, player) {
-        player.storage.fan_yinlu_effect = trigger.fan_yinlu_suits.slice();
-        player.syncStorage("fan_yinlu_effect");
-        if (player.storage.fan_yinlu_effect.length) player.markSkill("fan_yinlu_effect");
-        else player.unmarkSkill("fan_yinlu_effect");
+        player.storage.sst_yinlu_effect = trigger.sst_yinlu_suits.slice();
+        player.syncStorage("sst_yinlu_effect");
+        if (player.storage.sst_yinlu_effect.length) player.markSkill("sst_yinlu_effect");
+        else player.unmarkSkill("sst_yinlu_effect");
       },
     }, clear: {
       charlotte: true, forced: true, popup: false,
       trigger: { player: "phaseAfter" },
-      filter: event => Array.isArray(event.fan_yinlu_suits),
-      async content(event, trigger, player) { player.removeSkill("fan_yinlu_effect"); },
+      filter: event => Array.isArray(event.sst_yinlu_suits),
+      async content(event, trigger, player) { player.removeSkill("sst_yinlu_effect"); },
     } },
     trigger: { player: "useCard1" },
     filter(event, player) { return freeCard(event.card, player); },
@@ -84,7 +84,7 @@ export default {
       cardUsable(card, player) { if (freeCard(card, player)) return Infinity; },
     },
   },
-  fan_guixian: {
+  sst_guixian: {
     audio: false, locked: false, direct: true,
     trigger: { global: "cardsDiscardAfter" },
     filter(event, player) {
@@ -101,7 +101,7 @@ export default {
       if (!result.bool) return;
       const target = result.targets[0], remaining = cards.filter(card => get.position(card, true) === "d");
       if (!target.isIn() || !remaining.length) return;
-      player.logSkill("fan_guixian", target);
+      player.logSkill("sst_guixian", target);
       await target.gain(remaining, "gain2");
       await player.draw();
     },

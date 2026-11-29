@@ -1,5 +1,5 @@
 import { lib, game, get, ui, _status } from "../../../../noname.js";
-const prefix = player => `fan_bohe_${player.playerid}_`;
+const prefix = player => `sst_bohe_${player.playerid}_`;
 function label(player, count) {
   const tag = prefix(player) + count;
   game.broadcastAll((tag, count) => { lib.translate[tag] = `狛荷·${count}`; }, tag, count);
@@ -24,12 +24,15 @@ function required(card, user) {
   if (checking || card.name !== "sha") return [];
   checking = true;
   try {
-    return game.filterPlayer(target => target.hasSkill("fan_bugui") && target !== user
+    return game.filterPlayer(target => target.hasSkill("sst_bupa") && target !== user
       && lib.filter.targetEnabledx(card, user, target) && lib.filter.targetInRange(card, user, target));
   } finally { checking = false; }
 }
 export default {
-  fan_bohe: {
+  sst_bohe_give_voice: { audio: "ext:原神/audio/kirara/skill:3:mp3" },
+  sst_bohe_draw_voice: { audio: "ext:原神/audio/kirara/skill:3:mp3" },
+  sst_bupa_voice: { audio: "ext:原神/audio/kirara/skill:2:wav" },
+  sst_bohe: {
     audio: false, locked: false, enable: "phaseUse", usable: 1,
     position: "he", selectCard: 1, filterCard: true,
     filterTarget: (card, player, target) => target !== player,
@@ -41,9 +44,10 @@ export default {
       const gain = player.give([card], target);
       gain.gaintag.add(label(player, 0));
       await gain;
+      game.trySkillAudio("sst_bohe_give_voice", player, true);
       if (target.getCards("h").includes(card)) await target.showCards([card], "狛荷");
     },
-    group: ["fan_bohe_count", "fan_bohe_reward"],
+    group: ["sst_bohe_count", "sst_bohe_reward"],
     ai: { order: 6, result: {
       player(player, target) {
         const card = ui.selected.cards[0];
@@ -80,9 +84,10 @@ export default {
         filter: (event, player) => usedCounts(event, player).length > 0,
         async content(event, trigger, player) {
           const counts = usedCounts(trigger, player);
+          if (counts.some(count => count > 0)) game.trySkillAudio("sst_bohe_draw_voice", player, true);
           for (const count of counts) {
             if (!player.isIn()) break;
-            player.logSkill("fan_bohe");
+            player.logSkill("sst_bohe");
             if (count > 0) await player.draw(count);
             if (player.isIn()) await player.recover();
           }
@@ -90,8 +95,13 @@ export default {
       },
     },
   },
-  fan_bugui: { audio: false, locked: true, global: "fan_bugui_target" },
-  fan_bugui_target: {
+  sst_bupa: {
+    audio: false, locked: true, global: "sst_bupa_target",
+    trigger: { target: "useCardToTargeted" }, forced: true, popup: false,
+    filter: (event, player) => event.card.name === "sha" && event.targets.length === 1 && event.targets[0] === player,
+    async content(event, trigger, player) { game.trySkillAudio("sst_bupa_voice", player, true); },
+  },
+  sst_bupa_target: {
     mod: {
       playerEnabled(card, player, target) {
         const targets = required(card, player);

@@ -1,7 +1,7 @@
 import { game, get, lib, ui } from "../../../../noname.js";
 
 export default {
-  fan_tiaoshuang: {
+  sst_tiaoshuang: {
     audio: "ext:原神/audio/escoffier/skill:3",
     trigger: { player: "phaseUseBegin" },
     direct: true,
@@ -32,7 +32,7 @@ export default {
       }).forResult();
       if (!result.bool) return;
       const [receiver, donor] = result.targets;
-      player.logSkill("fan_tiaoshuang", result.targets);
+      player.logSkill("sst_tiaoshuang", result.targets);
       await player.discard(result.cards);
       // 弃牌触发的其他技能可能改变目标状态或使可获得的牌离场。
       if (!receiver.isIn() || !donor.isIn() || !donor.countGainableCards(receiver, "hej")) return;
@@ -45,13 +45,13 @@ export default {
       if (recover) await receiver.recover(1, player);
       if (receiver !== player && player.isIn() && (draw || recover)) {
         player.popup("乘势");
-        game.trySkillAudio("fan_tiaoshuang_chengshi", player, true, true);
+        game.trySkillAudio("sst_tiaoshuang_chengshi", player, true, true);
         if (draw) await player.draw();
         if (recover && player.isIn()) await player.recover(1, player);
       }
     },
   },
-  fan_xianggao: {
+  sst_xianggao: {
     audio: "ext:原神/audio/escoffier/skill:3",
     trigger: { global: "phaseJieshuBegin" },
     forced: true,
@@ -69,7 +69,7 @@ export default {
       await trigger.player.draw();
     },
   },
-  fan_tiaoshuang_chengshi: {
+  sst_tiaoshuang_chengshi: {
     audio: "ext:原神/audio/escoffier/skill:4",
   },
 };

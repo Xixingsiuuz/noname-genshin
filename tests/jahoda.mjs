@@ -4,7 +4,7 @@ import vm from "node:vm";
 const status = {};
 const context = vm.createContext({ _status: status, ui: {selected:{cards:[],targets:[]}}, lib:{filter:{cardDiscardable:()=>true}}, get:{ name:c=>c.name } });
 vm.runInContext(readFileSync(new URL('../character/skills/jahoda.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/,'').replace('export default','globalThis.skills ='), context);
-const {fan_baocang: skill, fan_haigou_range: range, fan_haigou: theft} = context.skills;
+const {sst_baocang: skill, sst_haigou_range: range, sst_haigou: theft} = context.skills;
 assert.equal(skill.forced,true); assert.equal(skill.locked,false);
 for (const [damaged,hand,hp,want] of [[true,1,2,true],[true,2,2,false],[false,0,3,false],[true,3,2,false]]) {
  assert.equal(skill.filter({}, {isDamaged:()=>damaged,countCards:()=>hand,hp}),want);
@@ -13,7 +13,7 @@ const steps=[];
 await skill.content({}, {}, {draw:async()=>steps.push('draw'),isIn:()=>true,recover:async()=>steps.push('recover')});
 assert.deepEqual(steps,['draw','recover']);
 const source={}, target={}, other={}, card={name:'sha'};
-status.event={player:source,fan_haigou_card:card,fan_haigou_target:target};
+status.event={player:source,sst_haigou_card:card,sst_haigou_target:target};
 assert.equal(range.mod.targetInRange(card,source,target),true);
 assert.equal(range.mod.targetInRange(card,source,other),undefined);
 assert.equal(range.mod.targetInRange({name:'sha'},source,target),undefined);
@@ -22,7 +22,7 @@ assert.equal(theft.usable,1);
 const chars=readFileSync(new URL('../character/character.js',import.meta.url),'utf8');
 const titles=readFileSync(new URL('../character/title.js',import.meta.url),'utf8');
 const intros=readFileSync(new URL('../character/intro.js',import.meta.url),'utf8');
-for(const id of chars.matchAll(/^  (fan_\w+):/gm)) {
+for(const id of chars.matchAll(/^  (sst_\w+):/gm)) {
  assert.ok(new RegExp('(?:"'+id[1]+'"|'+id[1]+')\\s*:\\s*"[^"\\n]+"').test(titles),id[1]+' title');
  assert.ok(new RegExp('(?:"'+id[1]+'"|'+id[1]+')\\s*:\\s*"[^"\\n]+"').test(intros),id[1]+' intro');
 }
@@ -35,7 +35,7 @@ async function runTheft(leave=false) {
  let hand=[a,b,loot,moved], alive=true, uses=0, gained=[];
  const owner={isIn:()=>alive,choosePlayerCard:()=>({set(){return this},forResult:async()=>({cards:[a,b,loot,moved]})}),gain:async cards=>gained.push(...cards)};
  const victim={isIn:()=>true,getCards:()=>hand,countCards:()=>hand.length,showCards:async()=>{},canUse:()=>true,
- chooseToUse:async options=>{uses++;assert.equal(options.fan_haigou_target,owner);assert.equal(options.selectCard,-1);assert.equal(options.selectTarget,-1); hand=hand.filter(c=>c!==options.fan_haigou_card && c!==moved);if(leave)alive=false;}};
+ chooseToUse:async options=>{uses++;assert.equal(options.sst_haigou_target,owner);assert.equal(options.selectCard,-1);assert.equal(options.selectTarget,-1); hand=hand.filter(c=>c!==options.sst_haigou_card && c!==moved);if(leave)alive=false;}};
  await theft.content({target:victim,cards:[1,2,3,4]},null,owner);
  assert.equal(uses,leave?1:2);assert.deepEqual(gained,leave?[]:[loot]);
 }

@@ -3,7 +3,7 @@ import { lib, game, get, ui, _status } from "../../../../noname.js";
 
 const targetable = (player, target) => target !== player && target.countCards("h") > 0;
 const category = card => get.type(card, "trick");
-const available = player => !player.hasSkill("fan_xunlin_used");
+const available = player => !player.hasSkill("sst_xunlin_used");
 const diamond = (card, player) => get.suit(card, player) === "diamond";
 const materials = player => player.getCards("hes").filter(card => diamond(card, player));
 const options = (event, player) => get.inpileVCardList(([, , name, nature]) =>
@@ -11,8 +11,8 @@ const options = (event, player) => get.inpileVCardList(([, , name, nature]) =>
   .filter(([, , name, nature]) => (event._backup?.filterCard || event.filterCard)({ name, nature, isCard: true }, player, event));
 
 export default {
-  fan_bowu: {
-    audio: ["ext:原神/audio/tighnari/skill/fan_bowu_knowledge.mp3", "ext:原神/audio/tighnari/skill/fan_bowu_mistakes.ogg"], direct: true, locked: false, group: "fan_bowu_draw",
+  sst_bowu: {
+    audio: ["ext:原神/audio/tighnari/skill/sst_bowu_knowledge.mp3", "ext:原神/audio/tighnari/skill/sst_bowu_mistakes.ogg"], direct: true, locked: false, group: "sst_bowu_draw",
     trigger: { player: "phaseUseBegin" },
     filter: (event, player) => game.hasPlayer(target => targetable(player, target)),
     async content(event, trigger, player) {
@@ -26,13 +26,13 @@ export default {
       const choice = await player.choosePlayerCard(target, "h", true, "博物：选择一张手牌").forResult();
       const card = choice.cards?.[0];
       if (!target.isIn() || !player.isIn() || !target.getCards("h").includes(card)) return;
-      player.logSkill("fan_bowu", target);
+      player.logSkill("sst_bowu", target);
       const type = category(card);
       await target.showCards(card, get.translation(target) + "因【博物】展示");
-      const categories = player.storage.fan_bowu_draw ||= [];
+      const categories = player.storage.sst_bowu_draw ||= [];
       if (!categories.includes(type)) categories.push(type);
-      player.syncStorage("fan_bowu_draw");
-      player.markSkill("fan_bowu_draw");
+      player.syncStorage("sst_bowu_draw");
+      player.markSkill("sst_bowu_draw");
     },
     subSkill: {
       draw: {
@@ -41,28 +41,28 @@ export default {
         trigger: { player: "useCard" },
         intro: { content: types => (types || []).map(type => get.translation(type)).join("、") },
         filter: (event, player) => _status.currentPhase === player
-          && player.storage.fan_bowu_draw?.includes(category(event.card)),
+          && player.storage.sst_bowu_draw?.includes(category(event.card)),
         async content(event, trigger, player) {
-          game.trySkillAudio("fan_bowu_draw", player);
+          game.trySkillAudio("sst_bowu_draw", player);
           await player.draw("nodelay");
         },
       },
     },
   },
-  fan_xunlin_skill: { audio: "ext:原神/audio/tighnari/skill:3" },
-  fan_xunlin_burst: { audio: "ext:原神/audio/tighnari/skill:3" },
-  fan_xunlin: {
+  sst_xunlin_skill: { audio: "ext:原神/audio/tighnari/skill:3" },
+  sst_xunlin_burst: { audio: "ext:原神/audio/tighnari/skill:3" },
+  sst_xunlin: {
     audio: false, locked: false, direct: true,
     enable: ["chooseToUse", "chooseToRespond"],
     filter: (event, player) => available(player) && materials(player).length > 0 && options(event, player).length > 0,
     onChooseToRespond(event) {
-      if (event.skill !== "fan_xunlin_backup" || !event.isMine() || event.fanXunlinPending) return;
+      if (event.skill !== "sst_xunlin_backup" || !event.isMine() || event.fanXunlinPending) return;
       event.fanXunlinPending = true;
       setTimeout(() => {
         delete event.fanXunlinPending;
-        const active = () => _status.event === event && event.skill === "fan_xunlin_backup" && !event.result?.card;
+        const active = () => _status.event === event && event.skill === "sst_xunlin_backup" && !event.result?.card;
         if (!active()) return;
-        const backup = lib.skill.fan_xunlin_backup;
+        const backup = lib.skill.sst_xunlin_backup;
         if (!backup?.viewAsFilter(event.player) || !event._backup?.filterCard?.(backup.viewAs, event.player, event)) return;
         if (!game.check() || !active() || !backup.filterOk()) return;
         ui.confirm?.close();
@@ -107,16 +107,16 @@ export default {
         return {
           audio: false, position: "hes", selectCard: -1, viewAs,
           manualConfirm: true,
-          fan_cyno_fixed_target: true,
+          sst_cyno_fixed_target: true,
           fanPairedConfirm: true,
           viewAsFilter: valid,
           filterCard: (card, player) => card === material && valid(player),
           filterOk: () => ui.selected.cards.length === 1 && ui.selected.cards[0] === material && valid(_status.event.player),
           async precontent(event, trigger, player) {
             if (!valid(player)) { event.result.bool = false; return; }
-            player.addTempSkill("fan_xunlin_used", { global: "phaseAfter" });
-            player.logSkill("fan_xunlin");
-            game.trySkillAudio(viewAs.name === "sha" ? "fan_xunlin_burst" : "fan_xunlin_skill", player);
+            player.addTempSkill("sst_xunlin_used", { global: "phaseAfter" });
+            player.logSkill("sst_xunlin");
+            game.trySkillAudio(viewAs.name === "sha" ? "sst_xunlin_burst" : "sst_xunlin_skill", player);
           },
         };
       },

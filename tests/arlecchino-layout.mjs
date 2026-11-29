@@ -20,7 +20,7 @@ try {
   const skills=new Function('ui','game','get','_status',source)(ui,{},{},{});
   let config;
   const chooser={set(key,value){if(key==='dialog')config=value;return this;},async forResult(){return {control:'cancel2'};}};
-  await skills.fan_ruyue.content({}, {}, {chooseControl:()=>chooser});
+  await skills.sst_ruyue.content({}, {}, {chooseControl:()=>chooser});
   Array.prototype.remove=function(item){const i=this.indexOf(item);if(i>=0)this.splice(i,1);return this;};
   HTMLElement.prototype.delete=function(){this.remove();};
   HTMLElement.prototype.show=function(){this.classList.remove('hidden');};

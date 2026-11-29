@@ -31,9 +31,9 @@ function actor(id,seat,team) {
   }; actors.push(p);return p;
 }
 const owner=actor('yelan',0,0), victim=actor('victim',2,1), other=actor('other',1,1);
-owner.owned=['fan_kuanghuo','fan_yuantu'];
+owner.owned=['sst_kuanghuo','sst_yuantu'];
 const card=(id,type='basic',number=7)=>({id,type,number});
-const huo=(id,type='basic',n=7,who=owner)=>({...card(id,type,n),fan_kuanghuo_owner:who.playerid,tags:['fan_kuanghuo_mark']});
+const huo=(id,type='basic',n=7,who=owner)=>({...card(id,type,n),sst_kuanghuo_owner:who.playerid,tags:['sst_kuanghuo_mark']});
 // 从持有技能展开分组，不无条件调用一个未挂载的记录器。
 async function dispatch(event,name){for(const p of [...actors].sortBySeat(status.currentPhase||owner)){
  const ids=p.owned.flatMap(id=>[id,...(skills[id]?.group||[])]);
@@ -45,31 +45,31 @@ function use(c, materials=[c], hands=materials,name='useCard'){
  victim.losses=[{hs:hands,es:materials.filter(c=>!hands.includes(c)),getParent:()=>event}];return event;
 }
 // 两种选择顺序与取消状态，保持玩家合法目标，素材重新检查。
-assert.equal(skills.fan_kuanghuo.selectCard[0],0);
-ui.selected.cards=[];ui.selected.targets=[victim];assert.equal(skills.fan_kuanghuo.filterOk(),false);
-const planted=card('planted');ui.selected.cards=[planted];assert.equal(skills.fan_kuanghuo.filterOk(),true);
-ui.selected.targets=[];assert.equal(skills.fan_kuanghuo.filterOk(),false);
-owner.hand=[planted];await skills.fan_kuanghuo.content({target:victim,cards:[planted]},null,owner);
-assert.equal(planted.fan_kuanghuo_owner,owner.playerid);assert.ok(victim.owned.includes('fan_kuanghuo_mark'));
-assert.equal(skills.fan_kuanghuo.filterTarget(null,owner,owner),false);
+assert.equal(skills.sst_kuanghuo.selectCard[0],0);
+ui.selected.cards=[];ui.selected.targets=[victim];assert.equal(skills.sst_kuanghuo.filterOk(),false);
+const planted=card('planted');ui.selected.cards=[planted];assert.equal(skills.sst_kuanghuo.filterOk(),true);
+ui.selected.targets=[];assert.equal(skills.sst_kuanghuo.filterOk(),false);
+owner.hand=[planted];await skills.sst_kuanghuo.content({target:victim,cards:[planted]},null,owner);
+assert.equal(planted.sst_kuanghuo_owner,owner.playerid);assert.ok(victim.owned.includes('sst_kuanghuo_mark'));
+assert.equal(skills.sst_kuanghuo.filterTarget(null,owner,owner),false);
 // 新版只扩大放惑素材至手牌/装备，不扩大征税所检查的手牌或支付区域。
-assert.equal(skills.fan_kuanghuo.position,'he');
+assert.equal(skills.sst_kuanghuo.position,'he');
 const equipped={...card('placed-equip','equip',11),equipValue:2};
-owner.hand=[];owner.equip=[equipped];assert.equal(skills.fan_kuanghuo.filter({},owner),true);
-status.event={player:owner};assert.equal(skills.fan_kuanghuo.check(equipped),5);
-equipped.equipValue=9;assert.equal(skills.fan_kuanghuo.check(equipped),-2);
-await skills.fan_kuanghuo.content({target:victim,cards:[equipped]},null,owner);
+owner.hand=[];owner.equip=[equipped];assert.equal(skills.sst_kuanghuo.filter({},owner),true);
+status.event={player:owner};assert.equal(skills.sst_kuanghuo.check(equipped),5);
+equipped.equipValue=9;assert.equal(skills.sst_kuanghuo.check(equipped),-2);
+await skills.sst_kuanghuo.content({target:victim,cards:[equipped]},null,owner);
 assert.equal(owner.equip.length,0);assert.ok(victim.expansions.includes(equipped));
-assert.equal(skills.fan_kuanghuo.filter({},owner),false);
+assert.equal(skills.sst_kuanghuo.filter({},owner),false);
 const judged=card('judged','trick');owner.judge=[judged];const originalCount=victim.expansions.length;
-await skills.fan_kuanghuo.content({target:victim,cards:[judged]},null,owner);assert.equal(victim.expansions.length,originalCount);
-owner.equip=[equipped];owner.equip=[];await skills.fan_kuanghuo.content({target:victim,cards:[equipped]},null,owner);assert.equal(victim.expansions.length,originalCount,'lost equipment cannot be placed');
+await skills.sst_kuanghuo.content({target:victim,cards:[judged]},null,owner);assert.equal(victim.expansions.length,originalCount);
+owner.equip=[equipped];owner.equip=[];await skills.sst_kuanghuo.content({target:victim,cards:[equipped]},null,owner);assert.equal(victim.expansions.length,originalCount,'lost equipment cannot be placed');
 owner.judge=[];
 // 素材先离开手牌，再触发useCard；无交牌保留使用记录/次数，整张牌无效，之后逐张扣血。
 victim.expansions=[huo('h1'),huo('h2')];victim.hand=[];victim.selection={bool:false};victim.hp=4;
 const used=card('sha'),evt=use(used);evt.usedCount=1;
 await dispatch(evt,'useCard');assert.equal(evt.all_excluded,true);assert.equal(evt.usedCount,1);assert.equal(victim.hp,4);
-log.length=0;await dispatch(evt,'useCardAfter');assert.equal(victim.hp,2);assert.deepEqual(log,['fan_kuanghuo_number_audio','discardh1','loseHp','discardh2','loseHp']);
+log.length=0;await dispatch(evt,'useCardAfter');assert.equal(victim.hp,2);assert.deepEqual(log,['sst_kuanghuo_number_audio','discardh1','loseHp','discardh2','loseHp']);
 await dispatch(evt,'useCardAfter');assert.equal(victim.hp,2,'no duplicate loss');
 // 同类别多个惑只索取一张；交牌完成才有效。
 victim.expansions=[huo('a','trick',4),huo('b','delay',5)];const gift=card('gift');victim.hand=[gift];victim.selection={bool:true,cards:[gift]};
@@ -100,22 +100,22 @@ const fresh=huo('fresh');victim.expansions=[fresh];const before=victim.hp;await 
 victim.hp=1;victim.expansions=[huo('lethal1'),huo('lethal2')];const lethal=use(card('lethal','equip'));await dispatch(lethal,'useCard');await dispatch(lethal,'useCardAfter');assert.equal(victim.hp,0);assert.equal(victim.expansions.length,1);victim.alive=true;victim.hp=4;
 owner.blocked=true;const blocked=use(card('blocked'));await dispatch(blocked,'useCard');assert.equal(blocked.all_excluded,undefined);owner.blocked=false;
 // 多夜兰的惑来源独立；渊图统计全部惑。
-other.owned=['fan_kuanghuo'];victim.expansions=[huo('other','basic',7,other)];const own=use(card('otheruse'));await dispatch(own,'useCard');assert.equal(own.fan_kuanghuo_numbers?.[owner.playerid],undefined);await dispatch(own,'useCardAfter');assert.equal(victim.hp,3);other.owned=[];
+other.owned=['sst_kuanghuo'];victim.expansions=[huo('other','basic',7,other)];const own=use(card('otheruse'));await dispatch(own,'useCard');assert.equal(own.sst_kuanghuo_numbers?.[owner.playerid],undefined);await dispatch(own,'useCardAfter');assert.equal(victim.hp,3);other.owned=[];
 // 渊图仅结束阶段开始、重新校验3张门槛，手/装/判全部拿，其它扩展牌保留。
 victim.expansions=[huo('x'),huo('y'),huo('z'),{id:'sealed',tags:['other']}];victim.hand=[card('hand')];victim.equip=[card('equip')];victim.judge=[card('judge')];
-owner.selection={bool:true};assert.equal(skills.fan_yuantu.filter({player:victim},owner),true);
+owner.selection={bool:true};assert.equal(skills.sst_yuantu.filter({player:victim},owner),true);
 await dispatch({player:victim},'phaseJieshuBegin');assert.equal(owner.gained.length,6);assert.equal(victim.expansions[0].id,'sealed');
 victim.expansions=[huo('x'),huo('y'),huo('z')];owner.onSelect=()=>victim.expansions.pop();owner.gained=null;await dispatch({player:victim},'phaseJieshuBegin');assert.equal(owner.gained,null);delete owner.onSelect;
 // AI计入敌友支付代价、多惑失血、低血量；偏好不进入规则filterTarget。
 victim.expansions=[huo('ai','basic',5)];const play=card('aiuse','basic',8),spare={...card('spare'),value:4};victim.hand=[play,spare];
-const evaluate=()=>skills.fan_kuanghuo_mark.ai.effect.player(play,victim,owner);
+const evaluate=()=>skills.sst_kuanghuo_mark.ai.effect.player(play,victim,owner);
 owner.team=0;const enemy=evaluate()[1];owner.team=1;assert.ok(evaluate()[1]>enemy);owner.team=0;
 play.number=5;victim.hp=4;const healthy=evaluate()[1];victim.hp=1;assert.ok(evaluate()[1]<healthy);victim.hp=4;
 victim.hand=[play];assert.equal(evaluate()[2],0);assert.equal(evaluate()[0],0,'nullify intrinsic card effect, engine retains separate additive skill benefits');owner.blocked=true;assert.equal(evaluate(),undefined);owner.blocked=false;
-assert.equal(skills.fan_kuanghuo_mark.ai.effect.player(play,victim,owner,1,true),undefined,'chain propagation is not a new use');
+assert.equal(skills.sst_kuanghuo_mark.ai.effect.player(play,victim,owner,1,true),undefined,'chain propagation is not a new use');
 // 本地get.effect的加值会再次乘自身态度；用真实的10复现旧版被放大的交牌代价。
 const evaluateAction = (c, target=owner) => {
-  const modifier = skills.fan_kuanghuo_mark.ai.effect.player(c,victim,target,0) || [1,0,1,0];
+  const modifier = skills.sst_kuanghuo_mark.ai.effect.player(c,victim,target,0) || [1,0,1,0];
   return 7.5 * (modifier[2] ?? 1) + (modifier[1] || 0) * get.attitude(victim,victim);
 };
 play.number=8;victim.hp=4;victim.hand=[play,spare];victim.expansions=[huo('tax','basic',5)];
@@ -130,7 +130,7 @@ assert.ok(evaluateAction(converted)>0);victim.hand=[material,material2];assert.o
 // 模拟本地效果权重，在实际付款回调内再次进入get.effect，不能重复扣无法避免的同点数失血。
 const originalEffect=get.effect;
 get.effect=(target,c,actor)=>{
-  const modifier=skills.fan_kuanghuo_mark.ai.effect.player(c,actor,target,0)||[1,0,1,0];
+  const modifier=skills.sst_kuanghuo_mark.ai.effect.player(c,actor,target,0)||[1,0,1,0];
   return 7.5*(modifier[2]??1)+(modifier[1]||0)*get.attitude(actor,actor);
 };
 victim.expansions=[huo('pending','basic',7)];victim.hand=[spare];victim.selection={bool:true,cards:[spare]};victim.hp=4;
@@ -138,7 +138,7 @@ const pending=use(card('pending-use'));await dispatch(pending,'useCard');
 assert.ok(victim.options.ai(spare)>0,'pay to preserve positive card effect even when inevitable point loss follows');
 assert.equal(pending.all_excluded,undefined);assert.equal(victim.hp,4);
 await dispatch(pending,'useCardAfter');assert.equal(victim.hp,3);
-assert.equal(skills.fan_kuanghuo_mark.ai.effect.player(play,victim,owner),undefined,'payment evaluation guard is cleared after evaluation');
+assert.equal(skills.sst_kuanghuo_mark.ai.effect.player(play,victim,owner),undefined,'payment evaluation guard is cleared after evaluation');
 get.effect=()=>{throw new Error('evaluation failure')};
 // 用现存付款闭包检查异常也清理保护，不把后续正常AI永久绕过。
 assert.throws(()=>victim.options.ai(spare),/evaluation failure/);
@@ -147,7 +147,7 @@ victim.expansions=[huo('after-error','basic',5)];victim.hand=[play,spare];assert
 // 濒死求桃的原生_save先检查effect_use，再检查effect；本技能不能压掉有效自救。
 const recoveryEffect=get.effect;
 get.effect=(target,c,actor)=>{
-  const modifier=skills.fan_kuanghuo_mark.ai.effect.player(c,actor,target,0)||[1,0,1,0];
+  const modifier=skills.sst_kuanghuo_mark.ai.effect.player(c,actor,target,0)||[1,0,1,0];
   return 20*(modifier[2]??1)+(modifier[1]||0)*get.attitude(actor,actor);
 };
 const peach={...card('peach','basic',7),recover:1,save:1};
@@ -171,19 +171,19 @@ assert.ok(victim.options.ai(spare)>victim.options.ai(costly),'prefer cheaper leg
 rescue.all_excluded=true;get.effect=()=>0;assert.ok(victim.options.ai(costly)<0,'already invalid card is not restored by more gifts');
 // 保命优先只对濒死自救生效；普通回合和救队友保留各自成本与风险。
 get.effect=recoveryEffect;victim.hp=2;victim.expansions=[huo('ordinary','basic',7)];victim.hand=[peach,costly];
-const ordinary=skills.fan_kuanghuo_mark.ai.effect.player(peach,victim,victim);
-victim.hp=0;const savingOther=skills.fan_kuanghuo_mark.ai.effect.player(peach,victim,other);
+const ordinary=skills.sst_kuanghuo_mark.ai.effect.player(peach,victim,victim);
+victim.hp=0;const savingOther=skills.sst_kuanghuo_mark.ai.effect.player(peach,victim,other);
 assert.ok(ordinary[1]<-1);assert.ok(savingOther[1]<ordinary[1]);
 victim.hp=4;
-assert.equal(skills.fan_kuanghuo.locked,false);assert.equal(skills.fan_kuanghuo_tax.locked,false);assert.equal(skills.fan_yuantu.locked,false);
+assert.equal(skills.sst_kuanghuo.locked,false);assert.equal(skills.sst_kuanghuo_tax.locked,false);assert.equal(skills.sst_yuantu.locked,false);
 const manifest=JSON.parse(readFileSync(new URL('../audio/yelan/originals/yelan-sources.json',import.meta.url),'utf8'));
 for(const clip of Object.values(manifest.clips)){const original=readFileSync(new URL('../'+clip.original,import.meta.url));assert.equal(original.length,clip.bytes);assert.deepEqual(original,readFileSync(new URL('../'+clip.output,import.meta.url)));}
-assert.ok(existsSync(new URL('../image/character/portraits/yelan.png',import.meta.url)));
+assert.ok(existsSync(new URL('../image/character/arena/sst_yelan.png',import.meta.url)));
 console.log('Yelan: attached groups, real movement order, payment/cancellation, respond result, snapshots/nesting, dying, sealing, Yuantu, AI and original audio passed (simulation).');
 
 const voices = (await import('../character/voices.js')).default;
-assert.equal(skills.fan_kuanghuo.audio.length,7);
-assert.equal(skills.fan_kuanghuo.logAudio().length,3);
+assert.equal(skills.sst_kuanghuo.audio.length,7);
+assert.equal(skills.sst_kuanghuo.logAudio().length,3);
 for(const clip of Object.values(manifest.clips)) {
  const key='#ext:原神/'+clip.output.slice(0,-4)+(clip.output.includes('/die/')?':die':'');
  assert.equal(voices[key],clip.text,'display matches verified Chinese source');

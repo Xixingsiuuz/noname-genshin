@@ -1,25 +1,25 @@
 import { playCynoSound } from "./cyno-sound.js";
 import { game, lib, get, ui, _status } from "../../../noname.js";
 
-const soulAvailable = player => !player.hasSkill("fan_yongyuanzhihun_used");
+const soulAvailable = player => !player.hasSkill("sst_yongyuanzhihun_used");
 const soulChoices = (event, player) => get.inpileVCardList(info => ["trick", "delay"].includes(info[0])
   && event.filterCard(get.autoViewAs({name:info[2]}, "unsure"), player, event));
 
 async function useSoul(event, trigger, player) {
   playCynoSound("activate");
-  player.addTempSkill("fan_yongyuanzhihun_used");
+  player.addTempSkill("sst_yongyuanzhihun_used");
   player.when({ player: "useCardAfter" }).filter(evt => evt.getParent() === event.getParent())
     .step(async (event, trigger, player) => { await player.draw(); });
 }
 
-const magicianCards = ["fan_heimoshushi", "fan_modaoqishi"];
+const magicianCards = ["sst_heimoshushi", "sst_modaoqishi"];
 const wuxie = {
   locked: false, enable: "chooseToUse", position: "h", selectCard: 1,
   viewAs: { name: "wuxie" }, check: card => 8 - get.value(card),
   ai: { respondWuxie: true },
 };
 export default {
-  fan_heimoshushi_rule: {
+  sst_heimoshushi_rule: {
     prompt: "选择黑魔术师或魔导骑士当【无懈可击】使用", prompt2: false,
     ...wuxie, filterCard: card => magicianCards.includes(card.name),
     viewAsFilter: player => player.countCards("h", card => magicianCards.includes(card.name)) > 0,
@@ -28,45 +28,45 @@ export default {
       cardDiscardable(card, player, name) { if (name === "phaseDiscard" && magicianCards.includes(card.name)) return false; },
     },
   },
-  fan_modaoqishi_reward: {
+  sst_modaoqishi_reward: {
     cardSkill: true, forced: true, popup: false, trigger: { player: "useCardAfter" },
     filter(event, player) {
-      return player.isIn() && !player.hasSkill("fan_hongmo", null, false, false)
-        && (event.card.name === "fan_modaoqishi" || event.cards?.some(card => card.name === "fan_modaoqishi"));
+      return player.isIn() && !player.hasSkill("sst_hongmo", null, false, false)
+        && (event.card.name === "sst_modaoqishi" || event.cards?.some(card => card.name === "sst_modaoqishi"));
     },
-    content(event, trigger, player) { player.addSkill("fan_hongmo"); },
+    content(event, trigger, player) { player.addSkill("sst_hongmo"); },
   },
-  fan_hongmo: {
+  sst_hongmo: {
     ...wuxie, filterCard: true,
-    viewAsFilter: player => !player.hasSkill("fan_hongmo_used") && player.countCards("h") > 0,
+    viewAsFilter: player => !player.hasSkill("sst_hongmo_used") && player.countCards("h") > 0,
     check(card) {
       const player = _status.event.player;
       const attack = player.getCards("h").some(other => other !== card && get.name(other, player) === "sha");
       return 8 - get.value(card, player) + (attack ? 0.5 : 0);
     },
     async precontent(event, trigger, player) {
-      player.addTempSkill("fan_hongmo_used", { global: "phaseAfter" });
-      const pending = player.hasSkill("fan_hongmo_damage") ? player.storage.fan_hongmo_damage ?? 1 : 0;
-      player.storage.fan_hongmo_damage = pending + 1;
-      player.addSkill("fan_hongmo_damage");
-      player.markSkill("fan_hongmo_damage");
+      player.addTempSkill("sst_hongmo_used", { global: "phaseAfter" });
+      const pending = player.hasSkill("sst_hongmo_damage") ? player.storage.sst_hongmo_damage ?? 1 : 0;
+      player.storage.sst_hongmo_damage = pending + 1;
+      player.addSkill("sst_hongmo_damage");
+      player.markSkill("sst_hongmo_damage");
     },
   },
-  fan_hongmo_used: { charlotte: true },
-  fan_hongmo_damage: {
+  sst_hongmo_used: { charlotte: true },
+  sst_hongmo_damage: {
     charlotte: true, forced: true, popup: false, mark: true,
     onremove: true,
     intro: { content: amount => `你使用的下一张【杀】造成的伤害+${amount ?? 1}` },
     trigger: { player: "useCard1" },
     filter: event => event.card.name === "sha",
     content(event, trigger, player) {
-      const amount = player.storage.fan_hongmo_damage ?? 1;
-      player.removeSkill("fan_hongmo_damage");
+      const amount = player.storage.sst_hongmo_damage ?? 1;
+      player.removeSkill("sst_hongmo_damage");
       trigger.baseDamage = (trigger.baseDamage ?? 1) + amount;
     },
   },
-  fan_yongyuanzhihun_used: { charlotte: true },
-  fan_yongyuanzhihun_wuxie: {
+  sst_yongyuanzhihun_used: { charlotte: true },
+  sst_yongyuanzhihun_wuxie: {
     ...wuxie, equipSkill: true, position: "hes", filterCard: true,
     manualConfirm: true, prompt: "将一张牌当【无懈可击】使用", prompt2: false,
     filter: event => event.type === "wuxie",
@@ -74,11 +74,11 @@ export default {
     hiddenCard: (player, name) => name === "wuxie" && soulAvailable(player) && player.countCards("hes") > 0,
     precontent: useSoul,
   },
-  fan_yongyuanzhihun_skill: {
+  sst_yongyuanzhihun_skill: {
     equipSkill: true, locked: false, direct: true, enable: "chooseToUse",
-    fan_cyno_open_choice: true,
+    sst_cyno_open_choice: true,
     filter(event, player) {
-      return event.type !== "wuxie" && !player.hasSkill("fan_yongyuanzhihun_used") && player.countCards("hes") > 0 &&
+      return event.type !== "wuxie" && !player.hasSkill("sst_yongyuanzhihun_used") && player.countCards("hes") > 0 &&
         get.inpileVCardList(info => ["trick", "delay"].includes(info[0]) && event.filterCard(get.autoViewAs({ name: info[2] }, "unsure"), player, event)).length > 0;
     },
     chooseButton: {
@@ -130,8 +130,8 @@ export default {
         return {
         equipSkill: true, locked: false, position: "hes", selectCard: -1, complexCard: true,
         filterOk: () => ui.selected.cards.length === 1 && ui.selected.cards[0] === material,
-        manualConfirm: true, fanPairedConfirm: true, fan_cyno_fixed_target: true,
-        filterCard: (card, player) => card === material && !player.hasSkill("fan_yongyuanzhihun_used")
+        manualConfirm: true, fanPairedConfirm: true, sst_cyno_fixed_target: true,
+        filterCard: (card, player) => card === material && !player.hasSkill("sst_yongyuanzhihun_used")
           && player.getCards("hes").includes(card)
           && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false,
         viewAs: { name: option[2] },
@@ -139,10 +139,10 @@ export default {
       }; },
       prompt: links => `将一张牌当${get.translation(links.find(Array.isArray)[2])}使用`,
     },
-    hiddenCard: (player, name) => lib.inpile.includes(name) && ["trick", "delay"].includes(get.type(name)) && !player.hasSkill("fan_yongyuanzhihun_used") && player.countCards("hes") > 0,
+    hiddenCard: (player, name) => lib.inpile.includes(name) && ["trick", "delay"].includes(get.type(name)) && !player.hasSkill("sst_yongyuanzhihun_used") && player.countCards("hes") > 0,
     ai: { order: 8, result: { player: 1 } },
   },
-  fan_heimodaozhen_skill: {
+  sst_heimodaozhen_skill: {
     equipSkill: true, locked: false, enable: "phaseUse", usable: 1,
     prompt: "观看牌堆顶三张牌，获得一张并排列其余牌至牌堆顶或底", prompt2: false,
     async content(event, trigger, player) {

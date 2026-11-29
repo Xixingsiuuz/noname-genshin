@@ -5,7 +5,7 @@ const selected={cards:[],targets:[]}, hooks={checkEnd:[],uncheckEnd:[]};
 let roster=[], actions=[];
 const c=vm.createContext({lib:{hooks,filter:{cardDiscardable:()=>true}},ui:{selected,create:{div:()=>({style:{},dataset:{},remove(){this.removed=true;}})}},_status:{},game:{filterPlayer:(f=()=>true)=>roster.filter(f),hasNature:e=>!!e.nature},get:{}});
 vm.runInContext(readFileSync(new URL('../character/skills/chevreuse.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/,'').replace('export const','const').replace('export default','globalThis.skills ='),c);
-const {fan_hewei:h,fan_guzhen:g}=c.skills;
+const {sst_hewei:h,sst_guzhen:g}=c.skills;
 assert.equal(h.filterTarget(),false);selected.cards.push({});assert.equal(h.filterTarget(),true);
 assert.equal(h.manualConfirm,true);assert.equal(h.fanPairedConfirm,true);
 const p={isIn:()=>true,inRange:t=>t.common,discardPlayerCard:async t=>actions.push('discard'+t.id)};
@@ -19,7 +19,7 @@ assert.deepEqual(actions,['discard3','link3true','discard1','link1true']);
 delete Array.prototype.sortBySeat;
 assert.equal(g.filter({num:1,nature:'fire'}),true);assert.equal(g.filter({num:1}),false);assert.equal(g.filter({num:0,nature:'fire'}),false);
 h.onChooseToUse();h.onChooseToUse();assert.equal(hooks.checkEnd.length,1);
-const e={skill:'fan_hewei',player:p,isMine:()=>true};c._status.event=e;selected.targets.push(partner);hooks.checkEnd[0](e);hooks.uncheckEnd[0]();
+const e={skill:'sst_hewei',player:p,isMine:()=>true};c._status.event=e;selected.targets.push(partner);hooks.checkEnd[0](e);hooks.uncheckEnd[0]();
 console.log('Chevreuse simulation passed (selection gates, seat order, chain state, nature trigger, preview hooks).');
 // Run the actual trigger chooser with native-shaped controls; effect clicks submit once.
 for (const heal of [false,true]) {

@@ -1,0 +1,11 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const phase={player:null},status={event:{getParent:()=>phase}};let choice='回复体力',active=true,healed=0,voices=[],logs=0;
+const game={trySkillAudio:id=>voices.push(id)};
+const s=fs.readFileSync('character/skills/razor.js','utf8').replace(/^\uFEFF/,'').replace(/^import .*;\r?\n/,'').replace('export default','return');
+const skills=Function('lib','game','get','_status',s)({},game,{},status);
+const p={hp:2,maxHp:4,isIn:()=>true,isPhaseUsing:()=>active,logSkill:()=>logs++,recover:async()=>healed++,addTempSkill:(id,end)=>assert.equal(end,'phaseUseAfter'),chooseControl:()=>({set(){return this},forResult:async()=>({control:choice})})};phase.player=p;const trigger={getParent:()=>phase};
+assert(skills.sst_jie.filter(trigger,p));active=false;assert(!skills.sst_jie.filter(trigger,p));active=true;p.hp=3;assert(!skills.sst_jie.filter(trigger,p));p.hp=2;
+await skills.sst_jie.content({},trigger,p);assert.equal(healed,1);assert.deepEqual(voices,['sst_jie_heal_voice']);
+choice='cancel2';await skills.sst_jie.content({},trigger,p);assert.equal(logs,1);
+choice='增加杀次数';await skills.sst_jie.content({},trigger,p);await skills.sst_jie.content({},trigger,p);assert.equal(phase.sst_jie_extra,2);assert.equal(skills.sst_jie_extra.mod.cardUsable({name:'sha'},p,1),3);assert.equal(skills.sst_jie_extra.mod.cardUsable({name:'tao'},p,1),undefined);status.event.getParent=()=>({player:p});assert.equal(skills.sst_jie_extra.mod.cardUsable({name:'sha'},p,1),1);
+assert.deepEqual(voices,['sst_jie_heal_voice','sst_jie_sha_voice','sst_jie_sha_voice']);assert.equal(skills.sst_jie.locked,false);console.log('PASS Razor: own phase, half HP, cancel, healing, stacking and next phase reset.');

@@ -131,9 +131,9 @@ async function assign(cards, player) {
 // the first card attractive when the second unlocks Tonggan's single-loss reward.
 function cangmiCardScore(card, player) {
   const selected=ui.selected.cards;
-  const stock=player.getExpansions("fan_cangmi").length;
+  const stock=player.getExpansions("sst_cangmi").length;
   const growth=stock*2+2<=player.hp?2:1;
-  const tonggan=player.hasSkill("fan_tonggan") && game.hasPlayer(target=>target.isIn() && target.countCards("he",c=>lib.filter.cardDiscardable(c,target,"fan_tonggan"))>0 && get.effect(target,{name:"guohe"},player,player)>0)?2:0;
+  const tonggan=player.hasSkill("sst_tonggan") && game.hasPlayer(target=>target.isIn() && target.countCards("he",c=>lib.filter.cardDiscardable(c,target,"sst_tonggan"))>0 && get.effect(target,{name:"guohe"},player,player)>0)?2:0;
   const base=c=>5+growth-get.value(c,player);
   const emergency=c=>player.hp<=2 && get.name(c,player)==="tao" && player.countCards("h",h=>get.name(h,player)==="tao")<=1;
   if(emergency(card))return -10;
@@ -144,10 +144,10 @@ function cangmiCardScore(card, player) {
 }
 
 export default {
-  fan_cangmi: {
+  sst_cangmi: {
     audio:false, locked:false, direct:true, trigger:{player:"phaseZhunbeiBegin"},
-    marktext:"蜜", intro:{content:"expansion",markcount:"expansion"}, onremove(player){ const cards=player.getExpansions("fan_cangmi"); if(cards.length) player.loseToDiscardpile(cards); },
-    group:"fan_cangmi_distribute",
+    marktext:"蜜", intro:{content:"expansion",markcount:"expansion"}, onremove(player){ const cards=player.getExpansions("sst_cangmi"); if(cards.length) player.loseToDiscardpile(cards); },
+    group:"sst_cangmi_distribute",
     async content(event,trigger,player) {
       installSelectionCount();
       const choice=await player.chooseCard("he",[0,2],"你可以发动【藏蜜】：将至多两张牌置于武将牌上。")
@@ -155,26 +155,26 @@ export default {
         .set("ai",card=>cangmiCardScore(card,player)).forResult();
       if(!choice.bool) return;
       const chosen=(choice.cards||[]).filter(card=>player.getCards("he").includes(card));
-      const top=get.cards(player.getExpansions("fan_cangmi").length);
+      const top=get.cards(player.getExpansions("sst_cangmi").length);
       if(!chosen.length&&!top.length) return;
-      player.logSkill("fan_cangmi");
-      const next=player.addToExpansion([...top,...chosen],"giveAuto"); next.gaintag.add("fan_cangmi"); await next;
+      player.logSkill("sst_cangmi");
+      const next=player.addToExpansion([...top,...chosen],"giveAuto"); next.gaintag.add("sst_cangmi"); await next;
     },
     subSkill:{distribute:{
       audio:false,locked:false,forced:true,trigger:{player:"phaseJieshuBegin"},
-      filter(event,player){return player.getExpansions("fan_cangmi").length>player.hp;},
+      filter(event,player){return player.getExpansions("sst_cangmi").length>player.hp;},
       async content(event,trigger,player){
-        const cards=player.getExpansions("fan_cangmi").slice();
+        const cards=player.getExpansions("sst_cangmi").slice();
         const map=await assign(cards,player);
         const targets=[...map.keys()].sortBySeat(_status.currentPhase||player);
-        const list=targets.filter(t=>t.isIn()).map(t=>[t,map.get(t).filter(c=>player.getExpansions("fan_cangmi").includes(c))]).filter(pair=>pair[1].length);
+        const list=targets.filter(t=>t.isIn()).map(t=>[t,map.get(t).filter(c=>player.getExpansions("sst_cangmi").includes(c))]).filter(pair=>pair[1].length);
         if(!list.length)return;
         player.line(list.map(pair=>pair[0]),"green");
         await game.loseAsync({gain_list:list,player,cards:list.flatMap(pair=>pair[1]),giver:player,animate:"giveAuto"}).setContent("gaincardMultiple");
       }
     }}
   },
-  fan_tonggan:{
+  sst_tonggan:{
     audio:false,locked:false,direct:true,
     trigger:{global:["gainAfter","loseAfter","loseAsyncAfter","equipAfter","addJudgeAfter","addToExpansionAfter"]},
     filter(event,player){if(event.getlx===false || event.getParent?.()?.name==="loseAsync")return false; return (event.getg?.(player)?.length||0)>=2||(event.getl?.(player)?.cards2?.length||0)>=2;},
@@ -183,7 +183,7 @@ export default {
       const effects=[];
       if((trigger.getg?.(player)?.length||0)>=2)effects.push("draw");
       if((trigger.getl?.(player)?.cards2?.length||0)>=2)effects.push("discard");
-      const canDiscard=target=>target.countCards("he",card=>lib.filter.cardDiscardable(card,target,"fan_tonggan"))>0;
+      const canDiscard=target=>target.countCards("he",card=>lib.filter.cardDiscardable(card,target,"sst_tonggan"))>0;
       for(const effect of effects){
         if(!player.isIn())break;
         const draw=effect==="draw";
@@ -194,9 +194,9 @@ export default {
           .forResult();
         const target=result.targets?.[0];
         if(!result.bool||!target?.isIn()||(!draw&&!canDiscard(target)))continue;
-        player.logSkill("fan_tonggan",target);
+        player.logSkill("sst_tonggan",target);
         if(draw)await target.draw();
-        else await target.chooseToDiscard("he",true,1,card=>lib.filter.cardDiscardable(card,target,"fan_tonggan"));
+        else await target.chooseToDiscard("he",true,1,card=>lib.filter.cardDiscardable(card,target,"sst_tonggan"));
       }
     }
   }

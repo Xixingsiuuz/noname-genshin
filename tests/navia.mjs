@@ -37,35 +37,35 @@ const player = {
   addSkill() {}, removeSkill() {},
 };
 const damage = { num: 1, source: sourcePlayer, player: target, cancel() { cancelled++; } };
-assert.equal(skills.fan_cijue.filter(damage, player), true);
-assert.equal(skills.fan_cijue.filter({ ...damage, source: null }, player), false);
-assert.equal(skills.fan_cijue.filter({ ...damage, source: player }, player), false);
-await skills.fan_cijue.content({}, damage, player);
+assert.equal(skills.sst_cijue.filter(damage, player), true);
+assert.equal(skills.sst_cijue.filter({ ...damage, source: null }, player), false);
+assert.equal(skills.sst_cijue.filter({ ...damage, source: player }, player), false);
+await skills.sst_cijue.content({}, damage, player);
 assert.equal(cancelled, 0);
-assert.deepEqual(spoken.splice(0), ["fan_cijue_start"]);
+assert.deepEqual(spoken.splice(0), ["sst_cijue_start"]);
 won = true;
-await skills.fan_cijue.content({}, damage, player);
+await skills.sst_cijue.content({}, damage, player);
 assert.equal(cancelled, 1); assert.equal(armor, 1);
-assert.deepEqual(spoken.splice(0), ["fan_cijue_start", "fan_cijue_win"]);
+assert.deepEqual(spoken.splice(0), ["sst_cijue_start", "sst_cijue_win"]);
 lord = false;
-await skills.fan_cijue.content({}, damage, player);
+await skills.sst_cijue.content({}, damage, player);
 assert.equal(cancelled, 2); assert.equal(armor, 1);
 spoken.length = 0;
-await skills.fan_cijue.content({}, { ...damage, source: null }, player);
+await skills.sst_cijue.content({}, { ...damage, source: null }, player);
 assert.deepEqual(spoken, []);
 comparisonCancelled = true;
-await skills.fan_cijue.content({}, damage, player);
-assert.deepEqual(spoken.splice(0), ["fan_cijue_start"]);
+await skills.sst_cijue.content({}, damage, player);
+assert.deepEqual(spoken.splice(0), ["sst_cijue_start"]);
 assert.equal(cancelled, 2);
 comparisonCancelled = false;
-const number = skills.fan_cijue.subSkill.number;
+const number = skills.sst_cijue.subSkill.number;
 for (const first of [true, false]) {
   const evt = { player: first ? player : sourcePlayer, card1: card, card2: card, num1: 1, num2: 2 };
   assert.ok(number.filter(evt, player));
   await number.content({}, evt, player);
   assert.equal(first ? evt.num1 : evt.num2, 13);
 }
-const crystal = skills.fan_xianjing;
+const crystal = skills.sst_xianjing;
 const discard = { name: "lose", type: "discard", getl: () => ({ cards2: [card] }) };
 assert.ok(crystal.filter(discard, player));
 assert.equal(crystal.filter({ ...discard, getlx: false }, player), false);
@@ -104,12 +104,12 @@ player.chooseUseTarget = async options => {
   assert.deepEqual(options.cards, [card]);
   assert.equal(options.addCount, true);
   assert.equal(options.forced, card.name === "wuzhong");
-  assert.deepEqual(options.logSkill, ["fan_xianjing"]);
+  assert.deepEqual(options.logSkill, ["sst_xianjing"]);
   assert.equal(options.prompt2, false);
   assert.deepEqual(spoken, []);
   options.oncard(card, player);
   options.oncard(card, player);
-  assert.deepEqual(spoken.splice(0), [card.name === "sha" ? "fan_xianjing_damage" : "fan_xianjing_other"]);
+  assert.deepEqual(spoken.splice(0), [card.name === "sha" ? "sst_xianjing_damage" : "sst_xianjing_other"]);
 };
 // 手选目标保留取消；固定目标不多一次使用确认。
 await crystal.content({}, entered, player);

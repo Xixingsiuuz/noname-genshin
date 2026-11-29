@@ -34,8 +34,8 @@ lib.skill.rejiushi = { audio: 2 };
 const original = Audio.skill;
 const before = Object.fromEntries(Object.keys(lib.skill).map(id => [id, original.call(Audio, { skill: id }).fileList]));
 installSkillVoices(get);
-assert.deepEqual(Audio.skill({skill:"fan_pianzhuan"}).textList.slice(4),["嘿！","呀！","哈！"]);
-assert.equal(Audio.skill({skill:"fan_pianzhuan"}).textList.length,7);
-assert.equal(original.call(Audio,{skill:"fan_pianzhuan_guard_voice"}).fileList.length,3,"hidden detail voices remain playable");
+assert.deepEqual(Audio.skill({skill:"sst_pianzhuan"}).textList.slice(4),["嘿！","呀！","哈！"]);
+assert.equal(Audio.skill({skill:"sst_pianzhuan"}).textList.length,7);
+assert.equal(original.call(Audio,{skill:"sst_pianzhuan_guard_voice"}).fileList.length,3,"hidden detail voices remain playable");
 
 console.log("Nilou display: seven exact subtitles, glider hidden, original three playback files retained.");

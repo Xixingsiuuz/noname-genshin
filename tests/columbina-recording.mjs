@@ -51,25 +51,25 @@ async function use(name,shown=true,isCard=true){
   await dispatch(event);
 }
 try{
-  p.addSkill('fan_sulv');
-  assert(mounted.has('fan_sulv_record'));assert(mounted.has('fan_sulv_refresh'));
+  p.addSkill('sst_sulv');
+  assert(mounted.has('sst_sulv_record'));assert(mounted.has('sst_sulv_refresh'));
   await use('sha');await use('shunshou');
-  await skills.fan_sulv.content({},null,p);
+  await skills.sst_sulv.content({},null,p);
   assert.deepEqual(replay,['shunshou','sha']);
-  assert(p.disabledSkills.fan_sulv);
-  assert(!p.disabledSkills.fan_sulv_record); // 首次发动后的记录器仍可运行。
-  assert.equal(p.storage.fan_sulv_records.length,2); // 虚拟重放未污染记录。
+  assert(p.disabledSkills.sst_sulv);
+  assert(!p.disabledSkills.sst_sulv_record); // 首次发动后的记录器仍可运行。
+  assert.equal(p.storage.sst_sulv_records.length,2); // 虚拟重放未污染记录。
   await use('juedou');await use('sha');
   await use('wuzhong',false);await use('nanman',true,false);
-  assert.deepEqual(p.storage.fan_sulv_records.map(c=>c.name),['sha','shunshou','juedou','sha']);
+  assert.deepEqual(p.storage.sst_sulv_records.map(c=>c.name),['sha','shunshou','juedou','sha']);
   // 数量达标后真实恢复，再走第二次发动；不手动改写或重新初始化记录。
   other.countCards=z=>z.includes('e')?8:0;
-  const refresh=lib.skill.fan_sulv_refresh;
+  const refresh=lib.skill.sst_sulv_refresh;
   assert(refresh.filter({},p));await refresh.content({},null,p);
-  assert(skills.fan_sulv.filter({},p));
-  replay.length=0;await skills.fan_sulv.content({},null,p);
+  assert(skills.sst_sulv.filter({},p));
+  replay.length=0;await skills.sst_sulv.content({},null,p);
   assert.deepEqual(replay,['sha','juedou','shunshou','sha']);
-  assert.equal(p.storage.fan_sulv_records.length,4);
-  p.addSkill('fan_sulv');assert.equal(p.storage.fan_sulv_records.length,4);
+  assert.equal(p.storage.sst_sulv_records.length,4);
+  p.addSkill('sst_sulv');assert.equal(p.storage.sst_sulv_records.length,4);
   console.log('Sulv recording: native skill mounting/disable/restore; post-first-use updates; duplicate cards; dark/virtual exclusion; second replay uses latest reverse sequence passed.');
 }finally{delete Array.prototype.add;delete Array.prototype.remove;}

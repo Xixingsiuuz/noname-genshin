@@ -5,7 +5,7 @@ export function installMechanismCardStyle() {
   if (typeof document === "undefined" || document.getElementById("fan-mechanism-card-style")) return;
   const style = document.createElement("style");
   style.id = "fan-mechanism-card-style";
-  const names = ["fan_pengrenshenji", "fan_zhuxing", "fan_guizhongji", "fan_chengehu", "fan_meirenji", "fan_xiaolicangdao"];
+  const names = ["sst_pengrenshenji", "sst_zhuxing", "sst_guizhongji", "sst_chengehu", "sst_meirenji", "sst_xiaolicangdao"];
   style.textContent = names.map(name => `.card.fullskin[data-card-name="${name}"] > .image`).join(",\n") + ` {
     /* 露出原生底图四周的卡框；乘色融合使纸纹透过插画底色。 */
     clip-path: inset(4% round 5px);
@@ -20,7 +20,7 @@ export function installMechanismCardStyle() {
   }`;
   // 保留用户的完整牌图；只以 CSS 取插画区域，原图中的牌名、点数与说明
   // 不重复叠到原生卡面。此处不改变卡牌或内部图片节点的宽高。
-  const cynoNames = ["fan_heimoshumiyi", "fan_heimoshushi", "fan_modaoqishi", "fan_yongyuanzhihun", "fan_heimodaozhen", "fan_qingyanlonghonglin", "fan_qingyanbailong", "fan_zhengyihuoban", "fan_zhengyichuanshuo", "fan_baizhishaonv", "fan_yingxiongderonghe", "fan_ronghe", "fan_xinyuzhouxia", "fan_jueduilingdu", "fan_shanguangxinyi", "fan_xingchendehuiguang", "fan_xingchenlong", "fan_liuxinglong", "fan_tiaolv", "fan_feipinhuishou", "fan_yuzhouyaobian", "fan_xiwangdechaoyue", "fan_xiwanghuang", "fan_weilaihuang", "fan_xingguangliqiu", "fan_fanbeijihui", "fan_lingbaizhiqiji", "fan_yiyanhulong", "fan_yiyannilong", "fan_yiyanbawang", "fan_tiankonghongcai", "fan_dianzijielianjie", "fan_lianmayuzhe", "fan_yuanshishengming", "fan_wangjichongtu", "fan_wangjiwakuang", "fan_zhenhongzhijuexing", "fan_heilong", "fan_heiganglong", "fan_chuanshuoheishi", "fan_heiyandan", "fan_jiguanglongxilei", "fan_jinjihujiao", "fan_xinxing", "fan_wuxian", "fan_wuxianpaoying", "fan_chaonujilieche", "fan_huizhuandiaoche", "fan_paotalieche", "fan_potianjuai", "fan_zhunwuweijian", "fan_qiheizhixuanfeng", "fan_kaiyiya", "fan_chongzhuangkaiyi", "fan_zhouyuleiqie", "fan_heixuanfeng", "fan_fanshenzhidiwang", "fan_tiandi", "fan_xiedi", "fan_yuanxiedi", "fan_diwanglingyu", "fan_liuwuzhijiezhen", "fan_ziyan", "fan_zhenmoziyan", "fan_shinai", "fan_ruisui", "fan_shandaozhijilve", "fan_shandaojiling", "fan_yihualingyi", "fan_shandaoqidong", "fan_heiguafuqian"];
+  const cynoNames = ["sst_heimoshumiyi", "sst_heimoshushi", "sst_modaoqishi", "sst_yongyuanzhihun", "sst_heimodaozhen", "sst_qingyanlonghonglin", "sst_qingyanbailong", "sst_zhengyihuoban", "sst_zhengyichuanshuo", "sst_baizhishaonv", "sst_yingxiongderonghe", "sst_ronghe", "sst_xinyuzhouxia", "sst_jueduilingdu", "sst_shanguangxinyi", "sst_xingchendehuiguang", "sst_xingchenlong", "sst_liuxinglong", "sst_tiaolv", "sst_feipinhuishou", "sst_yuzhouyaobian", "sst_xiwangdechaoyue", "sst_xiwanghuang", "sst_weilaihuang", "sst_xingguangliqiu", "sst_fanbeijihui", "sst_lingbaizhiqiji", "sst_yiyanhulong", "sst_yiyannilong", "sst_yiyanbawang", "sst_tiankonghongcai", "sst_dianzijielianjie", "sst_lianmayuzhe", "sst_yuanshishengming", "sst_wangjichongtu", "sst_wangjiwakuang", "sst_zhenhongzhijuexing", "sst_heilong", "sst_heiganglong", "sst_chuanshuoheishi", "sst_heiyandan", "sst_jiguanglongxilei", "sst_jinjihujiao", "sst_xinxing", "sst_wuxian", "sst_wuxianpaoying", "sst_chaonujilieche", "sst_huizhuandiaoche", "sst_paotalieche", "sst_potianjuai", "sst_zhunwuweijian", "sst_qiheizhixuanfeng", "sst_kaiyiya", "sst_chongzhuangkaiyi", "sst_zhouyuleiqie", "sst_heixuanfeng", "sst_fanshenzhidiwang", "sst_tiandi", "sst_xiedi", "sst_yuanxiedi", "sst_diwanglingyu", "sst_liuwuzhijiezhen", "sst_ziyan", "sst_zhenmoziyan", "sst_shinai", "sst_ruisui", "sst_shandaozhijilve", "sst_shandaojiling", "sst_yihualingyi", "sst_shandaoqidong", "sst_heiguafuqian"];
   style.textContent += cynoNames.map(name => `.card.fullskin[data-card-name="${name}"] > .image`).join(",\n") + ` {
     background-size: auto 150%;
     background-position: 22% 0%;
@@ -34,7 +34,7 @@ export function installMechanismCardStyle() {
   }`;
   // 魔法阵和石碑完整保留中心轮廓；人物保留脸、上身及手持物。
   style.textContent += `
-    .card.fullskin[data-card-name^="fan_ronghe_"] > .image {
+    .card.fullskin[data-card-name^="sst_ronghe_"] > .image {
       background-size: auto 150%;
       background-position: 22% 0%;
       background-repeat: no-repeat;
@@ -44,16 +44,16 @@ export function installMechanismCardStyle() {
       -webkit-mask-image: linear-gradient(to bottom, transparent 29%, #000 43%, #000 88%, transparent 97%);
       pointer-events: none;
     }
-    .card.fullskin[data-card-name="fan_heimodaozhen"] > .image { background-position: 26% 0%; }
-    .card.fullskin[data-card-name="fan_yongyuanzhihun"] > .image { background-position: 26% 0%; }
-    .card.fullskin[data-card-name="fan_modaoqishi"] > .image { background-position: 18% 0%; }
-    .card.fullskin[data-card-name="fan_zhuxing"] > .image { background-size: 92% auto; }
+    .card.fullskin[data-card-name="sst_heimodaozhen"] > .image { background-position: 26% 0%; }
+    .card.fullskin[data-card-name="sst_yongyuanzhihun"] > .image { background-position: 26% 0%; }
+    .card.fullskin[data-card-name="sst_modaoqishi"] > .image { background-position: 18% 0%; }
+    .card.fullskin[data-card-name="sst_zhuxing"] > .image { background-size: 92% auto; }
   `;
   // 这些源图比卡面宽，background-position 百分比减小才会向右移动。
   // 横向遮罩与原有纵向羽化取交集，为左侧原生牌名留出安静的纸纹区域。
-  const rightAligned = [...cynoNames, ...names.filter(name => name !== "fan_meirenji")];
+  const rightAligned = [...cynoNames, ...names.filter(name => name !== "sst_meirenji")];
   style.textContent += [...rightAligned.map(name => `.card.fullskin[data-card-name="${name}"] > .image`),
-    '.card.fullskin[data-card-name^="fan_ronghe_"] > .image'].join(",\n") + ` {
+    '.card.fullskin[data-card-name^="sst_ronghe_"] > .image'].join(",\n") + ` {
     mask-image: linear-gradient(to right, transparent 6%, rgba(0,0,0,.08) 19%, #000 35%, #000 92%, transparent 100%),
       linear-gradient(to bottom, transparent 29%, #000 43%, #000 88%, transparent 97%);
     mask-composite: intersect;
@@ -63,7 +63,7 @@ export function installMechanismCardStyle() {
   }`;
   // 已独立排版的插画不再二次裁剪或遮掉左侧主体。
   style.textContent += [...cynoNames.map(name => `.card.fullskin[data-card-name="${name}"] > .image`),
-    '.card.fullskin[data-card-name^="fan_ronghe_"] > .image'].join(",\n") + ` {
+    '.card.fullskin[data-card-name^="sst_ronghe_"] > .image'].join(",\n") + ` {
     background-size: 100% auto;
     background-position: center bottom;
     clip-path: none;
@@ -72,20 +72,20 @@ export function installMechanismCardStyle() {
   }`;
   // 手牌沿用四字牌名的上边距，选牌按钮则按各自的卡面高度居中。
   const fiveCharacterTricks = [
-    "fan_chaonujilieche",
-    "fan_dianzijielianjie",
-    "fan_fanshenzhidiwang",
-    "fan_heimoshumiyi",
-    "fan_jiguanglongxilei",
-    "fan_lingbaizhiqiji",
-    "fan_liuwuzhijiezhen",
-    "fan_qiheizhixuanfeng",
-    "fan_qingyanlonghonglin",
-    "fan_shandaozhijilve",
-    "fan_xingchendehuiguang",
-    "fan_xiwangdechaoyue",
-    "fan_yingxiongderonghe",
-    "fan_zhenhongzhijuexing",
+    "sst_chaonujilieche",
+    "sst_dianzijielianjie",
+    "sst_fanshenzhidiwang",
+    "sst_heimoshumiyi",
+    "sst_jiguanglongxilei",
+    "sst_lingbaizhiqiji",
+    "sst_liuwuzhijiezhen",
+    "sst_qiheizhixuanfeng",
+    "sst_qingyanlonghonglin",
+    "sst_shandaozhijilve",
+    "sst_xingchendehuiguang",
+    "sst_xiwangdechaoyue",
+    "sst_yingxiongderonghe",
+    "sst_zhenhongzhijuexing",
   ];
   const trickCards = fiveCharacterTricks.map(name =>
     `.card.fullskin[data-card-type="trick"][data-card-name="${name}"]`

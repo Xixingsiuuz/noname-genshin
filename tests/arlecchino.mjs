@@ -6,7 +6,7 @@ const source = readFileSync(new URL("../character/skills/arlecchino.js", import.
   .replace(/^import .*;\r?\n/, "").replace("export default", "globalThis.skills =");
 const context = { _status: {}, game: { trySkillAudio() {}, setNature: (event, nature) => { event.nature = nature; } }, get: {} };
 vm.runInNewContext(source, context);
-const { fan_chiyi: red, fan_luhuo: hearth, fan_ruyue: rise } = context.skills;
+const { sst_chiyi: red, sst_luhuo: hearth, sst_ruyue: rise } = context.skills;
 for (const nature of [undefined, "thunder", "fire"]) {
   const damage = { num: 2, nature, hasNature(value) { return value ? this.nature === value : !!this.nature; } };
   assert.equal(red.subSkill.damage.filter(damage, {hp: 3}), true); assert.equal(red.subSkill.damage.filter(damage, {hp: 4}), false); await red.subSkill.damage.content({}, damage, {hp: 3});
@@ -47,11 +47,11 @@ first.chooseControl = second.chooseControl = () => choice("摸牌并连环");
 await hearth.content(event, {}, player);
 assert.equal(player.drawn, 4, "两人选第二项分别摸两张");
 assert.equal(first.links, 1, "已连环者不解除连环");
-player.storage.fan_ruyue = "recover";
+player.storage.sst_ruyue = "recover";
 first.chooseControl = second.chooseControl = () => { throw Error("唯一选项不应弹确认"); };
 await hearth.content(event, {}, player);
 assert.equal(player.drawn, 8);
-player.storage.fan_ruyue = "convert";
+player.storage.sst_ruyue = "convert";
 await hearth.content(event, {}, player);
 assert.equal(player.drawn, 8, "删除第二项后不再摸牌");
 
@@ -106,9 +106,9 @@ for (const [control, state] of [["于此升起", "recover"], ["于此坠落", "c
   assert.equal(styles.left, "max(20px, calc(50% - 280px))");
   assert.equal(styles.transform, "none", "提示框不参与原生入场缩放");
   assert.equal(classes.has("fixed"), true, "不受原生记忆拖动位置影响");
-  assert.equal(subject.storage.fan_ruyue, state);
+  assert.equal(subject.storage.sst_ruyue, state);
   assert.equal(subject.hp, state === "recover" ? 4 : 1);
-  assert.equal(subject.added, state === "convert" ? "fan_ruyue_convert" : undefined);
+  assert.equal(subject.added, state === "convert" ? "sst_ruyue_convert" : undefined);
 }
 for (const hp of [1, 2, 3, 4]) {
   assert.equal(red.mod.maxHandcard({ hp }, hp), hp <= 2 ? hp + 4 : undefined);
@@ -128,25 +128,25 @@ for (const hp of [1, 3, 4]) {
   await rise.content({}, {}, subject);
   assert.equal(subject.hp, 1);
   assert.equal(rise.filter({}, subject), false, "限定技发动后不能再次触发");
-  assert.equal(voices.at(-1), "fan_ruyue_fall");
+  assert.equal(voices.at(-1), "sst_ruyue_fall");
 }
-for (const [state, voice] of [[undefined, "fan_luhuo_start"], ["recover", "fan_luhuo_draw"], ["convert", "fan_luhuo_attack"]]) {
-  player.storage.fan_ruyue = state;
+for (const [state, voice] of [[undefined, "sst_luhuo_start"], ["recover", "sst_luhuo_draw"], ["convert", "sst_luhuo_attack"]]) {
+  player.storage.sst_ruyue = state;
   first.chooseControl = second.chooseControl = () => choice("摸牌并连环");
   await hearth.content(event, {}, player);
   assert.equal(voices.at(-1), voice);
 }
 context.get.nature = card => card.nature;
-const convertVoice = context.skills.fan_ruyue_convert_voice;
+const convertVoice = context.skills.sst_ruyue_convert_voice;
 assert.equal(convertVoice.filter({ card: { name: "sha", nature: "fire" }, cards: [{ name: "shan" }] }), true);
 assert.equal(convertVoice.filter({ card: { name: "sha", nature: "fire" }, cards: [{ name: "sha" }] }), false);
 assert.equal(convertVoice.filter({ card: { name: "sha", nature: "fire" }, cards: [{ name: "shan" }, { name: "tao" }] }), false);
 // 从持有主技能展开分组，保证阈值效果与语音监听器确实挂载。
-assert.equal(Array.from(red.group).includes("fan_chiyi_link"), true);
-assert.equal(rise.subSkill.convert.group, "fan_ruyue_convert_voice");
+assert.equal(Array.from(red.group).includes("sst_chiyi_link"), true);
+assert.equal(rise.subSkill.convert.group, "sst_ruyue_convert_voice");
 context.get.attitude = () => -1;
 context.get.tag = () => 1;
-const evaluation = { storage: {fan_ruyue: "convert"}, countCards: () => 0, canUse: () => false };
+const evaluation = { storage: {sst_ruyue: "convert"}, countCards: () => 0, canUse: () => false };
 assert.equal(hearth.ai.result.player(evaluation), 0);
 assert.equal(hearth.ai.result.target(evaluation, first), 0);
 evaluation.countCards = () => 3;

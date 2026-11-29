@@ -1,7 +1,7 @@
 import { lib, game, get, ui, _status } from "../../../../noname.js";
 
-const giftTag = player => `fan_xiecui_${player.playerid}`;
-const gifted = card => card.gaintag?.some(tag => tag.startsWith("fan_xiecui_"));
+const giftTag = player => `sst_xiecui_${player.playerid}`;
+const gifted = card => card.gaintag?.some(tag => tag.startsWith("sst_xiecui_"));
 const giftable = card => ["basic", "trick"].includes(get.type2(card, false));
 const options = () => get.inpileVCardList(([, , name, nature]) => giftable(name)
   && (name !== "sha" || !nature || ["fire", "thunder"].includes(nature)));
@@ -16,30 +16,30 @@ const hasGiftMaterial = (player, name) => player.countCards("h", card => gifted(
 async function transferGift(player, cards, target) {
   // 来源编号用于区分多名艾梅莉埃，显示时统一翻译成技能名。
   game.broadcastAll(tag => { lib.translate[tag] = "撷萃"; }, giftTag(player));
-  target.addSkill("fan_xiecui_gift");
+  target.addSkill("sst_xiecui_gift");
   const gain = player.give(cards, target);
   gain.gaintag.add(giftTag(player));
   await gain;
-  game.trySkillAudio("fan_xiecui_voice", player);
+  game.trySkillAudio("sst_xiecui_voice", player);
 }
 
 async function giveGift(event, trigger, player) {
   const result = await player.chooseCardTarget({
     position: "h", selectCard: 1, filterCard: giftable,
     filterTarget: (card, player, target) => target !== player,
-    prompt: get.prompt("fan_xiecui"),
+    prompt: get.prompt("sst_xiecui"),
     prompt2: false,
     ai1: card => 7 - get.value(card),
     ai2: target => get.attitude(player, target),
   }).forResult();
   if (!result.bool) return;
   const target = result.targets[0];
-  player.logSkill("fan_xiecui", target);
+  player.logSkill("sst_xiecui", target);
   await transferGift(player, result.cards, target);
 }
 
 export default {
-  fan_xiecui: {
+  sst_xiecui: {
     audio: false,
     enable: "phaseUse", usable: 1,
     filter: (event, player) => player.countCards("h", giftable) > 0 && game.hasPlayer(target => target !== player),
@@ -56,7 +56,7 @@ export default {
     async content(event, trigger, player) {
       await transferGift(player, event.cards, event.targets[0]);
     },
-    group: "fan_xiecui_damage",
+    group: "sst_xiecui_damage",
     ai: { order: 7, result: { target: (player, target) => 1 } },
     subSkill: {
       damage: {
@@ -68,7 +68,7 @@ export default {
     },
   },
   // 受赠者保留此辅助技能；赠牌离开后使用失牌事件的标签快照识别来源。
-  fan_xiecui_gift: {
+  sst_xiecui_gift: {
     charlotte: true,
     // 此步只进入牌名选择，不选择实体牌；直接确认可避免关闭自动确认时停在灰牌界面。
     direct: true,
@@ -113,16 +113,16 @@ export default {
         },
       },
     },
-    group: ["fan_xiecui_gift_record", "fan_xiecui_gift_draw"],
+    group: ["sst_xiecui_gift_record", "sst_xiecui_gift_draw"],
     subSkill: {
       record: {
         trigger: { player: ["useCard", "respond"] }, forced: true, popup: false, charlotte: true,
         filter(event, player) {
           return player.hasHistory("lose", loss => (loss.relatedEvent || loss.getParent()) === event
-            && event.cards?.some(card => loss.gaintag_map?.[card.cardid]?.some(tag => tag.startsWith("fan_xiecui_"))));
+            && event.cards?.some(card => loss.gaintag_map?.[card.cardid]?.some(tag => tag.startsWith("sst_xiecui_"))));
         },
         async content(event, trigger, player) {
-          trigger.fan_xiecui_draw = true;
+          trigger.sst_xiecui_draw = true;
           // 打出会摸牌，但只有使用才产生余薰记录。
           if (trigger.name !== "useCard") return;
           const tags = new Set();
@@ -131,44 +131,44 @@ export default {
               for (const tag of loss.gaintag_map?.[card.cardid] || []) tags.add(tag);
             }
           }
-          for (const owner of game.filterPlayer(owner => owner !== player && owner.hasSkill("fan_yuxun") && tags.has(giftTag(owner)))) {
+          for (const owner of game.filterPlayer(owner => owner !== player && owner.hasSkill("sst_yuxun") && tags.has(giftTag(owner)))) {
             // useCard.card 是转化后实际使用的牌；cards 中的实体牌仅用于识别赠牌来源。
-            if (!owner.getStorage("fan_yuxun").includes(trigger.card.name)) {
-              owner.markAuto("fan_yuxun", [trigger.card.name]);
-              game.trySkillAudio("fan_yuxun_record_voice", owner);
+            if (!owner.getStorage("sst_yuxun").includes(trigger.card.name)) {
+              owner.markAuto("sst_yuxun", [trigger.card.name]);
+              game.trySkillAudio("sst_yuxun_record_voice", owner);
             }
           }
         },
       },
       draw: {
         trigger: { player: ["useCardAfter", "respondAfter"] }, forced: true, popup: false, charlotte: true,
-        filter: event => event.fan_xiecui_draw === true,
+        filter: event => event.sst_xiecui_draw === true,
         async content(event, trigger, player) { if (player.isIn()) await player.draw(); },
       },
     },
   },
-  fan_yuxun: {
+  sst_yuxun: {
     audio: false,
     direct: true,
     enable: ["chooseToUse", "chooseToRespond"], onremove: true, marktext: "薰",
     intro: { content: "已记录牌名：$" },
     filter: (event, player) => player.countCards("hes") > 0
-      && player.getStorage("fan_yuxun").some(name => canChoose(event, player, { name })),
+      && player.getStorage("sst_yuxun").some(name => canChoose(event, player, { name })),
     chooseButton: {
       dialog(event, player) {
-        const list = player.getStorage("fan_yuxun").filter(name => canChoose(event, player, { name }))
+        const list = player.getStorage("sst_yuxun").filter(name => canChoose(event, player, { name }))
           .map(name => [get.type(name), "", name]);
         return ui.create.dialog("余薰", [list, "vcard"]);
       },
       check: button => get.player().getUseValue({ name: button.link[2] }),
       backup(links) {
         return {
-          audio: "fan_yuxun_convert_voice",
+          audio: "sst_yuxun_convert_voice",
           filterCard: true, position: "hes", selectCard: 1,
           viewAs: { name: links[0][2] }, popname: true,
           check: card => 7 - get.value(card),
-          onuse(result, player) { player.unmarkAuto("fan_yuxun", [result.card.name]); },
-          onrespond(event, player) { player.unmarkAuto("fan_yuxun", [event.card.name]); },
+          onuse(result, player) { player.unmarkAuto("sst_yuxun", [result.card.name]); },
+          onrespond(event, player) { player.unmarkAuto("sst_yuxun", [event.card.name]); },
         };
       },
       prompt: links => `移除“${get.translation(links[0][2])}”记录，将一张牌当此牌使用或打出`,
@@ -179,12 +179,12 @@ export default {
       respondShan: true,
       skillTagFilter(player, tag) {
         return player.countCards("hes") > 0
-          && player.getStorage("fan_yuxun").includes(tag === "respondSha" ? "sha" : "shan");
+          && player.getStorage("sst_yuxun").includes(tag === "respondSha" ? "sha" : "shan");
       },
       result: { player: 1 },
     },
   },
-  fan_xiecui_voice: { audio: "ext:原神/audio/emilie/skill:3" },
-  fan_yuxun_record_voice: { audio: "ext:原神/audio/emilie/skill:2" },
-  fan_yuxun_convert_voice: { audio: "ext:原神/audio/emilie/skill:3" },
+  sst_xiecui_voice: { audio: "ext:原神/audio/emilie/skill:3" },
+  sst_yuxun_record_voice: { audio: "ext:原神/audio/emilie/skill:2" },
+  sst_yuxun_convert_voice: { audio: "ext:原神/audio/emilie/skill:3" },
 };

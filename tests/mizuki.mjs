@@ -13,7 +13,7 @@ const game = {
 };
 const get = { type2: card => card.type === "delay" ? "trick" : card.type, translation: card => card.name };
 const skills = new Function("lib", "game", "get", "ui", source.replace(/^import .*;\r?\n/, "").replace("export default", "return"))(lib, game, get, ui);
-lib.skill.fan_chanyi_backup = skills.fan_chanyi.subSkill.backup;
+lib.skill.sst_chanyi_backup = skills.sst_chanyi.subSkill.backup;
 function holder() {
   return {
     storage: {}, marks: 0, damaged: true, alive: true,
@@ -30,22 +30,22 @@ function holder() {
   };
 }
 const player = holder(), target = holder();
-await skills.fan_anshen.subSkill.start.content({}, {}, player);
-await skills.fan_anshen.subSkill.start.content({}, {}, player);
+await skills.sst_anshen.subSkill.start.content({}, {}, player);
+await skills.sst_anshen.subSkill.start.content({}, {}, player);
 assert.equal(player.marks, 1);
 target.damaged = false;
-assert.equal(skills.fan_anshen.filter({}, player), true);
-assert.equal(skills.fan_anshen.filterTarget({}, player, target), true);
-assert.equal(skills.fan_anshen.filterTarget({}, player, player), false);
-assert.equal(skills.fan_anshen.ai.result.target(player, target), 1.5);
-assert.ok(skills.fan_anshen.ai.result.player({hp:1}) < -5);
-assert.ok(skills.fan_anshen.ai.result.player({hp:3}) > skills.fan_anshen.ai.result.player({hp:2}));
-await skills.fan_anshen.content({ target }, {}, player);
+assert.equal(skills.sst_anshen.filter({}, player), true);
+assert.equal(skills.sst_anshen.filterTarget({}, player, target), true);
+assert.equal(skills.sst_anshen.filterTarget({}, player, player), false);
+assert.equal(skills.sst_anshen.ai.result.target(player, target), 1.5);
+assert.ok(skills.sst_anshen.ai.result.player({hp:1}) < -5);
+assert.ok(skills.sst_anshen.ai.result.player({hp:3}) > skills.sst_anshen.ai.result.player({hp:2}));
+await skills.sst_anshen.content({ target }, {}, player);
 assert.equal(player.paid, 1);
 assert.equal(target.marks, 1);
-assert.equal(skills.fan_anshen.filterTarget({}, player, target), false);
+assert.equal(skills.sst_anshen.filterTarget({}, player, target), false);
 target.damaged = true;
-const buff = skills.fan_anshen_tang;
+const buff = skills.sst_anshen_tang;
 assert.equal(buff.mod.maxHandcard(target, 4), 5);
 const draw = { name: "phaseDraw", num: 2 };
 await buff.content({}, draw, target);
@@ -66,15 +66,15 @@ target.history = [
 let next;
 player.chooseToUse = () => next = {
   set(key, value) { this[key] = value; return this; },
-  backup(key) { assert.equal(key, "fan_chanyi_backup"); return this; },
+  backup(key) { assert.equal(key, "sst_chanyi_backup"); return this; },
 };
-assert.equal(skills.fan_chanyi.filter({ player: target }, player), true);
-await skills.fan_chanyi.content({}, { player: target }, player);
-assert.equal(lib.skill.fan_chanyi_backup.viewAs.name, "sha");
-assert.equal(lib.skill.fan_chanyi_backup.viewAs.nature, "fire");
-assert.equal(skills.fan_chanyi.mod.targetInRange(lib.skill.fan_chanyi_backup.viewAs), true);
-assert.equal(skills.fan_chanyi.mod.targetInRange({ name: "sha" }), undefined);
-const backup = lib.skill.fan_chanyi_backup;
+assert.equal(skills.sst_chanyi.filter({ player: target }, player), true);
+await skills.sst_chanyi.content({}, { player: target }, player);
+assert.equal(lib.skill.sst_chanyi_backup.viewAs.name, "sha");
+assert.equal(lib.skill.sst_chanyi_backup.viewAs.nature, "fire");
+assert.equal(skills.sst_chanyi.mod.targetInRange(lib.skill.sst_chanyi_backup.viewAs), true);
+assert.equal(skills.sst_chanyi.mod.targetInRange({ name: "sha" }), undefined);
+const backup = lib.skill.sst_chanyi_backup;
 assert.equal(backup.filterCard({ disabled: true }, player), false);
 for (const order of [["cards", "targets"], ["targets", "cards"]]) {
   ui.selected.cards = []; ui.selected.targets = [];
@@ -85,6 +85,6 @@ for (const order of [["cards", "targets"], ["targets", "cards"]]) {
   assert.equal(backup.filterOk(), false);
 }
 target.history = [{ card: { name: "bagua", type: "equip" } }];
-assert.equal(skills.fan_chanyi.filter({ player: target }, player), false);
-assert.equal(skills.fan_chanyi.filter({ player }, player), false);
+assert.equal(skills.sst_chanyi.filter({ player: target }, player), false);
+assert.equal(skills.sst_chanyi.filter({ player }, player), false);
 console.log("mizuki: passed");

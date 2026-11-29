@@ -2,7 +2,7 @@ import { lib, game, get, _status } from "../../../../noname.js";
 
 const phases = new Set(["phaseZhunbei", "phaseJudge", "phaseDraw", "phaseUse", "phaseDiscard", "phaseJieshu"]);
 const phaseOf = event => event.getParent(parent => phases.has(parent.name), true);
-const sword = card => ({ name: "sha", cards: [card], storage: { fan_jianliu: true } });
+const sword = card => ({ name: "sha", cards: [card], storage: { sst_jianliu: true } });
 const canUseSword = (card, player) =>
   player.getCards("h").includes(card)
   && game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false
@@ -10,13 +10,13 @@ const canUseSword = (card, player) =>
   && player.hasUseTarget(sword(card), false, true);
 
 export default {
-  fan_jianliu: {
+  sst_jianliu: {
     trigger: { player: "gainAfter", global: "loseAsyncAfter" },
     direct: true,
     filter(event, player) {
-      if (player.storage.fan_xingmie && _status.currentPhase !== player) return false;
+      if (player.storage.sst_xingmie && _status.currentPhase !== player) return false;
       const phase = phaseOf(event);
-      if (!phase || phase.fan_jianliu_seen?.includes(player)) return false;
+      if (!phase || phase.sst_jianliu_seen?.includes(player)) return false;
       const gained = event.getg?.(player) || [];
       if (!gained.length) return false;
       // 首次获牌即消耗机会；不依赖是否发动，也不把回合外多个阶段混为一次。
@@ -26,38 +26,38 @@ export default {
     },
     async content(event, trigger, player) {
       const phase = phaseOf(trigger);
-      ((phase.fan_jianliu_seen || (phase.fan_jianliu_seen = []))).push(player);
+      ((phase.sst_jianliu_seen || (phase.sst_jianliu_seen = []))).push(player);
       const cards = trigger.getg(player).filter(card => canUseSword(card, player));
       if (!cards.length) return;
       // 原生转化牌选择流程：同屏选素材和目标，由引擎统一确认并使用。
       const next = player.chooseToUse({
         prompt: "剑流：将一张牌当【杀】使用",
-        fan_jianliu_cards: cards,
+        sst_jianliu_cards: cards,
         addCount: false,
         norestore: true,
-        _backupevent: "fan_jianliu_backup",
+        _backupevent: "sst_jianliu_backup",
         custom: { add: {}, replace: { window() {} } },
       });
-      next.backup("fan_jianliu_backup");
+      next.backup("sst_jianliu_backup");
       await next;
     },
     mod: {
       cardUsable(card) {
-        if (card.name === "sha" && card.storage?.fan_jianliu) return Infinity;
+        if (card.name === "sha" && card.storage?.sst_jianliu) return Infinity;
       },
       targetInRange(card) {
-        if (card.storage?.fan_jianliu) return true;
+        if (card.storage?.sst_jianliu) return true;
       },
     },
     subSkill: {
       backup: {
         audio: "ext:原神/audio/skirk/skill:3",
-        sourceSkill: "fan_jianliu",
+        sourceSkill: "sst_jianliu",
         position: "h",
         selectCard: 1,
-        viewAs: { name: "sha", storage: { fan_jianliu: true } },
+        viewAs: { name: "sha", storage: { sst_jianliu: true } },
         filterCard(card, player) {
-          return _status.event.fan_jianliu_cards.includes(card) && canUseSword(card, player);
+          return _status.event.sst_jianliu_cards.includes(card) && canUseSword(card, player);
         },
         filterTarget: lib.filter.filterTarget,
         check(card) { return 8 - get.value(card); },
@@ -65,11 +65,11 @@ export default {
       },
     },
   },
-  fan_guiji: {
+  sst_guiji: {
     audio: "ext:原神/audio/skirk/skill:2",
     trigger: { player: "useCardToPlayered" },
     filter(event, player) {
-      return (!player.storage.fan_xingmie || _status.currentPhase === player)
+      return (!player.storage.sst_xingmie || _status.currentPhase === player)
         && event.card.name === "sha" && event.target.isIn();
     },
     prompt: "归寂：是否令目标的非锁定技失效？",
@@ -79,13 +79,13 @@ export default {
     async content(event, trigger) {
       const target = trigger.target;
       if (!target.isIn()) return;
-      target.addTempSkill("fan_guiji_silenced", { global: "phaseAfter" });
+      target.addTempSkill("sst_guiji_silenced", { global: "phaseAfter" });
       // 绑定本次用牌事件及目标，避免其他杀、其他丝柯克或未发动封印的目标误触发扣牌。
       const use = trigger.getParent("useCard");
-      const targets = (use.fan_guiji_targets || (use.fan_guiji_targets = []));
+      const targets = (use.sst_guiji_targets || (use.sst_guiji_targets = []));
       if (!targets.includes(target)) targets.push(target);
     },
-    group: "fan_guiji_capture",
+    group: "sst_guiji_capture",
     subSkill: {
       capture: {
         audio: "ext:原神/audio/skirk/skill:2",
@@ -93,12 +93,12 @@ export default {
         forced: true,
         locked: false,
         filter(event, player) {
-          return event.fan_guiji_targets?.some(target => !target.getAllHistory("damage",
+          return event.sst_guiji_targets?.some(target => !target.getAllHistory("damage",
             damage => damage.num > 0 && damage.card === event.card && damage.getParent("useCard") === event
           ).length);
         },
         async content(event, trigger, player) {
-          const targets = trigger.fan_guiji_targets.filter(target => !target.getAllHistory("damage",
+          const targets = trigger.sst_guiji_targets.filter(target => !target.getAllHistory("damage",
             damage => damage.num > 0 && damage.card === trigger.card && damage.getParent("useCard") === trigger
           ).length);
           await player.draw(targets.length);
@@ -106,7 +106,7 @@ export default {
       },
     },
   },
-  fan_guiji_silenced: {
+  sst_guiji_silenced: {
     charlotte: true,
     init(player, skill) { player.addSkillBlocker(skill); },
     onremove(player, skill) { player.removeSkillBlocker(skill); },
@@ -118,26 +118,26 @@ export default {
     marktext: "封",
     intro: { content: "非锁定技失效，直到当前回合结束。" },
   },
-  fan_xingmie: {
+  sst_xingmie: {
     audio: "ext:原神/audio/skirk/skill:3",
     trigger: { player: "phaseZhunbeiBegin" },
     limited: true,
     skillAnimation: true,
     animationColor: "water",
-    filter(event, player) { return !player.storage.fan_xingmie; },
+    filter(event, player) { return !player.storage.sst_xingmie; },
     prompt: "星灭：是否强化【杀】并摸两张牌？",
     prompt2: false,
     check(event, player) { return player.hp <= 2 || game.countPlayer() <= 4; },
     async content(event, trigger, player) {
-      player.awakenSkill("fan_xingmie");
-      player.storage.fan_xingmie = true;
-      player.syncStorage("fan_xingmie");
-      player.addSkill("fan_xingmie_buff");
+      player.awakenSkill("sst_xingmie");
+      player.storage.sst_xingmie = true;
+      player.syncStorage("sst_xingmie");
+      player.addSkill("sst_xingmie_buff");
       // 先获得永久加伤，再摸牌；此次摸牌触发的剑流也享受加伤。
       await player.draw(2);
     },
   },
-  fan_xingmie_buff: {
+  sst_xingmie_buff: {
     charlotte: true,
     trigger: { source: "damageBegin1" },
     forced: true,

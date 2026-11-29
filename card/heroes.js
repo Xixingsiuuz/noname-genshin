@@ -32,12 +32,12 @@ export function fusionDefinition(names, subtype, definitions = lib.card, namespa
       if (info[key]) list.push(...(Array.isArray(info[key]) ? info[key] : [info[key]]));
     }
   }
-  return { ...equip(subtype, 8), derivation: "fan_cyno", destroy: "discardPile", fullskin: true,
-    image: "ext:原神/image/card/fan_ronghe-framed.png", source: ["fan_ronghe", ...names],
+  return { ...equip(subtype, 8), derivation: "sst_cyno", destroy: "discardPile", fullskin: true,
+    image: "ext:原神/image/card/sst_ronghe-framed.png", source: ["sst_ronghe", ...names],
     skills, distance, onLose, onEquip, forceDie: true };
 }
 export const heroCards = {
-  fan_yingxiongderonghe: {
+  sst_yingxiongderonghe: {
     ...self,
     async content(event) {
       const player = event.target;
@@ -54,8 +54,8 @@ export const heroCards = {
     },
     ai: { order: 10, value: 10, useful: 10, result: { target: 5 } },
   },
-  fan_xinyuzhouxia: { ...equip("equip4", 6), distance: { globalFrom: -1 } },
-  fan_jueduilingdu: {
+  sst_xinyuzhouxia: { ...equip("equip4", 6), distance: { globalFrom: -1 } },
+  sst_jueduilingdu: {
     ...equip("equip1", 9), distance: { attackFrom: -2 }, forceDie: true,
     async onLose(event, trigger, player) {
       const result = await player.chooseTarget("绝对零度：选择一名其他角色，弃置其所有手牌", (card, owner, target) => target !== owner)
@@ -70,7 +70,7 @@ export const heroCards = {
       }
     },
   },
-  fan_shanguangxinyi: {
+  sst_shanguangxinyi: {
     ...self,
     async content(event) {
       const player = event.target;
@@ -88,7 +88,7 @@ export const heroCards = {
     },
     ai: { order: 8, value: 8, useful: 5, result: { target: player => player.countCards("e") } },
   },
-  fan_ronghe: {
+  sst_ronghe: {
     ...self,
     async content(event) {
       const player = event.target;
@@ -105,10 +105,10 @@ export const heroCards = {
         .set("ai", () => controls[slots.findIndex(n => !player.getEquip(n))] || controls[0]).forResult();
       const slot = slots[controls.indexOf(result.control)];
       if (!slot || !player.hasEnabledSlot(slot) || !selected.every(card => player.getCards("hej").includes(card))) return;
-      const names = selected.map(card => card.name), id = "fan_ronghe_" + get.id();
+      const names = selected.map(card => card.name), id = "sst_ronghe_" + get.id();
       game.broadcastAll((id, names, slot) => {
         // 每个客户端从自己的原生定义构造相同复合装备。
-        lib.card[id] = lib.card.fan_ronghe.fanBuildDefinition(names, "equip" + slot, lib.card, id);
+        lib.card[id] = lib.card.sst_ronghe.fanBuildDefinition(names, "equip" + slot, lib.card, id);
         lib.translate[id] = "融合";
         lib.translate[id + "_info"] = names.length ? "具有" + names.map(name => get.translation(name)).join("、") + "的效果。" : "无附加装备效果。";
       }, id, names, slot);
@@ -120,14 +120,14 @@ export const heroCards = {
   },
 };
 for (const [name, card] of Object.entries(heroCards)) Object.assign(card, {
-  derivation: "fan_cyno", destroy: "discardPile", fullskin: true,
+  derivation: "sst_cyno", destroy: "discardPile", fullskin: true,
   image: `ext:原神/image/card/${name}-framed.png`,
 });
 export const heroTranslate = {
-  fan_yingxiongderonghe: "英雄的融合", fan_yingxiongderonghe_info: "出牌阶段，对你自己使用。你随机获得五张【元素英雄】卡组相关的牌。",
-  fan_ronghe: "融合", fan_ronghe_info: "出牌阶段，对你使用。选择你区域内至多两张装备牌，将此牌置入你的装备区，效果为那些装备牌的所有效果。",
-  fan_xinyuzhouxia: "新宇宙侠", fan_xinyuzhouxia_info: "你计算与其他角色的距离-1。",
-  fan_jueduilingdu: "绝对零度", fan_jueduilingdu_info: "当此牌离开你的装备区时，你可以选择一名其他角色，弃置其所有手牌。",
-  fan_shanguangxinyi: "闪光新翼", fan_shanguangxinyi_info: "出牌阶段，对你使用。摸X张牌，然后弃置一名角色区域内X张牌（X为你装备区牌的数量）。",
+  sst_yingxiongderonghe: "英雄的融合", sst_yingxiongderonghe_info: "出牌阶段，对你自己使用。你随机获得五张【元素英雄】卡组相关的牌。",
+  sst_ronghe: "融合", sst_ronghe_info: "出牌阶段，对你使用。选择你区域内至多两张装备牌，将此牌置入你的装备区，效果为那些装备牌的所有效果。",
+  sst_xinyuzhouxia: "新宇宙侠", sst_xinyuzhouxia_info: "你计算与其他角色的距离-1。",
+  sst_jueduilingdu: "绝对零度", sst_jueduilingdu_info: "当此牌离开你的装备区时，你可以选择一名其他角色，弃置其所有手牌。",
+  sst_shanguangxinyi: "闪光新翼", sst_shanguangxinyi_info: "出牌阶段，对你使用。摸X张牌，然后弃置一名角色区域内X张牌（X为你装备区牌的数量）。",
 };
 

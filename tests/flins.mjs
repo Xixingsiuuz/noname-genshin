@@ -7,19 +7,19 @@ const game = { trySkillAudio() {}, checkMod: c => c.disabled ? false : 'unchange
 const lib = { filter: { cardEnabled: c => !c.disabled, filterTarget: (c,p,t) => p !== t && !t.protected } };
 const skills = new Function('lib','game','get','ui','_status', source.replace(/^import .*;\r?\n/, '').replace('export default','return'))(lib,game,get,ui,status);
 const card = (name, shown=false) => ({ name, shown, zone: 'h', hasGaintag: () => false });
-const holder = cards => ({ cards, isIn: () => true, getCards(z,f=()=>true) { return this.cards.filter(c => z.includes(c.zone || "h") && f(c)); }, hasCard(f,z="h") { return this.getCards(z,f).length > 0; }, canUse: () => true, async addShownCards(cs,tag) { assert.equal(tag,'visible_fan_zhangdeng'); cs.forEach(c => c.shown=true); } });
+const holder = cards => ({ cards, isIn: () => true, getCards(z,f=()=>true) { return this.cards.filter(c => z.includes(c.zone || "h") && f(c)); }, hasCard(f,z="h") { return this.getCards(z,f).length > 0; }, canUse: () => true, async addShownCards(cs,tag) { assert.equal(tag,'visible_sst_zhangdeng'); cs.forEach(c => c.shown=true); } });
 const p = holder([card('sha'),card('shan')]), target = holder([card('sha'),card('sha'),card('tao')]);
 const other = holder([card('tao',true)]), people = [p,target,other];
 let choices=0;
-p.chooseToUse = opts => { choices++; assert.equal(opts.fan_zhangdeng_target,target); assert.equal(opts.prompt2,false); assert(!opts.filterCard({name:'shan'},p)); assert(opts.filterCard({name:'shunshou'},p)); assert(!opts.filterCard({name:'shunshou',disabled:true},p)); return { backup(n) { assert.equal(n,'fan_zhangdeng_backup'); }, set() {} }; };
-await skills.fan_zhangdeng.content({ target },null,p);
+p.chooseToUse = opts => { choices++; assert.equal(opts.sst_zhangdeng_target,target); assert.equal(opts.prompt2,false); assert(!opts.filterCard({name:'shan'},p)); assert(opts.filterCard({name:'shunshou'},p)); assert(!opts.filterCard({name:'shunshou',disabled:true},p)); return { backup(n) { assert.equal(n,'sst_zhangdeng_backup'); }, set() {} }; };
+await skills.sst_zhangdeng.content({ target },null,p);
 assert.equal(choices,1);
 assert.deepEqual(target.cards.map(c=>c.shown),[true,true,false]);
 p.cards=[];
 assert(target.cards[0].shown); // 来源同名牌离开不暗置。
 target.cards.push(card('sha'));
 assert(!target.cards.at(-1).shown); // 新获同名牌不自动明置。
-const moke=skills.fan_moke, backup=skills.fan_zhangdeng.subSkill.backup;
+const moke=skills.sst_moke, backup=skills.sst_zhangdeng.subSkill.backup;
 assert.equal(moke.mod.globalTo(target,p,2),3);
 assert.equal(moke.mod.globalTo(p,p,0),undefined);
 const hit=[]; hit.addArray=cs=>hit.push(...cs);
@@ -29,9 +29,9 @@ target.cards=[]; other.cards=[];
 assert(!moke.filter({},p));
 other.cards=[{ shown:false,hasGaintag:t=>t==='faceup_tag' }];
 assert(moke.filter({},p));
-assert.equal(skills.fan_zhangdeng.mod.targetInRange({ storage:{fan_zhangdeng:true} }),true);
-assert.equal(skills.fan_zhangdeng.mod.targetInRange({ name:'shunshou' }),undefined);
-status.event={fan_zhangdeng_target:target};
+assert.equal(skills.sst_zhangdeng.mod.targetInRange({ storage:{sst_zhangdeng:true} }),true);
+assert.equal(skills.sst_zhangdeng.mod.targetInRange({ name:'shunshou' }),undefined);
+status.event={sst_zhangdeng_target:target};
 assert(backup.filterTarget({},p,target)); assert(!backup.filterTarget({},p,other));
 target.protected=true; assert(!backup.filterTarget({},p,target));
 assert(!backup.filterCard({disabled:true},p));

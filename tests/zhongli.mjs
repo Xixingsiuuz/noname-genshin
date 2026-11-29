@@ -28,7 +28,7 @@ function person(armor = 1, owned = []) {
     discardPlayerCard(target, area, forced) { assert.equal(area, 'hej'); assert(forced); return { forResult: async () => ({bool: !!target.discardable}) }; },
   };
 }
-const owner = person(1, ['fan_dixin', 'fan_qianyan', 'fan_xianyou']), a = person(), b = person(), c = person();
+const owner = person(1, ['sst_dixin', 'sst_qianyan', 'sst_xianyou']), a = person(), b = person(), c = person();
 game.players = [owner, a, b, c];
 // 由实际持有主技能展开分组派发，不直接假定子技能已挂载。
 async function dispatch(name, event = {}) {
@@ -43,64 +43,64 @@ async function dispatch(name, event = {}) {
   }
 }
 await dispatch('phaseBefore');
-assert(a.additionalSkills.fan_qianyan.includes('weijing'));
-assert.equal(skills.fan_qianyan_handlimit.mod.maxHandcard(a, 4), 5);
+assert(a.additionalSkills.sst_qianyan.includes('weijing'));
+assert.equal(skills.sst_qianyan_handlimit.mod.maxHandcard(a, 4), 5);
 owner.hand = 1; await dispatch('loseAfter', {player: owner}); assert.equal(owner.hand, 4);
 owner.hand = 7; await dispatch('gainAfter', {player: owner}); assert.equal(owner.hand, 4);
 c.hujia = 0; owner.hand = 2; await dispatch('changeHujiaAfter'); assert.equal(owner.hand, 2);
 await dispatch('damageAfter', {player: owner}); assert.equal(owner.hujia, 2);
 // 伤害消耗最后护甲后，不满足千岩的实时前置条件。
 owner.hujia = 0; await dispatch('damageAfter', {player: owner}); assert.equal(owner.hujia, 0);
-await dispatch('changeHujiaAfter'); assert(!a.additionalSkills.fan_qianyan);
-assert.equal(skills.fan_qianyan_handlimit.mod.maxHandcard(a, 4), undefined);
+await dispatch('changeHujiaAfter'); assert(!a.additionalSkills.sst_qianyan);
+assert.equal(skills.sst_qianyan_handlimit.mod.maxHandcard(a, 4), undefined);
 owner.hujia = 1; b.hujia = 0; await dispatch('changeHujiaAfter');
 a.owned.push('weijing', 'weijing_used');
 a.hujia = 0; await dispatch('changeHujiaAfter'); assert(a.owned.includes('weijing')); assert(a.owned.includes('weijing_used'));
-a.hujia = 1; await dispatch('changeHujiaAfter'); assert(a.additionalSkills.fan_qianyan); assert(a.owned.includes('weijing_used'));
-owner.alive = false; await dispatch('dieAfter', {player: owner}); assert(!a.additionalSkills.fan_qianyan);
-owner.alive = true; await dispatch('reviveAfter'); assert(a.additionalSkills.fan_qianyan);
-skills.fan_qianyan.onremove(owner); assert(!a.additionalSkills.fan_qianyan);
-const second = person(1, ['fan_qianyan']); game.players.push(second); refreshQianyan(owner);
-assert(a.additionalSkills.fan_qianyan); game.players.pop();
+a.hujia = 1; await dispatch('changeHujiaAfter'); assert(a.additionalSkills.sst_qianyan); assert(a.owned.includes('weijing_used'));
+owner.alive = false; await dispatch('dieAfter', {player: owner}); assert(!a.additionalSkills.sst_qianyan);
+owner.alive = true; await dispatch('reviveAfter'); assert(a.additionalSkills.sst_qianyan);
+skills.sst_qianyan.onremove(owner); assert(!a.additionalSkills.sst_qianyan);
+const second = person(1, ['sst_qianyan']); game.players.push(second); refreshQianyan(owner);
+assert(a.additionalSkills.sst_qianyan); game.players.pop();
 // 两项共用两次，可重复同一项；模拟原生发动时写入的次数及下一阶段清零。
-assert.equal(skills.fan_dixin_give.usable, 2); assert.equal(skills.fan_dixin_remove.usable, 2);
+assert.equal(skills.sst_dixin_give.usable, 2); assert.equal(skills.sst_dixin_remove.usable, 2);
 for (const sequence of [['give', 'give'], ['remove', 'remove'], ['give', 'remove'], ['remove', 'give']]) {
   owner.stat = {}; a.hujia = 5;
   for (const option of sequence) {
-    assert(skills.fan_dixin_give.filter({}, owner));
-    assert(skills.fan_dixin_remove.filter({}, owner));
-    const id = `fan_dixin_${option}`;
+    assert(skills.sst_dixin_give.filter({}, owner));
+    assert(skills.sst_dixin_remove.filter({}, owner));
+    const id = `sst_dixin_${option}`;
     owner.stat[id] = (owner.stat[id] || 0) + 1;
   }
-  assert(!skills.fan_dixin_give.filter({}, owner));
-  assert(!skills.fan_dixin_remove.filter({}, owner));
+  assert(!skills.sst_dixin_give.filter({}, owner));
+  assert(!skills.sst_dixin_remove.filter({}, owner));
 }
 owner.stat = {};
-assert(skills.fan_dixin_give.filter({}, owner));
-assert(skills.fan_dixin_remove.filter({}, owner));
+assert(skills.sst_dixin_give.filter({}, owner));
+assert(skills.sst_dixin_remove.filter({}, owner));
 // 授甲先失体力，再分别加甲；自己可被选中。
 log.length = 0; const before = owner.hujia;
-await skills.fan_dixin_give.content({target: owner}, {}, owner);
+await skills.sst_dixin_give.content({target: owner}, {}, owner);
 assert.equal(owner.hujia, before + 2); assert.deepEqual(log[0], ['hp', 1]);
-a.hujia = 5; await skills.fan_dixin_remove.content({target:a}); assert.equal(a.hujia, 0);
+a.hujia = 5; await skills.sst_dixin_remove.content({target:a}); assert.equal(a.hujia, 0);
 // 自选连续加甲、双方已满甲，以及千岩补甲均不能突破5点。
 owner.hujia = 4; owner.hp = 4;
-await skills.fan_dixin_give.content({target: owner}, {}, owner); assert.equal(owner.hujia, 5);
+await skills.sst_dixin_give.content({target: owner}, {}, owner); assert.equal(owner.hujia, 5);
 owner.hp = 4; a.hujia = 5;
-await skills.fan_dixin_give.content({target: a}, {}, owner);
+await skills.sst_dixin_give.content({target: a}, {}, owner);
 assert.equal(owner.hujia, 5); assert.equal(a.hujia, 5);
 b.hujia = 1; await dispatch('damageAfter', {player: owner}); assert.equal(owner.hujia, 5);
 owner.hujia = 4; await dispatch('damageAfter', {player: owner}); assert.equal(owner.hujia, 5);
-owner.lord = false; a.discardable = 1; assert(!skills.fan_xianyou.filter({}, owner));
-owner.lord = true; assert(skills.fan_xianyou.filter({}, owner));
-assert(!skills.fan_xianyou.filterTarget(null, owner, owner));
-a.group = 'wei'; assert(!skills.fan_xianyou.filterTarget(null, owner, a)); a.group = 'shu';
-owner.hand = 4; await skills.fan_xianyou.content({target:a}, {}, owner); assert.equal(owner.hand, 6);
-a.discardable = 0; await skills.fan_xianyou.content({target:a}, {}, owner); assert.equal(owner.hand, 6);
-assert.deepEqual(skills.fan_qianyan.derivation, ['weijing']);
-assert.equal(skills.fan_qianyan.locked, true); assert.equal(skills.fan_xianyou.locked, false);
+owner.lord = false; a.discardable = 1; assert(!skills.sst_xianyou.filter({}, owner));
+owner.lord = true; assert(skills.sst_xianyou.filter({}, owner));
+assert(!skills.sst_xianyou.filterTarget(null, owner, owner));
+a.group = 'wei'; assert(!skills.sst_xianyou.filterTarget(null, owner, a)); a.group = 'shu';
+owner.hand = 4; await skills.sst_xianyou.content({target:a}, {}, owner); assert.equal(owner.hand, 6);
+a.discardable = 0; await skills.sst_xianyou.content({target:a}, {}, owner); assert.equal(owner.hand, 6);
+assert.deepEqual(skills.sst_qianyan.derivation, ['weijing']);
+assert.equal(skills.sst_qianyan.locked, true); assert.equal(skills.sst_xianyou.locked, false);
 // AI不能把授甲收益当作抵消致死失体力；每次发动均按当前状态重评。
-const giveAI = skills.fan_dixin_give.ai;
+const giveAI = skills.sst_dixin_give.ai;
 for (const hp of [0, 1]) {
   owner.hp = hp;
   for (const armor of [0, 4, 5]) {
@@ -135,11 +135,11 @@ assert(giveAI.result.target(owner, a) > 0);
 spoken.length = 0;
 a.hujia = 1; b.hujia = 1;
 owner.hujia = 5; await dispatch('damageAfter', {player: owner}); assert.deepEqual(spoken, []);
-owner.hujia = 4; await dispatch('damageAfter', {player: owner}); assert.deepEqual(spoken, ['fan_qianyan_armor']);
+owner.hujia = 4; await dispatch('damageAfter', {player: owner}); assert.deepEqual(spoken, ['sst_qianyan_armor']);
 await dispatch('changeHujiaAfter'); assert.equal(spoken.length, 1);
-a.discardable = 0; await skills.fan_xianyou.content({target: a}, {}, owner); assert.equal(spoken.length, 1);
-a.discardable = 1; await skills.fan_xianyou.content({target: a}, {}, owner);
-assert.deepEqual(spoken, ['fan_qianyan_armor', 'fan_xianyou']);
-assert.equal(skills.fan_qianyan_armor.logAudio(), false);
-assert.equal(skills.fan_xianyou.logAudio(), false);
+a.discardable = 0; await skills.sst_xianyou.content({target: a}, {}, owner); assert.equal(spoken.length, 1);
+a.discardable = 1; await skills.sst_xianyou.content({target: a}, {}, owner);
+assert.deepEqual(spoken, ['sst_qianyan_armor', 'sst_xianyou']);
+assert.equal(skills.sst_qianyan_armor.logAudio(), false);
+assert.equal(skills.sst_xianyou.logAudio(), false);
 console.log('钟离：技能结算、AI及分支语音时机模拟通过（未对局实测）');

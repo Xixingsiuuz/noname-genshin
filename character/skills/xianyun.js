@@ -2,7 +2,7 @@ import { game, get, lib, ui, _status } from "../../../../noname.js";
 import { mechanisms } from "../../card/xianyun.js";
 
 export function mechanismPresent(name) {
-  const names = name === "fan_taipingyaoshu" ? [name, "taipingyaoshu"] : [name];
+  const names = name === "sst_taipingyaoshu" ? [name, "taipingyaoshu"] : [name];
   return game.hasPlayer(current => current.getCards("ej").some(card => names.includes(card.name))
     || current.getVCards("e").some(card => names.includes(card.name)));
 }
@@ -12,7 +12,7 @@ export function canPlaceMechanism(target, name) {
 export function luanyinValue(player, target) {
   const difference = Math.min(5, player.countCards("h")) - target.countCards("h");
   const discard = Math.min(Math.max(0, target.countCards("h") - player.countCards("h")),
-    target.countCards("h", card => lib.filter.cardDiscardable(card, target, "fan_luanyin")));
+    target.countCards("h", card => lib.filter.cardDiscardable(card, target, "sst_luanyin")));
   let value = get.attitude(player, target) * (Math.max(0, difference) - discard);
   if (difference > 0) {
     if (player.isDamaged()) value += get.recoverEffect(player, player, player);
@@ -23,14 +23,14 @@ export function luanyinValue(player, target) {
 function mechanismValue(player, target, name) {
   if (!canPlaceMechanism(target, name) || mechanismPresent(name)) return -Infinity;
   let value = get.effect(target, { name }, player, player);
-  if (name === "fan_pengrenshenji" && target.isDamaged()) value += get.recoverEffect(target, player, player);
-  if (name === "fan_zhuxing") value += get.attitude(player, target) * Math.min(3, new Set(target.getCards("h").map(card => get.suit(card, target))).size) / 3;
-  if (name === "fan_guizhongji") value += Math.max(0, ...game.filterPlayer(current => target.canUse({ name: "sha" }, current, false)).map(current => get.effect(current, { name: "sha" }, target, player)));
+  if (name === "sst_pengrenshenji" && target.isDamaged()) value += get.recoverEffect(target, player, player);
+  if (name === "sst_zhuxing") value += get.attitude(player, target) * Math.min(3, new Set(target.getCards("h").map(card => get.suit(card, target))).size) / 3;
+  if (name === "sst_guizhongji") value += Math.max(0, ...game.filterPlayer(current => target.canUse({ name: "sha" }, current, false)).map(current => get.effect(current, { name: "sha" }, target, player)));
   return value;
 }
 
 export default {
-  fan_luanyin: {
+  sst_luanyin: {
     audio: "ext:原神/audio/xianyun/skill:3", locked: false,
     trigger: { player: "phaseUseBegin" },
     direct: true,
@@ -43,7 +43,7 @@ export default {
       if (!target.isIn() || target === player) return;
       const own = player.countCards("h"), hand = target.countCards("h");
       if (own === hand || (hand < own && hand >= 5)) return;
-      player.logSkill("fan_luanyin", target);
+      player.logSkill("sst_luanyin", target);
       // 在调整开始时固定目标值；后续摸牌触发的技能不重新计算差值。
       const difference = own - hand;
       if (difference < 0) {
@@ -61,17 +61,17 @@ export default {
       }
     },
   },
-  fan_xianzhu: {
+  sst_xianzhu: {
     audio: "ext:原神/audio/xianyun/skill:2", locked: false,
     derivation: mechanisms.map(card => card[2]),
     trigger: { player: "phaseZhunbeiBegin" },
     direct: true,
     filter(event, player) {
-      return player.countCards("he", card => lib.filter.cardDiscardable(card, player, "fan_xianzhu")) > 0
+      return player.countCards("he", card => lib.filter.cardDiscardable(card, player, "sst_xianzhu")) > 0
         && mechanisms.some(([, , name]) => !mechanismPresent(name) && game.hasPlayer(target => canPlaceMechanism(target, name)));
     },
     async content(event, trigger, player) {
-      const validCost = card => player.getCards("he").includes(card) && lib.filter.cardDiscardable(card, player, "fan_xianzhu");
+      const validCost = card => player.getCards("he").includes(card) && lib.filter.cardDiscardable(card, player, "sst_xianzhu");
       const validMechanism = link => mechanisms.includes(link) && !mechanismPresent(link[2]) && game.hasPlayer(target => canPlaceMechanism(target, link[2]));
       const choice = await player.chooseButton(["仙助：选择弃置牌和仙家机关", [mechanisms, "vcard"]])
         .set("prompt2", false).set("fanPairedConfirm", true).set("selectButton", [0, 1])
@@ -102,10 +102,10 @@ export default {
         .set("ai", target => mechanismValue(player, target, name) - get.value(cost, player) / 2).forResult();
       if (!result.bool || result.targets?.length !== 1) return;
       const target = result.targets[0];
-      if (!player.getCards("he").includes(cost) || !lib.filter.cardDiscardable(cost, player, "fan_xianzhu") || mechanismPresent(name) || !canPlaceMechanism(target, name)) return;
+      if (!player.getCards("he").includes(cost) || !lib.filter.cardDiscardable(cost, player, "sst_xianzhu") || mechanismPresent(name) || !canPlaceMechanism(target, name)) return;
       const payment = player.discard(cost); await payment;
       if (!payment.cards?.includes(cost) || player.getCards("he").includes(cost) || mechanismPresent(name) || !canPlaceMechanism(target, name)) return;
-      player.logSkill("fan_xianzhu", target);
+      player.logSkill("sst_xianzhu", target);
       const card = game.createCard2(name, suit, number);
       await target.equip(card);
     },

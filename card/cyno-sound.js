@@ -6,7 +6,7 @@ export function playCynoSound(name) {
 }
 
 function isCynoCard(card) {
-  return lib.card[card?.name]?.derivation === "fan_cyno";
+  return lib.card[card?.name]?.derivation === "sst_cyno";
 }
 
 const played = new WeakSet();
@@ -16,7 +16,7 @@ export function playCynoUseSound(use) {
   useSounds.add(use);
   playCynoSound("set");
 }
-const equipConversion = /(?:^|_)fan_(?:kaiyiya|chongzhuangkaiyi)_(?:sha|shan)$/;
+const equipConversion = /(?:^|_)sst_(?:kaiyiya|chongzhuangkaiyi)_(?:sha|shan)$/;
 
 function equippedDerivation(player, skill) {
   if (!skill) return;
@@ -38,7 +38,7 @@ export function installDerivedEquipSubtitle() {
 }
 
 function playsUseSound(event) {
-  return event.card?.name === "fan_yuzhouyaobian" ||
+  return event.card?.name === "sst_yuzhouyaobian" ||
     event.player.getHistory("lose", loss => loss.getParent() === event &&
       loss.hs?.some(card => event.cards?.includes(card) && isCynoCard(card))).length > 0;
 }

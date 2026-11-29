@@ -1,22 +1,22 @@
 import { lib, game, get, ui, _status } from "../../../../noname.js";
 
-const names = player => player.storage.fan_bowen || [];
-const available = player => !player.hasSkill("fan_bowen_used");
+const names = player => player.storage.sst_bowen || [];
+const available = player => !player.hasSkill("sst_bowen_used");
 const shown = card => get.is.shownCard(card) || card.hasGaintag("faceup_tag");
 function choices(event, player) {
   return names(player).flatMap(name => (name === "sha" ? [undefined, "fire", "thunder"] : [undefined])
     .map(nature => [get.type(name), "", name, nature]))
     .filter(link => event.filterCard({ name: link[2], nature: link[3], isCard: true }, player, event));
 }
-function consume(event, player) { game.trySkillAudio("fan_bowen_convert_voice", player); player.addTempSkill("fan_bowen_used", { global: "phaseBefore" }); }
+function consume(event, player) { game.trySkillAudio("sst_bowen_convert_voice", player); player.addTempSkill("sst_bowen_used", { global: "phaseBefore" }); }
 const pendingBowen = new WeakSet();
 function confirmBowen(source) {
   if (!source.isMine?.() || pendingBowen.has(source)) return;
   pendingBowen.add(source);
   queueMicrotask(() => {
     try {
-      if (_status.event !== source || source.skill !== "fan_bowen_convert_backup") return;
-      if (!game.check() || _status.event !== source || source.skill !== "fan_bowen_convert_backup") return;
+      if (_status.event !== source || source.skill !== "sst_bowen_convert_backup") return;
+      if (!game.check() || _status.event !== source || source.skill !== "sst_bowen_convert_backup") return;
       ui.confirm?.close();
       if (source.skillDialog === true) source.skillDialog = false;
       ui.click.ok();
@@ -24,12 +24,12 @@ function confirmBowen(source) {
   });
 }
 export default {
-  fan_bowen_reveal_voice: { audio: "ext:原神/audio/linnea/skill:2" },
-  fan_bowen_convert_voice: { audio: "ext:原神/audio/linnea/skill:5" },
-  fan_shizhi_draw_voice: { audio: "ext:原神/audio/linnea/skill:2" },
-  fan_shizhi_cancel_voice: { audio: "ext:原神/audio/linnea/skill:3" },
-  fan_bowen: {
-    audio: "fan_bowen_reveal_voice", logAudio: () => false,
+  sst_bowen_reveal_voice: { audio: "ext:原神/audio/linnea/skill:2" },
+  sst_bowen_convert_voice: { audio: "ext:原神/audio/linnea/skill:5" },
+  sst_shizhi_draw_voice: { audio: "ext:原神/audio/linnea/skill:2" },
+  sst_shizhi_cancel_voice: { audio: "ext:原神/audio/linnea/skill:3" },
+  sst_bowen: {
+    audio: "sst_bowen_reveal_voice", logAudio: () => false,
     locked: false, direct: true, mark: true, marktext: "闻",
     intro: { content(storage) { return storage?.length ? "已记录：" + get.translation(storage) : "尚未记录牌名"; } },
     trigger: { global: "roundStart" },
@@ -43,18 +43,18 @@ export default {
         .set("ai", button => { const card = button.link; return shown(card) && ["basic", "trick"].includes(get.type(card)) && !names(player).includes(get.name(card, target)) ? 10 : 1; }).forResult();
       const card = selected.cards?.[0];
       if (!selected.bool || !target.isIn() || !player.isIn() || !target.getCards("h").includes(card)) return;
-      player.logSkill("fan_bowen", target, null, null, []);
-      game.trySkillAudio("fan_bowen_reveal_voice", player);
-      if (!shown(card)) await target.addShownCards(card, "visible_fan_bowen");
+      player.logSkill("sst_bowen", target, null, null, []);
+      game.trySkillAudio("sst_bowen_reveal_voice", player);
+      if (!shown(card)) await target.addShownCards(card, "visible_sst_bowen");
       const name = get.name(card, target);
       if (["basic", "trick"].includes(get.type(card, null, target))) {
-        ((player.storage.fan_bowen || (player.storage.fan_bowen = []))).add(name);
-        player.markSkill("fan_bowen"); player.syncStorage("fan_bowen");
+        ((player.storage.sst_bowen || (player.storage.sst_bowen = []))).add(name);
+        player.markSkill("sst_bowen"); player.syncStorage("sst_bowen");
       }
     },
-    group: "fan_bowen_convert",
+    group: "sst_bowen_convert",
   },
-  fan_bowen_convert: {
+  sst_bowen_convert: {
     locked: false, enable: ["chooseToUse", "chooseToRespond"], direct: true,
     filter: (event, player) => available(player) && player.countCards("hes") > 0 && choices(event, player).length > 0,
     hiddenCard: (player, name) => available(player) && names(player).includes(name) && player.countCards("hes") > 0,
@@ -125,11 +125,11 @@ export default {
     ai: { order: 8, respondSha: true, respondShan: true,
       skillTagFilter(player, tag) { return available(player) && player.countCards("hes") > 0 && names(player).includes(tag === "respondSha" ? "sha" : "shan"); }, result: { player: 1 } },
   },
-  fan_bowen_used: { charlotte: true },
-  fan_shizhi: {
-    audio: "fan_shizhi_draw_voice", logAudio: () => false,
+  sst_bowen_used: { charlotte: true },
+  sst_shizhi: {
+    audio: "sst_shizhi_draw_voice", logAudio: () => false,
     locked: false, direct: true, trigger: { global: "useCardToTarget" },
-    filter(event, player) { return !player.hasSkill("fan_shizhi_disabled") && names(player).includes(event.card.name)
+    filter(event, player) { return !player.hasSkill("sst_shizhi_disabled") && names(player).includes(event.card.name)
       && get.tag(event.card, "damage") && !event.getParent().all_excluded && event.getParent().targets.includes(event.target); },
     async content(event, trigger, player) {
       const use = trigger.getParent();
@@ -139,16 +139,16 @@ export default {
           const value = get.effect(trigger.target, use.card, use.player, player);
           return value < -3 ? 1 : 0;
         }).forResult();
-      if (!player.isIn() || player.hasSkill("fan_shizhi_disabled") || use.all_excluded || !use.targets.includes(trigger.target)) return;
-      if (result.control === "摸牌") { player.logSkill("fan_shizhi", trigger.target, null, null, []); game.trySkillAudio("fan_shizhi_draw_voice", player); await player.draw(); }
+      if (!player.isIn() || player.hasSkill("sst_shizhi_disabled") || use.all_excluded || !use.targets.includes(trigger.target)) return;
+      if (result.control === "摸牌") { player.logSkill("sst_shizhi", trigger.target, null, null, []); game.trySkillAudio("sst_shizhi_draw_voice", player); await player.draw(); }
       else if (result.control === "取消该目标") {
-        player.logSkill("fan_shizhi", trigger.target, null, null, []);
-        game.trySkillAudio("fan_shizhi_cancel_voice", player);
+        player.logSkill("sst_shizhi", trigger.target, null, null, []);
+        game.trySkillAudio("sst_shizhi_cancel_voice", player);
         use.targets.remove(trigger.target);
-        player.addTempSkill("fan_shizhi_disabled", { global: "roundStart" });
+        player.addTempSkill("sst_shizhi_disabled", { global: "roundStart" });
       }
     },
     ai: { threaten: 1.4 },
   },
-  fan_shizhi_disabled: { charlotte: true, mark: true, intro: { content: "识谶失效至本轮结束" } },
+  sst_shizhi_disabled: { charlotte: true, mark: true, intro: { content: "识谶失效至本轮结束" } },
 };

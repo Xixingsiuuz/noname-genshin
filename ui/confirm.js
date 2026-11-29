@@ -9,7 +9,7 @@ export function installSelectionConfirm(ui, status, lib) {
   function confirm(...args) {
     const event = status?.event;
     const soulChoice = event?.type === "chooseToUse_button"
-      && lib?.skill?.[event.getParent()?.buttoned]?.fan_cyno_open_choice;
+      && lib?.skill?.[event.getParent()?.buttoned]?.sst_cyno_open_choice;
     const pairedSelection = (soulChoice || event?.fanPairedConfirm || lib?.skill?.[event?.skill]?.fanPairedConfirm || event?.skill === "muniu_skill_backup") && event.isMine?.()
       && ["o", "c", "oc", "co"].includes(args[0]);
     const disabled = pairedSelection && !args[0].includes("o");
@@ -226,7 +226,7 @@ export function installSkillButtons(ui, status, lib) {
 export function installXiajiControls(ui, status) {
   if (!ui.create.control || !ui.click?.control || ui.create.control.fanXiajiControls) return;
   const isChoice = () => status?.event?.name === "chooseControl"
-    && status.event.fan_xiaji_count_choice === true;
+    && status.event.sst_xiaji_count_choice === true;
   const originalControl = ui.create.control;
   const originalClick = ui.click.control;
   function update(control) {

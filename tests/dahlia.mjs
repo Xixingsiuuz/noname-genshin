@@ -7,11 +7,11 @@ const player={getHistory:()=>history,countCards:()=>4,getCards:()=>[material],is
 const ally={isIn:()=>true}, enemy={isIn:()=>true};
 const game={players:[player,ally,enemy],checkMod:()=> 'unchanged'};
 const ui={selected:{cards:[],targets:[]}};
-const status={event:{player,skill:'fan_haoshi_backup'}};
+const status={event:{player,skill:'sst_haoshi_backup'}};
 const lib={inpile:['wuzhong','lebu'],filter:{filterTarget:()=>true}};
 const get={type:name=>name==='lebu'?'delay':'trick',info:()=>({})};
 const skills=new Function('lib','game','get','ui','_status',source)(lib,game,get,ui,status);
-const skill=skills.fan_haoshi;
+const skill=skills.sst_haoshi;
 assert(skill.filter({filterCard:()=>true},player));
 history.push({targets:[player,ally]});
 ui.selected.buttons=[{link:["锦囊","","wuzhong"]}];
@@ -45,7 +45,7 @@ ally.chooseCard=()=>({set(){return this},async forResult(){return {bool:true,car
 enemy.chooseCard=()=>({set(){return this},async forResult(){return {bool:false}}});
 ally.give=async(card,to)=>{assert.equal(card,gift);assert.equal(to,player);gifts++;};
 player.useCard=async(card,targets)=>{assert.equal(card.name,'wugu');actual=targets;};
-await skills.fan_zhuji.content({}, {},player);
+await skills.sst_zhuji.content({}, {},player);
 assert.equal(gifts,1);assert.deepEqual(actual,[player,ally]);
 delete Array.prototype.sortBySeat;
 console.log('Dahlia simulated optional gifts and Wugu target checks passed');

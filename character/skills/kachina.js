@@ -1,7 +1,7 @@
 import { game, get, _status } from "../../../../noname.js";
 
 export default {
-  fan_baishi: {
+  sst_baishi: {
     audio: false, locked: false,
     trigger: { player: "damageEnd", source: "damageSource" },
     direct: true,
@@ -14,13 +14,13 @@ export default {
       if (!result.bool) return;
       const target = result.targets[0];
       if (!player.isIn() || !target.isIn()) return;
-      player.logSkill("fan_baishi", target);
+      player.logSkill("sst_baishi", target);
       const n = target.countCards("h") - player.countCards("h");
       if (n > 0) await player.draw(n);
       else if (n < 0) await target.draw(-n);
     },
   },
-  fan_zhuanzhuan: {
+  sst_zhuanzhuan: {
     audio: false, locked: false, enable: "phaseUse", usable: 1,
     filter() { return game.countPlayer(target => target.countCards("e") > 0) >= 2; },
     async content(event, trigger, player) {

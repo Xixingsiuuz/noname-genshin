@@ -30,11 +30,11 @@ function raidCheck(card) {
   return best;
 }
 export default {
-  fan_haigou: {
+  sst_haigou: {
     audio: false, enable: "phaseUse", usable: 1, locked: false,
     position: "he", selectCard: [0, Infinity], selectTarget: 1,
     manualConfirm: true, fanPairedConfirm: true,
-    filterCard: (card, player) => lib.filter.cardDiscardable(card, player, "fan_haigou"),
+    filterCard: (card, player) => lib.filter.cardDiscardable(card, player, "sst_haigou"),
     filterTarget(card, player, target) {
       return target !== player && target.countCards("h") >= ui.selected.cards.length;
     },
@@ -57,19 +57,19 @@ export default {
         await target.chooseToUse({
           prompt: "海钩：对雅珂达使用展示的【杀】", prompt2: false,
           forced: true, position: "h", selectCard: -1, selectTarget: -1,
-          fan_haigou_card: card, fan_haigou_target: player,
+          sst_haigou_card: card, sst_haigou_target: player,
           filterCard(item, actor) {
-            return item === _status.event.fan_haigou_card && held(actor, item)
+            return item === _status.event.sst_haigou_card && held(actor, item)
               && lib.filter.cardEnabled(item, actor) && lib.filter.cardUsable(item, actor);
           },
           filterTarget(item, actor, victim) {
-            return victim === _status.event.fan_haigou_target && lib.filter.filterTarget(item, actor, victim);
+            return victim === _status.event.sst_haigou_target && lib.filter.filterTarget(item, actor, victim);
           },
           filterOk() {
             const next = _status.event;
-            return held(next.player, next.fan_haigou_card) && next.fan_haigou_target.isIn()
-              && ui.selected.cards.length === 1 && ui.selected.cards[0] === next.fan_haigou_card
-              && ui.selected.targets.includes(next.fan_haigou_target);
+            return held(next.player, next.sst_haigou_card) && next.sst_haigou_target.isIn()
+              && ui.selected.cards.length === 1 && ui.selected.cards[0] === next.sst_haigou_card
+              && ui.selected.targets.includes(next.sst_haigou_target);
           },
         });
       }
@@ -78,7 +78,7 @@ export default {
         if (gain.length) await player.gain(gain, target, "giveAuto");
       }
     },
-    global: "fan_haigou_range",
+    global: "sst_haigou_range",
     ai: {
       order: 9,
       result: { target(player, target) {
@@ -87,18 +87,18 @@ export default {
       } },
     },
   },
-  fan_haigou_range: {
+  sst_haigou_range: {
     charlotte: true,
     mod: { targetInRange(card, player, target) {
       let event = _status.event;
       while (event) {
-        if (event.fan_haigou_card && event.player === player && event.fan_haigou_target === target
-          && (card === event.fan_haigou_card || card.cards?.includes(event.fan_haigou_card))) return true;
+        if (event.sst_haigou_card && event.player === player && event.sst_haigou_target === target
+          && (card === event.sst_haigou_card || card.cards?.includes(event.sst_haigou_card))) return true;
         event = event.parent;
       }
     } },
   },
-  fan_baocang: {
+  sst_baocang: {
     audio: false, trigger: { global: "phaseJieshuBegin" }, forced: true, locked: false,
     filter: (event, player) => player.isDamaged() && player.countCards("h") < player.hp,
     async content(event, trigger, player) {

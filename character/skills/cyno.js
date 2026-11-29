@@ -3,11 +3,11 @@ import { game, get, lib, ui } from "../../../../noname.js";
 import { cynoCardFaceMap } from "../../card/cyno-faces.js";
 
 export const cynoPacks = [
-  "fan_heimoshumiyi", "fan_qingyanlonghonglin", "fan_yingxiongderonghe",
-  "fan_xingchendehuiguang", "fan_xiwangdechaoyue", "fan_lingbaizhiqiji",
-  "fan_dianzijielianjie", "fan_zhenhongzhijuexing", "fan_jiguanglongxilei",
-  "fan_chaonujilieche", "fan_qiheizhixuanfeng", "fan_fanshenzhidiwang",
-  "fan_liuwuzhijiezhen", "fan_shandaozhijilve",
+  "sst_heimoshumiyi", "sst_qingyanlonghonglin", "sst_yingxiongderonghe",
+  "sst_xingchendehuiguang", "sst_xiwangdechaoyue", "sst_lingbaizhiqiji",
+  "sst_dianzijielianjie", "sst_zhenhongzhijuexing", "sst_jiguanglongxilei",
+  "sst_chaonujilieche", "sst_qiheizhixuanfeng", "sst_fanshenzhidiwang",
+  "sst_liuwuzhijiezhen", "sst_shandaozhijilve",
 ];
 export const cynoPackArt = cynoPacks.map((name, index) =>
   `image/card/cyno-packs/${index + 1}-display.png`
@@ -21,7 +21,7 @@ const summonAudio = (count, extension = "ogg") =>
 
 function isSummonCard(event) {
   return [event.card, ...(event.cards || [])].some(card =>
-    lib.card[card?.name]?.derivation === "fan_cyno");
+    lib.card[card?.name]?.derivation === "sst_cyno");
 }
 
 function updatePrivateReserveView(player) {
@@ -33,7 +33,7 @@ function updatePrivateReserveView(player) {
 }
 
 async function gainPack(player, name) {
-  const next = game.createEvent("fan_zhaohuan_gain");
+  const next = game.createEvent("sst_zhaohuan_gain");
   next.player = player;
   next.target = player;
   next.targets = [player];
@@ -79,26 +79,26 @@ function packValue(name, player) {
     get.attitude(player, target) < 0 && player.inRange(target) && target.hp <= 2);
   const damaged = player.maxHp - player.hp;
   const scores = {
-    fan_heimoshumiyi: 1 + vulnerable,
-    fan_qingyanlonghonglin: 1 + 2 * vulnerable,
-    fan_yingxiongderonghe: damaged + enemies,
-    fan_xingchendehuiguang: enemies,
-    fan_xiwangdechaoyue: 2 + vulnerable,
-    fan_lingbaizhiqiji: 2,
-    fan_dianzijielianjie: enemies + vulnerable,
-    fan_zhenhongzhijuexing: 2 + vulnerable,
-    fan_jiguanglongxilei: 1 + enemies,
-    fan_chaonujilieche: 3 * vulnerable,
-    fan_qiheizhixuanfeng: 2 + damaged,
-    fan_fanshenzhidiwang: 2 * enemies,
-    fan_liuwuzhijiezhen: 1 + enemies,
-    fan_shandaozhijilve: 3 + damaged,
+    sst_heimoshumiyi: 1 + vulnerable,
+    sst_qingyanlonghonglin: 1 + 2 * vulnerable,
+    sst_yingxiongderonghe: damaged + enemies,
+    sst_xingchendehuiguang: enemies,
+    sst_xiwangdechaoyue: 2 + vulnerable,
+    sst_lingbaizhiqiji: 2,
+    sst_dianzijielianjie: enemies + vulnerable,
+    sst_zhenhongzhijuexing: 2 + vulnerable,
+    sst_jiguanglongxilei: 1 + enemies,
+    sst_chaonujilieche: 3 * vulnerable,
+    sst_qiheizhixuanfeng: 2 + damaged,
+    sst_fanshenzhidiwang: 2 * enemies,
+    sst_liuwuzhijiezhen: 1 + enemies,
+    sst_shandaozhijilve: 3 + damaged,
   };
   return scores[name] ?? 0;
 }
 
 export default {
-  fan_lengfeng: {
+  sst_lengfeng: {
     audio: "ext:原神/audio/cyno/skill:13",
     locked: false,
     forced: true,
@@ -118,11 +118,11 @@ export default {
           return threshold - get.value(card, target);
         }).forResult();
       if (!result.bool || result.cards?.length !== 2) return;
-      game.trySkillAudio("fan_lengfeng", player, true);
+      game.trySkillAudio("sst_lengfeng", player, true);
       trigger.num = Math.max(0, trigger.num - 1);
     },
   },
-  fan_zhaohuan: {
+  sst_zhaohuan: {
     audio: false,
     locked: true,
     forced: true,
@@ -135,7 +135,7 @@ export default {
       initialized.add(player);
       const hand = player.getCards("h");
       if (hand.length) {
-        game.trySkillAudio("fan_zhaohuan_open", player, true);
+        game.trySkillAudio("sst_zhaohuan_open", player, true);
         await player.discard(hand);
       }
       if (!player.isIn()) return;
@@ -170,11 +170,11 @@ export default {
       if (!player.isIn()) return;
       reserves.set(player, cynoPacks.filter(name => name !== selected).randomGets(6));
       updatePrivateReserveView(player);
-      player.addMark("fan_zhaohuan_reserve", 6, false);
+      player.addMark("sst_zhaohuan_reserve", 6, false);
     },
-    group: ["fan_zhaohuan_reserve", "fan_zhaohuan_card_voice"],
+    group: ["sst_zhaohuan_reserve", "sst_zhaohuan_card_voice"],
   },
-  fan_zhaohuan_reserve: {
+  sst_zhaohuan_reserve: {
     audio: false,
     locked: true,
     forced: true,
@@ -186,7 +186,7 @@ export default {
           const names = reserves.get(player) ?? player.fanCynoPrivateReserve;
           if (names?.length) return "扣置的卡牌包：" + names.map(name => get.translation(name)).join("、");
         }
-        return "扣置的卡牌包：" + player.countMark("fan_zhaohuan_reserve") + "个";
+        return "扣置的卡牌包：" + player.countMark("sst_zhaohuan_reserve") + "个";
       },
     },
     trigger: { player: "phaseUseBegin" },
@@ -200,19 +200,19 @@ export default {
         return;
       }
       updatePrivateReserveView(player);
-      player.removeMark("fan_zhaohuan_reserve", 1, false);
+      player.removeMark("sst_zhaohuan_reserve", 1, false);
       const card = game.createCard(name, ...cynoCardFaceMap[name]);
-      game.trySkillAudio("fan_zhaohuan_pack", player, true);
+      game.trySkillAudio("sst_zhaohuan_pack", player, true);
       await gainCynoPackCards(player, card, "draw");
     },
   },
-  fan_zhaohuan_open: { audio: summonAudio(1, "mp3") },
-  fan_zhaohuan_pack: { audio: summonAudio(5) },
-  fan_zhaohuan_negate: { audio: [summonAudio(3), "fan_zhaohuan_damage"] },
-  fan_zhaohuan_damage: { audio: summonAudio(3) },
-  fan_zhaohuan_other: { audio: [summonAudio(3), "fan_zhaohuan_damage"] },
-  fan_zhaohuan_self: { audio: summonAudio(3) },
-  fan_zhaohuan_card_voice: {
+  sst_zhaohuan_open: { audio: summonAudio(1, "mp3") },
+  sst_zhaohuan_pack: { audio: summonAudio(5) },
+  sst_zhaohuan_negate: { audio: [summonAudio(3), "sst_zhaohuan_damage"] },
+  sst_zhaohuan_damage: { audio: summonAudio(3) },
+  sst_zhaohuan_other: { audio: [summonAudio(3), "sst_zhaohuan_damage"] },
+  sst_zhaohuan_self: { audio: summonAudio(3) },
+  sst_zhaohuan_card_voice: {
     audio: false,
     silent: true,
     forced: true,
@@ -235,7 +235,7 @@ export default {
       const other = use.targets?.some(target => target !== player);
       const damage = get.type(use.card) !== "equip" && get.tag(use.card, "damage");
       const branch = neutralized ? "negate" : !other ? "self" : damage ? "damage" : "other";
-      game.trySkillAudio("fan_zhaohuan_" + branch, player, true);
+      game.trySkillAudio("sst_zhaohuan_" + branch, player, true);
     },
   },
 };

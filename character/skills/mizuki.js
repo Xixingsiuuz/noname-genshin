@@ -1,20 +1,20 @@
 import { lib, game, get, ui } from "../../../../noname.js";
 
-const soup = "fan_anshen_tang";
+const soup = "sst_anshen_tang";
 
 function lastCard(target) {
   const history = target.getHistory("useCard", evt => ["basic", "trick"].includes(get.type2(evt.card)));
   const card = history[history.length - 1]?.card;
-  return card && { name: card.name, nature: card.nature, storage: { fan_chanyi: true } };
+  return card && { name: card.name, nature: card.nature, storage: { sst_chanyi: true } };
 }
 
 export default {
-  fan_anshen_start_voice: { audio: "ext:原神/audio/mizuki/skill:2" },
-  fan_anshen_give_voice: { audio: "ext:原神/audio/mizuki/skill:2" },
-  fan_anshen_heal_voice: { audio: "ext:原神/audio/mizuki/skill:2" },
-  fan_chanyi_voice: { audio: "ext:原神/audio/mizuki/skill:2" },
+  sst_anshen_start_voice: { audio: "ext:原神/audio/mizuki/skill:2" },
+  sst_anshen_give_voice: { audio: "ext:原神/audio/mizuki/skill:2" },
+  sst_anshen_heal_voice: { audio: "ext:原神/audio/mizuki/skill:2" },
+  sst_chanyi_voice: { audio: "ext:原神/audio/mizuki/skill:2" },
 
-  fan_anshen: {
+  sst_anshen: {
     audio: false,
     enable: "phaseUse",
     filter(event, player) {
@@ -30,10 +30,10 @@ export default {
       if (!target.isIn() || target.hasMark(soup)) return;
       target.addSkill(soup);
       target.addMark(soup, 1);
-      target.storage.fan_anshen_voice_owner = player.playerid;
-      game.trySkillAudio("fan_anshen_give_voice", player, true);
+      target.storage.sst_anshen_voice_owner = player.playerid;
+      game.trySkillAudio("sst_anshen_give_voice", player, true);
     },
-    group: "fan_anshen_start",
+    group: "sst_anshen_start",
     subSkill: {
       start: {
         trigger: { global: "phaseBefore", player: "enterGame" },
@@ -41,11 +41,11 @@ export default {
         audio: false,
         filter(event) { return event.name !== "phase" || game.phaseNumber === 0; },
         async content(event, trigger, player) {
-          player.storage.fan_anshen_self = true;
+          player.storage.sst_anshen_self = true;
           player.addSkill(soup);
           if (!player.hasMark(soup)) {
             player.addMark(soup, 1);
-            game.trySkillAudio("fan_anshen_start_voice", player, true);
+            game.trySkillAudio("sst_anshen_start_voice", player, true);
           }
         },
       },
@@ -59,7 +59,7 @@ export default {
     },
   },
   // 效果归标记持有者所有，施加者离场或失去安神不会清除已获得的汤。
-  fan_anshen_tang: {
+  sst_anshen_tang: {
     audio: false,
     charlotte: true,
     marktext: "汤",
@@ -73,7 +73,7 @@ export default {
     filter(event, player) {
       if (!player.hasMark(soup)) return false;
       if (event.name === "phaseDraw") return !event.numFixed;
-      if (event.name === "damage") return event.num > 0 && !event.unreal && !player.storage.fan_anshen_self;
+      if (event.name === "damage") return event.num > 0 && !event.unreal && !player.storage.sst_anshen_self;
       return player.isDamaged();
     },
     async content(event, trigger, player) {
@@ -82,14 +82,14 @@ export default {
       else {
         const before = player.hp;
         await player.recover();
-        if (player.hp > before && !player.storage.fan_anshen_self) {
-          const owner = [...game.players, ...game.dead].find(current => current.playerid === player.storage.fan_anshen_voice_owner);
-          if (owner) game.trySkillAudio("fan_anshen_heal_voice", owner, true);
+        if (player.hp > before && !player.storage.sst_anshen_self) {
+          const owner = [...game.players, ...game.dead].find(current => current.playerid === player.storage.sst_anshen_voice_owner);
+          if (owner) game.trySkillAudio("sst_anshen_heal_voice", owner, true);
         }
       }
     },
   },
-  fan_chanyi: {
+  sst_chanyi: {
     audio: false,
     trigger: { global: "phaseJieshuBegin" },
     direct: true,
@@ -100,18 +100,18 @@ export default {
     async content(event, trigger, player) {
       const card = lastCard(trigger.player);
       if (!card) return;
-      game.broadcastAll(card => { lib.skill.fan_chanyi_backup.viewAs = card; }, card);
+      game.broadcastAll(card => { lib.skill.sst_chanyi_backup.viewAs = card; }, card);
       const next = player.chooseToUse();
       next.set("openskilldialog", `缠忆：将一张牌当${get.translation(card)}使用`);
       next.set("norestore", true);
-      next.set("_backupevent", "fan_chanyi_backup");
+      next.set("_backupevent", "sst_chanyi_backup");
       next.set("custom", { add: {}, replace: { window() {} } });
-      next.backup("fan_chanyi_backup");
+      next.backup("sst_chanyi_backup");
       next.set("manualConfirm", true);
       await next;
     },
     mod: {
-      targetInRange(card) { if (card.storage?.fan_chanyi) return true; },
+      targetInRange(card) { if (card.storage?.sst_chanyi) return true; },
     },
     subSkill: {
       backup: {
@@ -124,7 +124,7 @@ export default {
         filterOk() { return ui.selected.cards.length === 1; },
         check: card => 6 - get.value(card),
         popname: true,
-        precontent(event, trigger, player) { player.logSkill("fan_chanyi"); game.trySkillAudio("fan_chanyi_voice", player, true); },
+        precontent(event, trigger, player) { player.logSkill("sst_chanyi"); game.trySkillAudio("sst_chanyi_voice", player, true); },
       },
     },
   },

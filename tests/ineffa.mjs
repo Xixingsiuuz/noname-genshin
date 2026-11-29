@@ -17,9 +17,9 @@ const player = { countCards: () => equipCount, getCards: () => [material], logSk
   countCharge: max => max ? 4 - charge : charge,
   addCharge(n) { charge = Math.min(4, charge + n); },
   removeCharge(n) { charge -= n; }, hasSkill: () => used,
-  addTempSkill(skill, expiry) { assert.equal(skill, "fan_miyuan_used"); assert.deepEqual(expiry, { global: "phaseAfter" }); used = true; },
+  addTempSkill(skill, expiry) { assert.equal(skill, "sst_miyuan_used"); assert.deepEqual(expiry, { global: "phaseAfter" }); used = true; },
   chooseButtonTarget() { return { set() { return this; }, forResult: async () => ({ bool: true, targets: [target], links: ["equip"] }) }; } };
-const miyuan = skills.fan_miyuan;
+const miyuan = skills.sst_miyuan;
 assert.equal(miyuan.chargeSkill, 4);
 miyuan.init(player);
 assert.equal(charge, 1);
@@ -43,7 +43,7 @@ ui.selected.buttons = [nameButton];
 assert.equal(miyuan.chooseButton.filterOk(), true);
 status.event = context;
 const backup = miyuan.chooseButton.backup([nameButton.link], player);
-assert.equal(backup.fan_cyno_fixed_target, true);
+assert.equal(backup.sst_cyno_fixed_target, true);
 assert.equal(backup.filterOk(), true);
 ui.selected.cards = [];
 assert.equal(backup.filterOk(), false);
@@ -92,16 +92,16 @@ const target = {
 };
 player.isIn = () => true;
 player.changeHujia = async () => effects.push("selfArmor");
-await skills.fan_wentai.content({}, {}, player);
+await skills.sst_wentai.content({}, {}, player);
 assert.deepEqual(effects, ["use:weapon", "use:armor", "selfArmor"]);
 assert.deepEqual(ui.discardPile.childNodes, [blocked, treasure]); // 即使有第三张可用装备，也只使用两张。
 ui.discardPile.childNodes = [blocked];
 effects.length = 0;
-await skills.fan_wentai.content({}, {}, player);
+await skills.sst_wentai.content({}, {}, player);
 assert.deepEqual(effects, ["selfArmor"]);
 player.chooseButtonTarget = () => ({ set() { return this; }, forResult: async () => ({ bool: false }) });
 effects.length = 0;
-await skills.fan_wentai.content({}, {}, player);
+await skills.sst_wentai.content({}, {}, player);
 assert.deepEqual(effects, []);
 delete Array.prototype.randomGet;
 console.log("伊涅芙：蓄力、回合次数、转化交互、装备手牌上限及稳态两张装备结算检查通过");

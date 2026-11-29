@@ -184,9 +184,9 @@ function selectCards(player, title, candidates, type, repeat, pendingLabel) {
 }
 
 export default {
-  fan_ceshi: {
+  sst_ceshi: {
     enable: "phaseUse",
-    fan_ceshi_auto: true,
+    sst_ceshi_auto: true,
     selectCard: 0,
     selectTarget: 0,
     filterCard: () => false,
@@ -284,7 +284,7 @@ export default {
     },
     ai: { order: 1, result: { player: 0 } },
   },
-  fan_biesi: {
+  sst_biesi: {
     trigger: { player: "die" },
     forceDie: true,
     direct: true,
@@ -294,7 +294,7 @@ export default {
       const result = await player.chooseBool("你可以发动【别死】复活").set("forceDie", true)
         .set("prompt2", false).set("ai", () => true).forResult();
       if (!result.bool || !player.isDead()) return;
-      player.logSkill("fan_biesi");
+      player.logSkill("sst_biesi");
       player.revive(player.maxHp);
     },
     ai: { threaten: 0.1 },

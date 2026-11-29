@@ -14,8 +14,8 @@ const status = { get event() { return { getParent: () => ({ type: phase ? "phase
 const source = readFileSync(new URL("../character/skills/emilie.js", import.meta.url), "utf8");
 const skills = new Function("lib", "get", "game", "ui", "_status", source
   .replace(/^import .*;\r?\n/gm, "").replace("export default", "return"))(lib, get, {}, {}, status);
-const skill = skills.fan_xiecui_gift;
-const gift = name => ({ name, gaintag: ["fan_xiecui_owner"] });
+const skill = skills.sst_xiecui_gift;
+const gift = name => ({ name, gaintag: ["sst_xiecui_owner"] });
 const button = name => ({ link: [types[name], "", name] });
 assert.equal(skill.ai.order, 7);
 hand = [gift("sha")];

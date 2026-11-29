@@ -1,12 +1,12 @@
 import { lib, game, get, ui, _status } from "../../../../noname.js";
 
-const prefix = "fan_xijuan_weapon_";
+const prefix = "sst_xijuan_weapon_";
 const weapons = player => player.getVCards("e", card => get.subtype(card) === "equip1");
 const materialEnabled = (card, player) => game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false;
 function ensureShuofengSlot(player) {
-  if (player.storage.fan_shuofeng_slot) return;
+  if (player.storage.sst_shuofeng_slot) return;
   // 先记录再排队，防止初始化和入场触发在同一轮重复扩栏。
-  player.storage.fan_shuofeng_slot = true;
+  player.storage.sst_shuofeng_slot = true;
   return player.expandEquip(1);
 }
 
@@ -21,7 +21,7 @@ function weaponName(name) {
       filterTarget: (card, player, target) => player === target && target.canEquip(card, true),
       content: lib.element.content.equipCard,
       distance: { attackFrom: 1 - range },
-      skills: ["fan_xijuan_effect"],
+      skills: ["sst_xijuan_effect"],
       ai: { basic: { equipValue: range + 2 }, equipValue: range + 2 },
     };
     lib.translate[id] = get.translation(name);
@@ -47,7 +47,7 @@ function kaigeUse(event) {
 }
 
 export default {
-  fan_shuofeng: {
+  sst_shuofeng: {
     locked: true,
     init(player) {
       // 开局仍走原有静默初始化；中途addSkill也必须获得额外武器栏。
@@ -58,25 +58,25 @@ export default {
     selectCard: [0, 1],
     filterOk: () => ui.selected.cards.length === 1,
     filterCard: (card, player) => get.subtype(card) === "equip1" && materialEnabled(card, player),
-    viewAs: { name: "sha", storage: { fan_shuofeng: true } },
+    viewAs: { name: "sha", storage: { sst_shuofeng: true } },
     viewAsFilter: player => player.hasCard(card => get.subtype(card) === "equip1" && materialEnabled(card, player), "he"),
     check: card => 6 - get.value(card),
     prompt: "将一张武器牌当【杀】使用或打出",
     prompt2: false,
     manualConfirm: true,
     onChooseToUse(event) { event.set("fanPairedConfirm", true); },
-    group: "fan_shuofeng_slot",
+    group: "sst_shuofeng_slot",
     mod: {
       attackRangeBase(player) {
         // 虚拟装备的界面代理与实体素材不同，原生范围检查只排除实体素材。
-        if (_status.event?.skill !== "fan_shuofeng" || !ui.selected.cards.some(card => card.isViewAsCard)) return;
+        if (_status.event?.skill !== "sst_shuofeng" || !ui.selected.cards.some(card => card.isViewAsCard)) return;
         const selected = ui.selected.cards;
         return player.getEquipRange(player.getVCards("e", weapon =>
           !weapon.cards?.some(card => selected.includes(card))
           && !selected.some(card => card.cardSymbol && card[card.cardSymbol] === weapon)));
       },
       selectTarget(card, player, range) {
-        if (!card.storage?.fan_shuofeng || range[1] === -1) return;
+        if (!card.storage?.sst_shuofeng || range[1] === -1) return;
         // 选择时素材尚在装备区，扣除选中的武器；与实际失去素材后计数一致。
         const selected = [...(card.cards || []), ...ui.selected.cards];
         range[1] += weapons(player).filter(weapon => !selected.includes(weapon)
@@ -91,14 +91,14 @@ export default {
         trigger: { global: "phaseBefore", player: "enterGame" },
         // 基础装备栏设置先于普通开局技能，且不进入同优先级技能的排序询问。
         forced: true, silent: true, popup: false, firstDo: true,
-        filter: (event, player) => !player.storage.fan_shuofeng_slot && (event.name !== "phase" || game.phaseNumber === 0),
+        filter: (event, player) => !player.storage.sst_shuofeng_slot && (event.name !== "phase" || game.phaseNumber === 0),
         async content(event, trigger, player) {
           await ensureShuofengSlot(player);
         },
       },
     },
   },
-  fan_xijuan: {
+  sst_xijuan: {
     enable: "phaseUse",
     position: "h",
     filterCard(card, player) {
@@ -117,7 +117,7 @@ export default {
     },
     ai: { order: 9, result: { player: 1 } },
   },
-  fan_xijuan_effect: {
+  sst_xijuan_effect: {
     equipSkill: true,
     trigger: { player: "useCardToPlayered" },
     direct: true,
@@ -137,14 +137,14 @@ export default {
             .set("ai", current => -get.attitude(target, current)).forResult();
           if (result.bool && canInvoke(name, player, trigger.target)
             && lib.card.jiedao.filterAddedTarget(card, player, result.targets[0], target)) {
-            player.logSkill("fan_xijuan_effect", target);
+            player.logSkill("sst_xijuan_effect", target);
             await player.useCard(card, [target, result.targets[0]]);
           }
         } else {
           const result = await player.chooseBool(`席卷：对${get.translation(target)}使用【${get.translation(name)}】？`)
             .set("prompt2", false).set("ai", () => get.effect(target, card, player, player) > 0).forResult();
           if (result.bool && canInvoke(name, player, trigger.target)) {
-            player.logSkill("fan_xijuan_effect", target);
+            player.logSkill("sst_xijuan_effect", target);
             // 指定目标已由杀确定，群体锦囊也只对本目标结算。
             await player.useCard(card, target);
           }
@@ -152,14 +152,14 @@ export default {
       }
     },
   },
-  fan_kaige: {
+  sst_kaige: {
     zhuSkill: true,
     round: 1,
     trigger: { global: "cardsDiscardAfter" },
     filter(event, player) {
       // useCardAfter 时素材可能仍在处理区；等结算清理真正入弃牌堆后再回收。
       const use = kaigeUse(event);
-      return !!use && player.hasZhuSkill("fan_kaige") && use.player !== player && use.player.group === "wu"
+      return !!use && player.hasZhuSkill("sst_kaige") && use.player !== player && use.player.group === "wu"
         && get.type(use.card) === "trick" && event.cards?.some(card =>
           use.cards?.includes(card) && get.position(card, true) === "d");
     },

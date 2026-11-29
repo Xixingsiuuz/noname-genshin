@@ -5,9 +5,9 @@ const source = read("../character/skills/mavuika.js");
 const manifest = JSON.parse(read("../audio/mavuika/originals/mavuika-sources.json"));
 assert.equal(Object.keys(manifest.clips).length, 18);
 const poolLabels = prefix => Object.entries(manifest.clips).filter(([id]) => id.startsWith(prefix)).map(([, clip]) => clip.label);
-assert.deepEqual(poolLabels('fan_chihun_gain'), ['元素战技·其一', '元素战技·其三', '元素战技·其二']);
-assert.deepEqual(poolLabels('fan_chihun_overflow'), ['打开宝箱·其三', '元素战技·其四']);
-assert.deepEqual(poolLabels('fan_fentian_charge'), ['元素战技·其五', '元素战技·其六']);
+assert.deepEqual(poolLabels('sst_chihun_gain'), ['元素战技·其一', '元素战技·其三', '元素战技·其二']);
+assert.deepEqual(poolLabels('sst_chihun_overflow'), ['打开宝箱·其三', '元素战技·其四']);
+assert.deepEqual(poolLabels('sst_fentian_charge'), ['元素战技·其五', '元素战技·其六']);
 assert.equal(Object.values(manifest.clips).filter(clip => clip.label === '元素战技·其四').length, 1);
 for (const clip of Object.values(manifest.clips)) {
   assert(clip.trim_seconds === null || clip.label === "初次见面…");
@@ -46,11 +46,11 @@ function player() {
   return {
     marks: 0, used: false, hp: 4, hujia: 0, group: "shu", storage: {}, hand: [], present: true,
     isIn() { return this.present; }, isOut() { return !this.present; },
-    countMark(id) { return id === "fan_chihun" ? this.marks : this.buff || 0; },
-    addMark(id, n) { if (id === "fan_chihun") this.marks += n; else this.buff = (this.buff || 0) + n; timeline.push("mark:" + id); },
+    countMark(id) { return id === "sst_chihun" ? this.marks : this.buff || 0; },
+    addMark(id, n) { if (id === "sst_chihun") this.marks += n; else this.buff = (this.buff || 0) + n; timeline.push("mark:" + id); },
     removeMark(id, n) { assert(n <= this.marks); this.marks -= n; timeline.push("pay"); },
     hasSkill() { return this.used; },
-    addTempSkill(id, expiry) { if (id === "fan_chihun_used") { assert.deepEqual(expiry, { global: "roundStart" }); this.used = true; } },
+    addTempSkill(id, expiry) { if (id === "sst_chihun_used") { assert.deepEqual(expiry, { global: "roundStart" }); this.used = true; } },
     draw: async () => timeline.push("draw"),
     logSkill() {}, hasZhuSkill: () => true,
     awakenSkill(id) { this.storage[id] = true; },
@@ -77,7 +77,7 @@ function collect(defs, prefix = "") {
   }
 }
 collect(skills);
-const owned = new Set(["fan_chihun", "fan_fentian", "fan_zailin"]);
+const owned = new Set(["sst_chihun", "sst_fentian", "sst_zailin"]);
 for (const id of [...owned]) for (const group of [flat[id].group].flat().filter(Boolean)) owned.add(group);
 async function dispatch(name, trigger) {
   for (const id of owned) {
@@ -92,56 +92,56 @@ const move = { getd: () => [sha1, sha2] };
 await dispatch("useCardAfter", move); assert.deepEqual(timeline, []);
 sha1.position = sha2.position = "d";
 await dispatch("cardsDiscardAfter", move);
-assert.equal(p.marks, 1); assert.deepEqual(timeline, ["mark:fan_chihun", "fan_chihun_gain"]);
+assert.equal(p.marks, 1); assert.deepEqual(timeline, ["mark:sst_chihun", "sst_chihun_gain"]);
 timeline.length = 0; p.marks = 4;
 await dispatch("cardsDiscardAfter", move);
-assert.deepEqual(timeline, ["fan_chihun_overflow", "draw"]); assert.equal(p.marks, 4);
+assert.deepEqual(timeline, ["sst_chihun_overflow", "draw"]); assert.equal(p.marks, 4);
 timeline.length = 0;
 sha1.position = sha2.position = "h"; await dispatch("cardsDiscardAfter", move); assert.deepEqual(timeline, []);
 
-const backup = skills.fan_chihun.subSkill.use.chooseButton.backup([["basic", "", "sha"]]);
+const backup = skills.sst_chihun.subSkill.use.chooseButton.backup([["basic", "", "sha"]]);
 assert.deepEqual(timeline, [], "opening conversion has no audio");
 p.marks = 1;
 await backup.precontent({ result: { bool: true } }, {}, p);
-assert.deepEqual(timeline, ["pay", "fan_chihun_convert"]); assert.equal(p.marks, 0);
+assert.deepEqual(timeline, ["pay", "sst_chihun_convert"]); assert.equal(p.marks, 0);
 timeline.length = 0;
 const invalid = { result: { bool: true } };
 await backup.precontent(invalid, {}, p); assert.equal(invalid.result.bool, false); assert.deepEqual(timeline, []);
 p.marks = 2; p.used = false;
 await backup.precontent({ result: { bool: true } }, {}, p); assert.deepEqual(timeline, [], "same round stays used across turns");
 game.roundNumber++;
-await backup.precontent({ result: { bool: true } }, {}, p); assert.deepEqual(timeline, ["pay", "fan_chihun_convert"], "next round speaks");
+await backup.precontent({ result: { bool: true } }, {}, p); assert.deepEqual(timeline, ["pay", "sst_chihun_convert"], "next round speaks");
 timeline.length = 0;
 
 p.chooseControl = () => choice({ control: "cancel2" });
-await skills.fan_fentian.content({}, {}, p); assert.deepEqual(timeline, []);
+await skills.sst_fentian.content({}, {}, p); assert.deepEqual(timeline, []);
 p.marks = 1; p.chooseControl = () => choice({ control: "2" });
-await skills.fan_fentian.content({}, {}, p); assert.equal(p.marks, 1); assert.deepEqual(timeline, [], "no partial payment or voice");
+await skills.sst_fentian.content({}, {}, p); assert.equal(p.marks, 1); assert.deepEqual(timeline, [], "no partial payment or voice");
 p.marks = 3; p.chooseControl = () => choice({ control: "2" });
-await skills.fan_fentian.content({}, {}, p);
-assert.deepEqual(timeline, ["pay", "mark:fan_fentian_buff", "fan_fentian_charge"]);
+await skills.sst_fentian.content({}, {}, p);
+assert.deepEqual(timeline, ["pay", "mark:sst_fentian_buff", "sst_fentian_charge"]);
 timeline.length = 0;
 const phase = {}; p.getHistory = (_, predicate) => [1, 2, 3].map(() => ({ card: { name: "sha" }, getParent: () => phase })).filter(predicate);
 p.chooseTarget = () => choice({ bool: false });
-await skills.fan_fentian.subSkill.end.content({}, phase, p); assert.deepEqual(timeline, []);
+await skills.sst_fentian.subSkill.end.content({}, phase, p); assert.deepEqual(timeline, []);
 p.chooseTarget = () => choice({ bool: true, targets: [enemy] }, ai => {
   assert(ai(enemy) > 0); assert(ai(ally) < 0);
 });
 enemy.damage = async n => timeline.push("damage:" + n);
-await skills.fan_fentian.subSkill.end.content({}, phase, p); assert.deepEqual(timeline, ["fan_fentian_fire", "damage:3"]);
+await skills.sst_fentian.subSkill.end.content({}, phase, p); assert.deepEqual(timeline, ["sst_fentian_fire", "damage:3"]);
 timeline.length = 0; enemy.present = false;
-await skills.fan_fentian.subSkill.end.content({}, phase, p); assert.deepEqual(timeline, []); enemy.present = true;
+await skills.sst_fentian.subSkill.end.content({}, phase, p); assert.deepEqual(timeline, []); enemy.present = true;
 
 // AI chooses an affordable useful increase, declines with no useful attacks, and re-evaluates current state.
 let decision;
-p.hand = [{ name: "sha" }, { name: "sha" }, { name: "sha" }]; p.marks = 3; p.storage.fan_chihun_round = game.roundNumber;
+p.hand = [{ name: "sha" }, { name: "sha" }, { name: "sha" }]; p.marks = 3; p.storage.sst_chihun_round = game.roundNumber;
 p.chooseControl = () => choice({ control: "cancel2" }, ai => { decision = ai(); });
-await skills.fan_fentian.content({}, {}, p); assert.equal(decision, "2");
-p.hand = []; await skills.fan_fentian.content({}, {}, p); assert.equal(decision, "cancel2");
+await skills.sst_fentian.content({}, {}, p); assert.equal(decision, "2");
+p.hand = []; await skills.sst_fentian.content({}, {}, p); assert.equal(decision, "cancel2");
 p.hand = [{ name: "sha" }, { name: "sha" }]; enemy.friend = true;
-await skills.fan_fentian.content({}, {}, p); assert.equal(decision, "cancel2"); enemy.friend = false;
+await skills.sst_fentian.content({}, {}, p); assert.equal(decision, "cancel2"); enemy.friend = false;
 p.getCardUsable = () => Infinity;
-await skills.fan_fentian.content({}, {}, p); assert.equal(decision, "cancel2");
+await skills.sst_fentian.content({}, {}, p); assert.equal(decision, "cancel2");
 timeline.length = 0;
 
 // One revival voice precedes recovery and selection; no repetitions for self or multiple targets.
@@ -151,16 +151,16 @@ chosen.sortBySeat = start => { sortStart = start; return [p, ally]; };
 status.currentPhase = enemy;
 p.damage = async () => { timeline.push("selfDamage"); ally.present = false; };
 ally.damage = async () => timeline.push("allyDamage");
-p.chooseTarget = () => { assert.deepEqual(timeline, ["fan_zailin", "recover:3"]); return choice({ bool: true, targets: chosen }); };
-await skills.fan_zailin.content({}, {}, p);
-assert.equal(sortStart, enemy); assert.deepEqual(timeline, ["fan_zailin", "recover:3", "selfDamage"]);
-assert.equal(skills.fan_zailin.filter({}, p), false);
-timeline.length = 0; await skills.fan_zailin.content({}, {}, p); assert.deepEqual(timeline, []);
+p.chooseTarget = () => { assert.deepEqual(timeline, ["sst_zailin", "recover:3"]); return choice({ bool: true, targets: chosen }); };
+await skills.sst_zailin.content({}, {}, p);
+assert.equal(sortStart, enemy); assert.deepEqual(timeline, ["sst_zailin", "recover:3", "selfDamage"]);
+assert.equal(skills.sst_zailin.filter({}, p), false);
+timeline.length = 0; await skills.sst_zailin.content({}, {}, p); assert.deepEqual(timeline, []);
 delete status.currentPhase; p.storage = {}; ally.present = true;
 p.chooseTarget = () => choice({ bool: false });
-await skills.fan_zailin.content({}, {}, p); assert.deepEqual(timeline, ["fan_zailin", "recover:3"], "declining damage does not undo actual revival or repeat audio");
+await skills.sst_zailin.content({}, {}, p); assert.deepEqual(timeline, ["sst_zailin", "recover:3"], "declining damage does not undo actual revival or repeat audio");
 timeline.length = 0; p.storage = {};
 p.chooseTarget = () => choice({ bool: true, targets: chosen });
-await skills.fan_zailin.content({}, {}, p); assert.equal(sortStart, p, "no current turn uses the owner as seat origin");
+await skills.sst_zailin.content({}, {}, p); assert.equal(sortStart, p, "no current turn uses the owner as seat origin");
 assert(source.includes("sortBySeat(_status.currentPhase || player)"));
 console.log("PASS: Mavuika mounted triggers, real discard timing, gain/overflow, confirmed conversion/payment, cancellation/invalid target silence, per-node deduplication, revival seat order, limited reuse rejection, native hasPlayer signature and state-dependent AI (simulation, not live playback).");

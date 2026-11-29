@@ -4,20 +4,20 @@ const moving=new WeakSet();
 const owners=new WeakMap();
 export function cosmicOwner(card){return owners.get(card)||get.owner(card);}
 export function protectedCosmic(card){
- if(card.name!=="fan_yuzhouyaobian"||moving.has(card))return false;
+ if(card.name!=="sst_yuzhouyaobian"||moving.has(card))return false;
  const owner=cosmicOwner(card);
- return !!owner&&!owner.isDead?.()&&(owner.getCards("h").includes(card)||owner.getExpansions("fan_yuzhou_return").includes(card));
+ return !!owner&&!owner.isDead?.()&&(owner.getCards("h").includes(card)||owner.getExpansions("sst_yuzhou_return").includes(card));
 }
 export async function stashCosmic(owner,cards){
- const selected=cards.filter(c=>c.name==="fan_yuzhouyaobian"&&owner.getCards("h").includes(c)&&!moving.has(c));
+ const selected=cards.filter(c=>c.name==="sst_yuzhouyaobian"&&owner.getCards("h").includes(c)&&!moving.has(c));
  if(!selected.length)return;
  for(const c of selected){moving.add(c);owners.set(c,owner);}
  try{
   // gaintag.add 返回标签数组，并非移牌事件；必须等待事件完成再解除重入保护。
   const next=owner.addToExpansion(selected,"give");
-  next.gaintag.add("fan_yuzhou_return");
+  next.gaintag.add("sst_yuzhou_return");
   await next;
-  owner.addSkill("fan_yuzhou_return");owner.markSkill("fan_yuzhou_return");
+  owner.addSkill("sst_yuzhou_return");owner.markSkill("sst_yuzhou_return");
  }
  finally{for(const c of selected)moving.delete(c);}
 }
@@ -34,7 +34,7 @@ export const cosmicMovementSkill={
   for(const key of ["lose_list","gain_list"])if(trigger[key])trigger[key]=trigger[key].map(([p,list])=>[p,list.filter(c=>!protectedSet.has(c))]);
   // The expansion animation runs before useCard1. Start the use sound before waiting for it.
   const use = trigger.type === "use" && trigger.getParent("useCard");
-  if (use?.card?.name === "fan_yuzhouyaobian" && cards.some(card => use.cards?.includes(card))) {
+  if (use?.card?.name === "sst_yuzhouyaobian" && cards.some(card => use.cards?.includes(card))) {
    playCynoUseSound(use);
   }
   const players=[...groups.keys()].sortBySeat(_status.currentPhase||trigger.player||groups.keys().next().value);

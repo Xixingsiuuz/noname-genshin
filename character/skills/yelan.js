@@ -1,8 +1,8 @@
 import { game, get, lib, ui, _status } from "../../../../noname.js";
 
-const tag = "fan_kuanghuo_mark";
+const tag = "sst_kuanghuo_mark";
 const huos = target => target.getExpansions(tag);
-const ownHuos = (target, owner) => huos(target).filter(card => card.fan_kuanghuo_owner === owner.playerid);
+const ownHuos = (target, owner) => huos(target).filter(card => card.sst_kuanghuo_owner === owner.playerid);
 // 交牌决策只比较“付款后恢复的牌效果”，不重复扣已经支付/无法避免的诓惑代价。
 const paymentEvaluations = new Set();
 const selfSave = (card, actor, target) => target === actor && actor.hp <= 0 &&
@@ -44,11 +44,11 @@ function useBenefit(event, actor) {
 }
 
 export default {
-  fan_kuanghuo_tax_audio: { audio: "ext:原神/audio/yelan/skill:2" },
-  fan_kuanghuo_number_audio: { audio: "ext:原神/audio/yelan/skill:2" },
-  fan_kuanghuo: {
-    audio: ["ext:原神/audio/yelan/skill/fan_kuanghuo1.mp3", "ext:原神/audio/yelan/skill/fan_kuanghuo2.mp3", "ext:原神/audio/yelan/skill/fan_kuanghuo3.mp3", "ext:原神/audio/yelan/skill/fan_kuanghuo_tax_audio1.mp3", "ext:原神/audio/yelan/skill/fan_kuanghuo_tax_audio2.mp3", "ext:原神/audio/yelan/skill/fan_kuanghuo_number_audio1.mp3", "ext:原神/audio/yelan/skill/fan_kuanghuo_number_audio2.mp3"],
-    logAudio() { return ["ext:原神/audio/yelan/skill/fan_kuanghuo1.mp3", "ext:原神/audio/yelan/skill/fan_kuanghuo2.mp3", "ext:原神/audio/yelan/skill/fan_kuanghuo3.mp3"]; },
+  sst_kuanghuo_tax_audio: { audio: "ext:原神/audio/yelan/skill:2" },
+  sst_kuanghuo_number_audio: { audio: "ext:原神/audio/yelan/skill:2" },
+  sst_kuanghuo: {
+    audio: ["ext:原神/audio/yelan/skill/sst_kuanghuo1.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo2.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo3.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo_tax_audio1.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo_tax_audio2.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo_number_audio1.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo_number_audio2.mp3"],
+    logAudio() { return ["ext:原神/audio/yelan/skill/sst_kuanghuo1.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo2.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo3.mp3"]; },
     enable: "phaseUse", usable: 1, locked: false,
     position: "he", selectCard: [0, 1], discard: false, lose: false, delay: false,
     filter(event, player) { return player.countCards("he") > 0; },
@@ -61,11 +61,11 @@ export default {
     async content(event, trigger, player) {
       const target = event.target, card = event.cards?.[0];
       if (!target?.isIn() || !player.isIn() || !player.getCards("he").includes(card)) return;
-      game.broadcastAll((card, id) => { card.fan_kuanghuo_owner = id; }, card, player.playerid);
+      game.broadcastAll((card, id) => { card.sst_kuanghuo_owner = id; }, card, player.playerid);
       await target.addToExpansion({ cards: [card], source: player, animate: "give", gaintag: [tag] });
       if (huos(target).includes(card)) target.addSkill(tag);
     },
-    group: ["fan_kuanghuo_record", "fan_kuanghuo_tax", "fan_kuanghuo_number"],
+    group: ["sst_kuanghuo_record", "sst_kuanghuo_tax", "sst_kuanghuo_number"],
     check(card) {
       const player = _status.event.player;
       // 装备区素材按当前装备价值评估，保留原生装备、体力及技能联动估值。
@@ -83,7 +83,7 @@ export default {
       },
     },
   },
-  fan_kuanghuo_tax: {
+  sst_kuanghuo_tax: {
     trigger: { global: ["useCard", "respond"] },
     forced: true, locked: false, popup: false, audio: false,
     filter(event, player) {
@@ -92,7 +92,7 @@ export default {
     async content(event, trigger, player) {
       const actor = trigger.player;
       if (!player.isIn() || !actor.isIn() || !matches(trigger, player)) return;
-      if (trigger.name === "useCard") game.trySkillAudio("fan_kuanghuo_tax_audio", player, true, true);
+      if (trigger.name === "useCard") game.trySkillAudio("sst_kuanghuo_tax_audio", player, true, true);
       let paid = false;
       if (actor.countCards("h", card => legalGift(card, actor, player))) {
         const result = await actor.chooseCard("h", "诓惑：交给" + get.translation(player) + "一张手牌，否则此牌无效",
@@ -125,29 +125,29 @@ export default {
       }
     },
   },
-  fan_kuanghuo_record: {
+  sst_kuanghuo_record: {
     trigger: { global: "useCard" },
     forced: true, locked: false, silent: true, popup: false, firstDo: true, priority: 100,
     filter(event, player) { return ownHuos(event.player, player).length > 0; },
     async content(event, trigger, player) {
       const n = number(trigger.card, trigger.player);
-      (trigger.fan_kuanghuo_numbers ?? (trigger.fan_kuanghuo_numbers = {}));
-      trigger.fan_kuanghuo_numbers[player.playerid] = n ? ownHuos(trigger.player, player)
+      (trigger.sst_kuanghuo_numbers ?? (trigger.sst_kuanghuo_numbers = {}));
+      trigger.sst_kuanghuo_numbers[player.playerid] = n ? ownHuos(trigger.player, player)
         .filter(card => number(card, false) === n) : [];
     },
   },
-  fan_kuanghuo_number: {
+  sst_kuanghuo_number: {
     trigger: { global: "useCardAfter" },
     forced: true, locked: false, popup: false, audio: false,
     filter(event, player) {
-      return event.player.isIn() && (event.fan_kuanghuo_numbers?.[player.playerid] || [])
+      return event.player.isIn() && (event.sst_kuanghuo_numbers?.[player.playerid] || [])
         .some(card => ownHuos(event.player, player).includes(card));
     },
     async content(event, trigger, player) {
       const actor = trigger.player;
       // 固定本次命中的实体“惑”，嵌套用牌若已移走某张则跳过，不误弃后来放置的牌。
-      const cards = trigger.fan_kuanghuo_numbers?.[player.playerid] || [];
-      if (cards.some(card => ownHuos(actor, player).includes(card))) game.trySkillAudio("fan_kuanghuo_number_audio", player, true, true);
+      const cards = trigger.sst_kuanghuo_numbers?.[player.playerid] || [];
+      if (cards.some(card => ownHuos(actor, player).includes(card))) game.trySkillAudio("sst_kuanghuo_number_audio", player, true, true);
       for (const card of cards) {
         if (!actor.isIn()) break;
         if (!ownHuos(actor, player).includes(card)) continue;
@@ -156,7 +156,7 @@ export default {
       }
     },
   },
-  fan_kuanghuo_mark: {
+  sst_kuanghuo_mark: {
     charlotte: true, mark: true, marktext: "惑",
     intro: { name: "惑", content: "expansion", markcount: "expansion" },
     // 效果来自夜兰所持主技能；标记仅保管实体牌、公开信息与AI，不绕过技能封锁。
@@ -169,7 +169,7 @@ export default {
           const from = materials.some(c => hand.includes(c));
           let cost = 0, noPay = false;
           if (from) {
-            const owners = game.filterPlayer(owner => owner !== actor && owner.hasSkill("fan_kuanghuo") &&
+            const owners = game.filterPlayer(owner => owner !== actor && owner.hasSkill("sst_kuanghuo") &&
               ownHuos(actor, owner).some(c => category(c, false) === category(card, actor)))
               .sortBySeat(_status.currentPhase || actor);
             const spare = hand.filter(c => !materials.includes(c)).sort((a, b) => get.value(a, actor) - get.value(b, actor));
@@ -188,11 +188,11 @@ export default {
           }
           const n = number(card, actor);
           const hits = n ? huos(actor).filter(c => number(c, false) === n &&
-            game.hasPlayer(owner => owner.playerid === c.fan_kuanghuo_owner && owner.hasSkill("fan_kuanghuo"))).length : 0;
+            game.hasPlayer(owner => owner.playerid === c.sst_kuanghuo_owner && owner.hasSkill("sst_kuanghuo"))).length : 0;
           // 去“惑”可避免第三张收网，但低血量失血代价更高；连环传导不属于使用牌。
           if (hits) cost += hits * (actor.hp <= hits ? 4 : actor.hp <= hits + 1 ? 2 : 0.7);
           if (hits && huos(actor).length >= 3 && huos(actor).length - hits < 3 && actor.hp > hits &&
-            game.hasPlayer(owner => owner !== actor && owner.hasSkill("fan_yuantu") && get.attitude(actor, owner) < 0)) {
+            game.hasPlayer(owner => owner !== actor && owner.hasSkill("sst_yuantu") && get.attitude(actor, owner) < 0)) {
             cost -= 1 + actor.getCards("he").filter(c => !materials.includes(c))
               .reduce((sum, c) => sum + Math.max(0, get.value(c, actor)), 0) / 5;
           }
@@ -212,7 +212,7 @@ export default {
       },
     },
   },
-  fan_yuantu: {
+  sst_yuantu: {
     audio: "ext:原神/audio/yelan/skill:2",
     trigger: { global: "phaseJieshuBegin" }, direct: true, locked: false,
     filter(event, player) { return event.player !== player && event.player.isIn() && huos(event.player).length >= 3; },
@@ -225,7 +225,7 @@ export default {
       const result = await player.chooseBool("渊图：是否获得" + get.translation(target) + "的所有“惑”和区域内的所有牌？")
         .set("prompt2", false).set("ai", () => get.attitude(player, target) < 0 ? useful() > 0 : useful() < 0).forResult();
       if (!result.bool || !target.isIn() || !player.isIn() || huos(target).length < 3) return;
-      player.logSkill("fan_yuantu", target);
+      player.logSkill("sst_yuantu", target);
       // “惑”与区域内牌一起获得；区域取手牌、装备、判定，不混入其他技能的扩展牌。
       const cards = [...new Set([...huos(target), ...target.getCards("hej")])];
       if (cards.length) await player.gain(cards, target, "give", "bySelf");

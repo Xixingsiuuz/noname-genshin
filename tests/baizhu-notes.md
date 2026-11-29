@@ -1,6 +1,6 @@
 # 白术实现与结算说明
 
-武将：fan_baizhu，男，吴，3体力、1护甲；称号“缵生合和”。技能栏按图片录入。立绘原图位于 image/character/originals/baizhu.png，游戏使用另存的裁剪图。
+武将：sst_baizhu，男，吴，3体力、1护甲；称号“缵生合和”。技能栏按图片录入。立绘原图位于 image/character/originals/baizhu.png，游戏使用另存的裁剪图。
 
 ## 问卜
 

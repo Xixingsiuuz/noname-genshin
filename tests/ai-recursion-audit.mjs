@@ -4,7 +4,7 @@ const read=role=>readFileSync(new URL('../character/skills/'+role+'.js',import.m
 for(const role of ['eula','citlali']) {
  let hook,depth=0,fail=false,calls=0;
  const material={name:'sha',color:'black'};
- const player={storage:{},hp:3,hujia:5,hasSkill:id=>id==='fan_zhuyao',getCards:()=>[material],
+ const player={storage:{},hp:3,hujia:5,hasSkill:id=>id==='sst_zhuyao',getCards:()=>[material],
  getHistory:()=>[],getAllHistory:()=>Array.from({length:7},()=>({card:{number:11}}))};
  const target={hp:3,isIn:()=>true,isLinked:()=>false};
  const nested=()=>{assert(++depth<4);calls++;try {if(fail)throw Error('evaluation failed');assert.equal(hook(material,player,target),undefined);return 3;}finally{depth--;}};
@@ -12,7 +12,7 @@ for(const role of ['eula','citlali']) {
  attitude:()=>-5,color:c=>c.color};
  const game={countPlayer:()=>1,filterPlayer:()=>[player]};
  const skills=new Function('game','get','lib','ui','_status',read(role).replace(/^import .*;\r?\n/gm,'').replace(/export function/g,'function').replace('export default','return'))(game,get,{}, {},{});
- hook=skills[role==='eula'?'fan_langhua':'fan_yingxin_share'].ai.effect.player;
+ hook=skills[role==='eula'?'sst_langhua':'sst_yingxin_share'].ai.effect.player;
  assert(hook(material,player,target));assert(calls>0);
  assert(hook(material,player,target),'independent evaluation is not suppressed');
  fail=true;assert.throws(()=>hook(material,player,target),/evaluation failed/);

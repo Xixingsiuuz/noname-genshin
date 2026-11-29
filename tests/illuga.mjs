@@ -16,32 +16,32 @@ const owner=actor('叶洛亚',0),a=actor('小乔',2),b=actor('另一目标',1),s
 game.players=[owner,a,b,sourcePlayer];game.dead=[dead];
 const use={card:{name:'sha'},player:sourcePlayer,targets:[a,b]};
 const targetEvent=t=>({card:use.card,target:t,getParent:()=>use});
-assert(skills.fan_xunye.group==='fan_xunye_settle');
+assert(skills.sst_xunye.group==='sst_xunye_settle');
 owner.discardResult={bool:true,cards:[{position:'d'},{position:'d'}]};
-await skills.fan_xunye.content({},targetEvent(a),owner);
+await skills.sst_xunye.content({},targetEvent(a),owner);
 owner.discardResult={bool:false};
-await skills.fan_xunye.content({},targetEvent(b),owner);
-await skills.fan_xunye.content({},targetEvent(a),owner);
-assert.equal(use.fan_xunye_records.length,2);
+await skills.sst_xunye.content({},targetEvent(b),owner);
+await skills.sst_xunye.content({},targetEvent(a),owner);
+assert.equal(use.sst_xunye_records.length,2);
 // Original target takes no damage; transferred damage remains associated with this use.
 dead.history=[{num:1,card:use.card,getParent:()=>use}];
-assert(skills.fan_xunye.subSkill.settle.filter(use,owner));
-await skills.fan_xunye.subSkill.settle.content({},use,owner);
+assert(skills.sst_xunye.subSkill.settle.filter(use,owner));
+await skills.sst_xunye.subSkill.settle.content({},use,owner);
 assert.deepEqual(log,[['gain','小乔',2],['draw','另一目标',1],['draw','小乔',1]]);
-assert(!skills.fan_xunye.subSkill.settle.filter(use,owner));
+assert(!skills.sst_xunye.subSkill.settle.filter(use,owner));
 log.length=0;dead.history=[];
-use.fan_xunye_records=[{owner,target:a,count:2},{owner,target:b,count:1}];
+use.sst_xunye_records=[{owner,target:a,count:2},{owner,target:b,count:1}];
 // Nested use, another card and zero damage must not satisfy this sha.
 b.history=[{num:1,card:use.card,getParent:()=>({})},{num:1,card:{name:'sha'},getParent:()=>use},{num:0,card:use.card,getParent:()=>use}];
-await skills.fan_xunye.subSkill.settle.content({},use,owner);
+await skills.sst_xunye.subSkill.settle.content({},use,owner);
 assert.deepEqual(log,[['draw','叶洛亚',1],['discard','使用者',1],['draw','叶洛亚',2],['discard','使用者',2]]);
 log.length=0;use.targets=[owner,a];const e={card:use.card,getParent:()=>use};
-assert(skills.fan_tuoshen.filter(e,owner));
-await skills.fan_tuoshen.content({},e,owner);
-assert.deepEqual(use.targets,[a]);assert(!skills.fan_tuoshen.filter(e,owner));
-use.targets=[owner,a];game.roundNumber=2;assert(skills.fan_tuoshen.filter(e,owner));
-owner.chooseBool=()=>choice({bool:false});await skills.fan_tuoshen.content({},e,owner);assert.equal(owner.storage.fan_tuoshen_round,1);
-use.targets=[owner];assert(!skills.fan_tuoshen.filter(e,owner));
+assert(skills.sst_tuoshen.filter(e,owner));
+await skills.sst_tuoshen.content({},e,owner);
+assert.deepEqual(use.targets,[a]);assert(!skills.sst_tuoshen.filter(e,owner));
+use.targets=[owner,a];game.roundNumber=2;assert(skills.sst_tuoshen.filter(e,owner));
+owner.chooseBool=()=>choice({bool:false});await skills.sst_tuoshen.content({},e,owner);assert.equal(owner.storage.sst_tuoshen_round,1);
+use.targets=[owner];assert(!skills.sst_tuoshen.filter(e,owner));
 const chars=new Function('smoothPortraits',readFileSync(new URL('../character/character.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace('export const','const').replace('export default characters;','return characters;'))({});
 const titles=new Function(readFileSync(new URL('../character/title.js',import.meta.url),'utf8').replace('export default','return'))();
 const intros=new Function(readFileSync(new URL('../character/intro.js',import.meta.url),'utf8').replace('export default','return'))();
@@ -55,7 +55,7 @@ owner.chooseToDiscard=()=>({set(key,value){if(key==='ai')discardAI=value;return 
 const scoreUse={card:{name:'sha'},player:owner,targets:[a]};
 const scoreEvent={card:scoreUse.card,target:a,getParent:()=>scoreUse};
 a.mayHaveShan=()=>true; a.friend=false;
-await skills.fan_xunye.content({},scoreEvent,owner);
+await skills.sst_xunye.content({},scoreEvent,owner);
 assert(discardAI({value:2})<0,'own sha must not feed enemy');
 assert(discardAI({value:-2})<0,'negative-value material must not bypass enemy protection');
 scoreUse.player=sourcePlayer;
@@ -74,8 +74,8 @@ console.log('illuga AI: enemy gift, own attack, ally support, card cost, relatio
 
 scoreUse.player=sourcePlayer;scoreUse.targets=[owner];scoreEvent.target=owner;
 owner.friend=true;owner.cards=[{name:'shan',value:6},{name:'tao',value:7}];
-scoreUse.fan_xunye_records=[];
-await skills.fan_xunye.content({},scoreEvent,owner);
+scoreUse.sst_xunye_records=[];
+await skills.sst_xunye.content({},scoreEvent,owner);
 assert(discardAI({name:'sha',value:6})>0,'self defense should actively cycle medium-value cards');
 assert(discardAI(owner.cards[0])<0,'preserve the only Shan');
 ui.selected.cards=[owner.cards[0]];assert(discardAI({value:2})<0);ui.selected.cards=[];

@@ -242,7 +242,7 @@
   {
     "file": "tests\\hutao.mjs",
     "exit": 1,
-    "output": "<anonymous_script>:125\n      let payHp = current < 3 || !player.hasCard(card => lib.filter.cardDiscardable(card, player, \"fan_nichi\"), \"he\");\n                                         ^\n\nTypeError: player.hasCard is not a function\n    at Object.content (eval at <anonymous> (file:///D:/noname_v1.11.6.1/resources/app/extension/%E5%8E%9F%E7%A5%9E/tests/hutao.mjs:165:13), <anonymous>:125:42)\n    at file:///D:/noname_v1.11.6.1/resources/app/extension/%E5%8E%9F%E7%A5%9E/tests/hutao.mjs:170:23\n\nNode.js v24.14.0\n"
+    "output": "<anonymous_script>:125\n      let payHp = current < 3 || !player.hasCard(card => lib.filter.cardDiscardable(card, player, \"sst_nichi\"), \"he\");\n                                         ^\n\nTypeError: player.hasCard is not a function\n    at Object.content (eval at <anonymous> (file:///D:/noname_v1.11.6.1/resources/app/extension/%E5%8E%9F%E7%A5%9E/tests/hutao.mjs:165:13), <anonymous>:125:42)\n    at file:///D:/noname_v1.11.6.1/resources/app/extension/%E5%8E%9F%E7%A5%9E/tests/hutao.mjs:170:23\n\nNode.js v24.14.0\n"
   },
   {
     "file": "tests\\iansan.mjs",
@@ -507,7 +507,7 @@
   {
     "file": "tests\\skill-voices.mjs",
     "exit": 1,
-    "output": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: dehya:fan_chizong\n    at file:///D:/noname_v1.11.6.1/resources/app/extension/%E5%8E%9F%E7%A5%9E/tests/skill-voices.mjs:92:48\n    at ModuleJob.run (node:internal/modules/esm/module_job:430:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.14.0\n"
+    "output": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: dehya:sst_chizong\n    at file:///D:/noname_v1.11.6.1/resources/app/extension/%E5%8E%9F%E7%A5%9E/tests/skill-voices.mjs:92:48\n    at ModuleJob.run (node:internal/modules/esm/module_job:430:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: '==',\n  diff: 'simple'\n}\n\nNode.js v24.14.0\n"
   },
   {
     "file": "tests\\skirk.mjs",

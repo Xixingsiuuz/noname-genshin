@@ -21,7 +21,7 @@ function actor(seat){return {seat,storage:{},hand:[],area:[],history:[],charge:0
  async discard(cards){log.push(['discard',cards]);this.area=this.area.filter(c=>!cards.includes(c));this.hand=this.hand.filter(c=>!cards.includes(c));await this.onDiscard?.(cards)},
  async damage(n,nature,source){log.push(['damage',this.seat,n,nature,source])},async lose(c){this.hand=this.hand.filter(x=>!c.includes(x))},async gain(c){this.hand.push(...c)}}}
 const owner=actor(0),target=actor(1);actors.push(owner,target);
-owner.skills=['fan_xiaji','fan_huahuo'];
+owner.skills=['sst_xiaji','sst_huahuo'];
 async function dispatch(name,trigger){
  const expanded=new Set();
  function expand(id){if(expanded.has(id))return;expanded.add(id);const group=skills[id]?.group;if(group)for(const child of Array.isArray(group)?group:[group])expand(child)}
@@ -48,24 +48,24 @@ for(let mask=0;mask<512;mask++){
  }
  assert.ok(maximalGroups(cards,ref).every(g=>g.length===best));
 }
-skills.fan_xiaji.init(owner);skills.fan_xiaji.init(owner);assert.equal(owner.charge,1);
+skills.sst_xiaji.init(owner);skills.sst_xiaji.init(owner);assert.equal(owner.charge,1);
 const planted=card(7,'heart','basic');owner.hand=[planted];const top=Array.from({length:5},(_,i)=>card(i+1,'club','equip'));get.cards=()=>top;
 moveResult={bool:true,moved:[[planted,...top.slice(1)],[top[0]]]};
 lib.skill=skills;
 async function activateXiaji(){
- owner.stat.skill.fan_xiaji=(owner.stat.skill.fan_xiaji||0)+1;owner.stat.allSkills++;
- await skills.fan_xiaji.content({name:'fan_xiaji',getParent:()=>({addCount:true})},{},owner);
+ owner.stat.skill.sst_xiaji=(owner.stat.skill.sst_xiaji||0)+1;owner.stat.allSkills++;
+ await skills.sst_xiaji.content({name:'sst_xiaji',getParent:()=>({addCount:true})},{},owner);
 }
 await activateXiaji();
-assert.equal(owner.charge,0);assert.equal(owner.storage.fan_xiaji_cards[0].card,planted);assert.ok(owner.hand.includes(top[0]));
+assert.equal(owner.charge,0);assert.equal(owner.storage.sst_xiaji_cards[0].card,planted);assert.ok(owner.hand.includes(top[0]));
 assert.deepEqual(log.find(l=>l[0]==='pile')[1],[...moveResult.moved[0]].reverse(),'preserve top order via native insert');
-assert.ok(skills.fan_xiaji.group.includes('fan_xiaji_burst'),'recorder attached via owned skill');
-const burst=skills.fan_xiaji_burst;
+assert.ok(skills.sst_xiaji.group.includes('sst_xiaji_burst'),'recorder attached via owned skill');
+const burst=skills.sst_xiaji_burst;
 const use={name:'useCard',player:target,cards:[planted]};target.history=[{hs:[planted],getParent:()=>use}];target.area=[both,onlyNumber,onlyType];
 assert.equal(burst.filter(use,owner),true);log.length=0;await dispatch("useCard",use);
 assert.deepEqual(log.filter(l=>l[0]==='discard').map(l=>l[1]),[[both],[onlyNumber],[onlyType]],'discard maximal combination through separate one-card events');assert.equal(log.filter(l=>l[0]==='damage').length,1);
 assert.equal(burst.filter(use,owner),false,'first burst consumes physical mark');
-owner.storage.fan_xiaji_cards=[{card:planted,ref}];
+owner.storage.sst_xiaji_cards=[{card:planted,ref}];
 assert.equal(burst.filter({name:'lose',player:target,type:'discard',hs:[],es:[planted]},owner),false,'equipment loss never triggers hand trap');
 assert.equal(burst.filter({name:'lose',player:target,type:'discard',getlx:false,hs:[planted]},owner),false,'batched losses handled only at aggregate event');
 assert.equal(burst.filter({name:'lose',player:target,type:'gain',hs:[planted]},owner),false,'giving away does not burst');
@@ -73,7 +73,7 @@ assert.equal(burst.filter({name:'lose',player:owner,type:'discard',hs:[planted]}
 const loss={hs:[planted]};const batch={name:'loseAsync',type:'discard',getl:a=>a===target?loss:null};
 assert.equal(burst.filter(batch,owner),true);
 await dispatch("loseAsyncAfter",batch);assert.equal(burst.filter(batch,owner),false);
-const charge=skills.fan_huahuo_charge;owner.charge=0;
+const charge=skills.sst_huahuo_charge;owner.charge=0;
 const sha={name:'sha'},useSha={name:'useCard',player:owner,card:sha};const damage={num:2,card:sha,getParent:()=>useSha};
 assert.equal(charge.filter(damage,owner),true,'all Sha charge without discard activation');
 await dispatch("damageSource",damage);assert.equal(owner.charge,1,'one per damage event, not per damage point');
@@ -81,15 +81,15 @@ await dispatch("damageSource",damage);assert.equal(owner.charge,2,'multiple targ
 assert.equal(charge.filter({...damage,card:{name:'sha'}},owner),false,'nested use must match its own card');
 assert.equal(charge.filter({...damage,num:0},owner),false);
 owner.charge=3;assert.equal(charge.filter(damage,owner),false);
-assert.equal(skills.fan_huahuo.locked,false);assert.equal(burst.locked,false);assert.equal(charge.locked,false);
-assert.equal(skills.fan_huahuo.mod.targetInRange(sha),true);
+assert.equal(skills.sst_huahuo.locked,false);assert.equal(burst.locked,false);assert.equal(charge.locked,false);
+assert.equal(skills.sst_huahuo.mod.targetInRange(sha),true);
 console.log('Yoimiya: 512 overlap cases, physical traps, hand-only use/discard, batches, first-burst consumption, pile exchange and independent Sha charge passed (simulation).');
 
 owner.charge=0;owner.skills=[];await dispatch('damageSource',damage);assert.equal(owner.charge,0,'unowned recorders cannot execute');
-owner.skills=['fan_huahuo'];target.area=[{...onlyType,protected:true}];
-assert.equal(skills.fan_huahuo.filter({card:sha,target},owner),false,'protected cards are excluded');
-assert.ok(skills.fan_huahuo.ai.effect.player(sha,owner,target)[1]>0,'hostile Sha counts recharge benefit');
-assert.equal(skills.fan_huahuo.ai.effect.player(sha,owner,owner),undefined,'do not reward attacking allies');
+owner.skills=['sst_huahuo'];target.area=[{...onlyType,protected:true}];
+assert.equal(skills.sst_huahuo.filter({card:sha,target},owner),false,'protected cards are excluded');
+assert.ok(skills.sst_huahuo.ai.effect.player(sha,owner,target)[1]>0,'hostile Sha counts recharge benefit');
+assert.equal(skills.sst_huahuo.ai.effect.player(sha,owner,owner),undefined,'do not reward attacking allies');
 
 // Exercise actual chooseToMove button-to-button semantics and final result validation.
 const slots=[card(1,'heart','basic'),card(2,'club','basic'),card(3,'spade','basic')];
@@ -115,10 +115,10 @@ assert.equal(validXiajiExchange([[originals[0],slots[1],slots[2]],[originals[0],
 console.log('Xiaji: fixed top slots, original-hand-only swaps, no chained reuse, undo, selection order and final guard passed (simulation).');
 
 // Dispatch through the attached Xiaji trigger, allowing each discard to change the next card's state.
-owner.skills=['fan_xiaji','fan_huahuo'];
+owner.skills=['sst_xiaji','sst_huahuo'];
 async function sequentialScenario(hook){
  log.length=0;target.alive=true;target.area=[both,onlyNumber,onlyType];
- owner.storage.fan_xiaji_cards=[{card:planted,ref}];
+ owner.storage.sst_xiaji_cards=[{card:planted,ref}];
  target.onDiscard=hook;target.history=[{hs:[planted],getParent:()=>use}];
  await dispatch('useCard',use);delete target.onDiscard;
  return log.filter(l=>l[0]==='discard').flatMap(l=>l[1]);
@@ -137,19 +137,19 @@ assert.deepEqual(log.filter(l=>['discard','nested-effect','damage'].includes(l[0
 console.log('Yoimiya sequential discard: separate events, awaited nested effects, moved/protected cards, no refill and target departure passed (simulation).');
 
 // One native skill event owns both quantity choice and the committed deck view.
-assert.equal(skills.fan_xiaji.chooseButton,undefined,'no backup/re-entry boundary');
-assert.equal(skills.fan_xiaji.direct,true);
+assert.equal(skills.sst_xiaji.chooseButton,undefined,'no backup/re-entry boundary');
+assert.equal(skills.sst_xiaji.direct,true);
 let opened=0,forced=false;
 const previousMove=owner.chooseToMove;
 owner.chooseToMove=(prompt,mustFinish)=>{opened++;forced=mustFinish;return previousMove.call(owner)};
-owner.hand=[planted];owner.charge=3;chargeChoice='2';log.length=0;owner.stat.skill.fan_xiaji=0;owner.stat.allSkills=0;
+owner.hand=[planted];owner.charge=3;chargeChoice='2';log.length=0;owner.stat.skill.sst_xiaji=0;owner.stat.allSkills=0;
 await activateXiaji();
-assert.equal(forced,true);assert.equal(owner.charge,1);assert.equal(owner.stat.skill.fan_xiaji,1);
-assert.equal(owner.stat.allSkills,1);assert.equal(log.filter(l=>l[0]==='audio'&&l[1]==='fan_xiaji').length,1);
-owner.stat.skill.fan_xiaji=0;owner.stat.allSkills=0;owner.charge=1;opened=0;log.length=0;chargeChoice='cancel2';
-await activateXiaji();assert.equal(owner.stat.skill.fan_xiaji,0);assert.equal(owner.stat.allSkills,0);
+assert.equal(forced,true);assert.equal(owner.charge,1);assert.equal(owner.stat.skill.sst_xiaji,1);
+assert.equal(owner.stat.allSkills,1);assert.equal(log.filter(l=>l[0]==='audio'&&l[1]==='sst_xiaji').length,1);
+owner.stat.skill.sst_xiaji=0;owner.stat.allSkills=0;owner.charge=1;opened=0;log.length=0;chargeChoice='cancel2';
+await activateXiaji();assert.equal(owner.stat.skill.sst_xiaji,0);assert.equal(owner.stat.allSkills,0);
 assert.equal(owner.charge,1);assert.equal(opened,0);assert.equal(log.length,0);
-chargeChoice='3';await activateXiaji();assert.equal(owner.stat.skill.fan_xiaji,0);assert.equal(owner.charge,1);assert.equal(opened,0);
+chargeChoice='3';await activateXiaji();assert.equal(owner.stat.skill.sst_xiaji,0);assert.equal(owner.charge,1);assert.equal(opened,0);
 chargeChoice='1';owner.hand=[planted];await activateXiaji();assert.equal(opened,1,'can use again after return');
 owner.chooseToMove=previousMove;
 console.log('PASS: direct skill event quantity/view continuation, 2-point payment, cancel/retry, final resource check and once-only audio (simulation).');
@@ -165,16 +165,16 @@ game.uncheck=()=>{};game.resume=()=>{};game.delayx=async()=>{};get.links=buttons
 ui.control={classList:{contains:()=>false}};ui.selected.cards=[];ui.selected.targets=[];
 const engineUse=nativeContent.useSkill.find(fn=>fn.toString().includes('next.setContent(info.content)'));
 for(const amount of ['1','2','3','cancel2']){
- owner.charge=3;owner.hand=[planted];log.length=0;owner.stat.skill.fan_xiaji=1;owner.stat.allSkills=1;
+ owner.charge=3;owner.hand=[planted];log.length=0;owner.stat.skill.sst_xiaji=1;owner.stat.allSkills=1;
  const pending=[];
  game.createEvent=name=>{const ev={name,getParent:()=>({addCount:true}),setContent(content){this.content=content}};pending.push(ev);return ev};
- await engineUse({skill:'fan_xiaji',num:0,cards:[],targets:[]},null,owner);
+ await engineUse({skill:'sst_xiaji',num:0,cards:[],targets:[]},null,owner);
  assert.equal(pending.length,1);const actual=pending[0];
  const oldControl=owner.chooseControl;
  owner.chooseControl=(...controls)=>{
   assert.deepEqual(controls,['1','2','3','cancel2']);
   const ev={name:'chooseControl',set(key,value){this[key]=value;return this},forResult(){
-   assert.equal(this.fan_xiaji_count_choice,true);nativeStatus.event=this;
+   assert.equal(this.sst_xiaji_count_choice,true);nativeStatus.event=this;
    const parent={classList:{contains:()=>false},close(){}};
    nativeControlClick.call({link:amount,parentNode:parent});return Promise.resolve(this.result);
   }};return ev;
@@ -182,8 +182,8 @@ for(const amount of ['1','2','3','cancel2']){
  await actual.content(actual,null,actual.player);owner.chooseControl=oldControl;
  const cancelled=amount==='cancel2';
  assert.equal(owner.charge,cancelled?3:3-Number(amount));
- assert.equal(owner.stat.skill.fan_xiaji,cancelled?0:1);
+ assert.equal(owner.stat.skill.sst_xiaji,cancelled?0:1);
  assert.equal(log.filter(l=>l[0]==='ordering').length,cancelled?0:1);
- assert.equal(log.filter(l=>l[0]==='audio'&&l[1]==='fan_xiaji').length,cancelled?0:1);
+ assert.equal(log.filter(l=>l[0]==='audio'&&l[1]==='sst_xiaji').length,cancelled?0:1);
 }
 console.log('PASS: native useSkill dispatch -> awaiting quantity choice -> native control click -> five-card view; 1/2/3 and return (engine-source harness, not live game).');

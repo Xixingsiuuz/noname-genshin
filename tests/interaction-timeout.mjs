@@ -75,7 +75,7 @@ const actor={hasUseTarget:()=>true,getUseValue:c=>c.value,chooseButton(){
 }};
 const mc=new Function('game','get','ui','_status','sampleHeavenlyMonarch',monarchSource+';return monarchCards;')
  ({},{name:c=>c.name},{cardPile:pile},{},()=>[bad,good,gone]);
-await mc.fan_tiandi.content({target:actor});assert(checked);
+await mc.sst_tiandi.content({target:actor});assert(checked);
 console.log('PASS 天帝模拟：禁止原生确认时直接返回AI结果、过滤离开牌堆的牌、无合法牌结束');
 
 

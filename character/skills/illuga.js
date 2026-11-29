@@ -5,14 +5,14 @@ export function causedDamage(use) {
     damage.num > 0 && damage.card === use.card && damage.getParent("useCard") === use).length > 0);
 }
 export default {
-  fan_xunye: {
+  sst_xunye: {
     audio: false, locked: false, direct: true,
     trigger: { global: "useCardToTargeted" },
     filter: event => event.card.name === "sha" && event.target.isIn(),
-    group: "fan_xunye_settle",
+    group: "sst_xunye_settle",
     async content(event, trigger, player) {
       const use = trigger.getParent("useCard"), target = trigger.target;
-      const records = use.fan_xunye_records || (use.fan_xunye_records = []);
+      const records = use.sst_xunye_records || (use.sst_xunye_records = []);
       if (records.some(record => record.owner === player && record.target === target)) return;
       const record = { owner: player, target, count: 0 };
       records.push(record);
@@ -44,7 +44,7 @@ export default {
         }).forResult();
       if (!result.bool) return;
       record.count = result.cards.length;
-      player.logSkill("fan_xunye", target);
+      player.logSkill("sst_xunye", target);
       if (target.isIn() && target !== player && player.inRange(target)) {
         const cards = result.cards.filter(card => get.position(card) === "d");
         if (cards.length) await target.gain(cards, "gain2");
@@ -54,10 +54,10 @@ export default {
       settle: {
         audio: false, locked: false, forced: true, popup: false,
         trigger: { global: "useCardAfter" },
-        filter: (event, player) => event.fan_xunye_records?.some(record => record.owner === player),
+        filter: (event, player) => event.sst_xunye_records?.some(record => record.owner === player),
         async content(event, trigger, player) {
-          const records = trigger.fan_xunye_records.filter(record => record.owner === player);
-          trigger.fan_xunye_records = trigger.fan_xunye_records.filter(record => record.owner !== player);
+          const records = trigger.sst_xunye_records.filter(record => record.owner === player);
+          trigger.sst_xunye_records = trigger.sst_xunye_records.filter(record => record.owner !== player);
           const damaged = causedDamage(trigger);
           const targets = records.map(record => record.target).sortBySeat(_status.currentPhase || player);
           for (const target of targets) {
@@ -68,7 +68,7 @@ export default {
               const result = await player.chooseBool(`巡夜：令${get.translation(target)}摸一张牌？`)
                 .set("prompt2", false).set("ai", () => get.attitude(player, target) > 0).forResult();
               if (result.bool && target.isIn() && player.isIn()) {
-                player.logSkill("fan_xunye", target);
+                player.logSkill("sst_xunye", target);
                 await target.draw();
               }
             } else if (record.count) {
@@ -82,28 +82,28 @@ export default {
       },
     },
   },
-  fan_tuoshen: {
+  sst_tuoshen: {
     audio: false, locked: false, direct: true,
     trigger: { target: "useCardToTarget" },
     filter(event, player) {
       const use = event.getParent("useCard");
-      return player.storage.fan_tuoshen_round !== game.roundNumber && use.targets.includes(player) && use.targets.length > 1;
+      return player.storage.sst_tuoshen_round !== game.roundNumber && use.targets.includes(player) && use.targets.length > 1;
     },
     async content(event, trigger, player) {
       const use = trigger.getParent("useCard");
       const result = await player.chooseBool("脱身：取消你这个目标并摸两张牌？").set("prompt2", false)
         .set("ai", () => 2 * get.effect(player, { name: "draw" }, player, player)
           - get.effect(player, trigger.card, trigger.player, player) > 0).forResult();
-      if (!result.bool || !player.isIn() || !lib.skill.fan_tuoshen.filter(trigger, player)) return;
-      player.storage.fan_tuoshen_round = game.roundNumber;
-      player.logSkill("fan_tuoshen");
+      if (!result.bool || !player.isIn() || !lib.skill.sst_tuoshen.filter(trigger, player)) return;
+      player.storage.sst_tuoshen_round = game.roundNumber;
+      player.logSkill("sst_tuoshen");
       use.targets.remove(player);
       await player.draw(2);
     },
     ai: {
       effect: {
         target(card, source, target) {
-          if (target.storage.fan_tuoshen_round === game.roundNumber) return;
+          if (target.storage.sst_tuoshen_round === game.roundNumber) return;
           // Only the actual selected target list proves this is a multiple-target use.
           const targets = _status.event?.targets;
           if (targets?.includes(target) && targets.length > 1 && get.tag(card, "damage")) return [0, 2];

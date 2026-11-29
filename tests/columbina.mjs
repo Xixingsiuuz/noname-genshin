@@ -26,15 +26,15 @@ function holder(cards=[]) {
   };
 }
 const p = holder(), other = holder(); people=[p,other];
-assert(skills.fan_sulv.filter({},p)); // 首次发动不要求明置数量。
-const record=skills.fan_sulv.subSkill.record;
+assert(skills.sst_sulv.filter({},p)); // 首次发动不要求明置数量。
+const record=skills.sst_sulv.subSkill.record;
 const real=card('a');
 const use={card:{isCard:true,cardid:'a',name:'sha'},cards:[real],targets:[other]};
 let loss={hs:[real],es:[],gaintag_map:{a:['visible_other']},getParent:()=>use};
 p.getHistory=(type,f)=>[loss].filter(f);
 assert(record.filter(use,p));
 await record.content({},use,p); await record.content({},use,p);
-assert.equal(p.storage.fan_sulv_records.length,2);
+assert.equal(p.storage.sst_sulv_records.length,2);
 loss.gaintag_map={}; assert(!record.filter(use,p));
 loss.gaintag_map={a:['faceup_tag']}; assert(record.filter(use,p));
 use.card.isCard=false; assert(!record.filter(use,p)); // 转化牌
@@ -44,40 +44,40 @@ use.cards=[real]; use.card.type='delay'; assert(!record.filter(use,p));
 use.card.type='basic'; use.targets=[]; assert(!record.filter(use,p));
 use.targets=[other]; loss={hs:[],es:[real],getParent:()=>use}; assert(record.filter(use,p));
 
-p.awakenSkill=(skill,keepMark)=>{assert.equal(keepMark,true);p.storage.fan_sulv=true;};
-p.restoreSkill=()=>{restored++;p.storage.fan_sulv=false;};
+p.awakenSkill=(skill,keepMark)=>{assert.equal(keepMark,true);p.storage.sst_sulv=true;};
+p.restoreSkill=()=>{restored++;p.storage.sst_sulv=false;};
 p.chooseUseTarget=opts=>({async forResult() {
   choices.push(opts);
   assert.equal(opts.addCount,false); assert(!opts.nodistance); assert.deepEqual(opts.cards,[]);
   assert.equal(opts.throw,false); // 当前牌由展示队列绘制，原生指示线与结算保留。
-  assert(!skills.fan_sulv.filter({},p)); // 嵌套濒死不可重入
-  p.storage.fan_sulv_records.push({name:'new'}); // 当前快照不受新增记录影响
+  assert(!skills.sst_sulv.filter({},p)); // 嵌套濒死不可重入
+  p.storage.sst_sulv_records.push({name:'new'}); // 当前快照不受新增记录影响
   return {bool:opts.card.name!=='shunshou'};
 }});
 p.$throw=()=>{skipped++;};
-p.storage.fan_sulv_records=[{name:'sha',nature:'fire'},{name:'shunshou'},{name:'sha'}];
+p.storage.sst_sulv_records=[{name:'sha',nature:'fire'},{name:'shunshou'},{name:'sha'}];
 // 两名存活角色，主公阈值6：三张装备、三张明置手牌、一张判定牌共七张。
 p.hasZhuSkill=()=>true;
 p.cards=[card('1','e'),card('2','e'),card('3','e')];
 other.cards=[card('4','h',true),card('5','h',true),card('legacy6'),card('7','j',true),card('8')];
-assert.equal(skills.fan_sulv.intro.fixed,true);
-assert.match(skills.fan_sulv.intro.content(false,p),/可于进入濒死时发动<br>场上明置牌：7<br>再次发动所需：6/);
-await skills.fan_sulv.content({},null,p);
+assert.equal(skills.sst_sulv.intro.fixed,true);
+assert.match(skills.sst_sulv.intro.content(false,p),/可于进入濒死时发动<br>场上明置牌：7<br>再次发动所需：6/);
+await skills.sst_sulv.content({},null,p);
 assert.deepEqual(choices.map(c=>c.card.name),['sha','shunshou','sha']);
 assert.equal(choices[2].card.nature,'fire'); assert.equal(skipped,1); assert.equal(restored,1);
-assert(!p.storage.fan_sulv_running);
+assert(!p.storage.sst_sulv_running);
 assert.deepEqual(queueCalls.map(c=>c[0]),['start','settle','advance','settle','advance','settle','advance','stop']);
 // 非主公阈值8，不恢复；装备离开后不再计入。
-p.hasZhuSkill=()=>false; choices=[]; await skills.fan_sulv.content({},null,p); assert.equal(restored,1);
-assert.match(skills.fan_sulv.intro.content(true,p),/已发动，当前数量不足，不能再次发动<br>场上明置牌：7<br>再次发动所需：8/);
-p.hasZhuSkill=()=>true; p.cards[0].zone='h'; p.cards[1].zone='h'; await skills.fan_sulv.content({},null,p); assert.equal(restored,1);
-assert.match(skills.fan_sulv.intro.content(false,p),/场上明置牌：5<br>再次发动所需：6/);
+p.hasZhuSkill=()=>false; choices=[]; await skills.sst_sulv.content({},null,p); assert.equal(restored,1);
+assert.match(skills.sst_sulv.intro.content(true,p),/已发动，当前数量不足，不能再次发动<br>场上明置牌：7<br>再次发动所需：8/);
+p.hasZhuSkill=()=>true; p.cards[0].zone='h'; p.cards[1].zone='h'; await skills.sst_sulv.content({},null,p); assert.equal(restored,1);
+assert.match(skills.sst_sulv.intro.content(false,p),/场上明置牌：5<br>再次发动所需：6/);
 p.chooseUseTarget=()=>({forResult:async()=>{throw Error('interrupted');}});
-await assert.rejects(skills.fan_sulv.content({},null,p)); assert(!p.storage.fan_sulv_running);
+await assert.rejects(skills.sst_sulv.content({},null,p)); assert(!p.storage.sst_sulv_running);
 assert.deepEqual(effectCalls.slice(-2),[true,false]); // 异常退出也必须关闭边缘特效。
 assert.equal(queueCalls.at(-1)[0],'stop');
 
-const protection=skills.fan_xiangchou.mod;
+const protection=skills.sst_xiangchou.mod;
 status.currentPhase=other; const hand=p.cards[0];
 assert.equal(protection.cardDiscardable(hand,p),undefined);
 hand.shown=true;
@@ -95,23 +95,23 @@ legacy.zone='e';assert.equal(protection.ignoredHandcard(legacy,p),undefined);
 assert.equal(protection.cardDiscardable(legacy,p),undefined);
 
 // 阳→阴，摸牌后明置；不足数量时尽可能执行，原明置牌不重复选择。
-p.cards=[]; p.storage.fan_xiangchou=false;
+p.cards=[]; p.storage.sst_xiangchou=false;
 let drew=[];
 p.draw=async n=>{drew.push(n);p.cards.push(...Array.from({length:n},(_,i)=>card(`draw${drew.length}-${i}`)));};
-p.changeZhuanhuanji=()=>{p.storage.fan_xiangchou=!p.storage.fan_xiangchou;};
+p.changeZhuanhuanji=()=>{p.storage.sst_xiangchou=!p.storage.sst_xiangchou;};
 p.chooseCard=(zone,n)=>({set(){return this;},forResult:async()=>({bool:true,cards:p.getCards('h',c=>!c.shown).slice(0,n)})});
-await skills.fan_xiangchou.content({},null,p);
-assert.equal(p.cards.filter(c=>c.shown).length,1); assert(p.storage.fan_xiangchou);
-await skills.fan_xiangchou.content({},null,p);
-assert.deepEqual(drew,[1,2]); assert.equal(p.cards.filter(c=>c.shown).length,2); assert(!p.storage.fan_xiangchou);
+await skills.sst_xiangchou.content({},null,p);
+assert.equal(p.cards.filter(c=>c.shown).length,1); assert(p.storage.sst_xiangchou);
+await skills.sst_xiangchou.content({},null,p);
+assert.deepEqual(drew,[1,2]); assert.equal(p.cards.filter(c=>c.shown).length,2); assert(!p.storage.sst_xiangchou);
 
 let result={bool:true,links:['反转明暗']};
 let selectionOptions;
 p.chooseButton=()=>({set(k,v){(selectionOptions ||= {})[k]=v;return this;},forResult:async()=>result});
 other.cards=[card('light','h',true),card('dark'),card('equip','e')];
 other.hasUseTarget=()=>true;
-await skills.fan_xiayin.content({}, {player:other},p);
-assert.equal(voiceCalls.at(-1)[0],'fan_xiayin_flip');
+await skills.sst_xiayin.content({}, {player:other},p);
+assert.equal(voiceCalls.at(-1)[0],'sst_xiayin_flip');
 assert.equal(voiceCalls.at(-1)[1],p);
 assert.deepEqual(other.cards.map(c=>c.shown),[false,true,false]);
 assert.equal(selectionOptions.fanPairedConfirm,true);
@@ -122,91 +122,91 @@ ui.selected.buttons=[{link:other.cards[1]}]; assert(selectionOptions.filterOk())
 other.cards[1].shown=false; assert(!selectionOptions.filterOk()); other.cards[1].shown=true;
 ui.selected.buttons=[]; assert(!selectionOptions.filterOk());
 let used=0,useOptions;
-other.chooseToUse=opts=>{used++;useOptions=opts;assert.equal(opts.fan_xiayin_card,other.cards[1]);assert(opts.forced);};
+other.chooseToUse=opts=>{used++;useOptions=opts;assert.equal(opts.sst_xiayin_card,other.cards[1]);assert(opts.forced);};
 result={bool:true,links:[other.cards[1]]};
-await skills.fan_xiayin.content({}, {player:other},p); assert.equal(used,1);
-assert.equal(voiceCalls.at(-1)[0],'fan_xiayin_use');
+await skills.sst_xiayin.content({}, {player:other},p); assert.equal(used,1);
+assert.equal(voiceCalls.at(-1)[0],'sst_xiayin_use');
 assert.equal(voiceCalls.at(-1)[1],p);
-assert.equal(p.storage.fan_xiayin_flips,1); // 第一项不消耗反转次数
+assert.equal(p.storage.sst_xiayin_flips,1); // 第一项不消耗反转次数
 const voiceCountBeforeCancel=voiceCalls.length;
-result={bool:false}; await skills.fan_xiayin.content({}, {player:other},p);
+result={bool:false}; await skills.sst_xiayin.content({}, {player:other},p);
 assert.equal(voiceCalls.length,voiceCountBeforeCancel);
-assert.equal(p.storage.fan_xiayin_flips,1); // 取消不消耗
+assert.equal(p.storage.sst_xiayin_flips,1); // 取消不消耗
 result={bool:true,links:['反转明暗']};
-await skills.fan_xiayin.content({}, {player:other},p);
-assert.equal(p.storage.fan_xiayin_flips,2);
+await skills.sst_xiayin.content({}, {player:other},p);
+assert.equal(p.storage.sst_xiayin_flips,2);
 const before=other.cards.map(c=>c.shown);
-await skills.fan_xiayin.content({}, {player:other},p);
+await skills.sst_xiayin.content({}, {player:other},p);
 assert.deepEqual(other.cards.map(c=>c.shown),before); // 第三次不能结算
 assert(!selectionOptions.filterButton({link:'反转明暗'}));
 ui.selected.buttons=[{link:'反转明暗'}]; assert(!selectionOptions.filterOk());
-assert(skills.fan_xiayin.filter({player:other},p)); // 用尽后仍可发动第一项
+assert(skills.sst_xiayin.filter({player:other},p)); // 用尽后仍可发动第一项
 const held=other.cards; other.cards=[card('darkOnly')];
-assert(!skills.fan_xiayin.filter({player:other},p));
+assert(!skills.sst_xiayin.filter({player:other},p));
 game.roundNumber++;
-assert(skills.fan_xiayin.filter({player:other},p));
-await skills.fan_xiayin.content({}, {player:other},p);
-assert.equal(p.storage.fan_xiayin_flips,1); // 新轮重置
+assert(skills.sst_xiayin.filter({player:other},p));
+await skills.sst_xiayin.content({}, {player:other},p);
+assert.equal(p.storage.sst_xiayin_flips,1); // 新轮重置
 other.cards=held;
 
-const reveal=skills.fan_zhenyue.subSkill.reveal;
+const reveal=skills.sst_zhenyue.subSkill.reveal;
 assert(reveal.filter({},other));
 p.hasZhuSkill=()=>false; assert(!reveal.filter({},other));
 p.hasZhuSkill=()=>true; other.group='shu'; assert(!reveal.filter({},other));
 // 已结束重放后，后续达到数量仍须恢复；每次变化读取当前区域和存活人数。
-const refresh=skills.fan_sulv.subSkill.refresh;
+const refresh=skills.sst_sulv.subSkill.refresh;
 p.hasZhuSkill=()=>true;
 p.cards=Array.from({length:5},(_,i)=>card(`continuous${i}`,'e'));
 other.cards=[card('laterReveal')]; people=[p,other];
-p.storage.fan_sulv=true;
+p.storage.sst_sulv=true;
 assert(!refresh.filter({},p));
 other.cards[0].shown=true;
 assert(refresh.filter({},p));
-await refresh.content({},null,p); assert.equal(p.storage.fan_sulv,false);
+await refresh.content({},null,p); assert.equal(p.storage.sst_sulv,false);
 assert(!refresh.filter({},p));
 // 达标恢复发生于重放中，也不能在当前重放尚未结束时嵌套发动。
-p.storage.fan_sulv=true; p.storage.fan_sulv_running=true;
+p.storage.sst_sulv=true; p.storage.sst_sulv_running=true;
 await refresh.content({},null,p);
-assert.equal(p.storage.fan_sulv,false); assert(!skills.fan_sulv.filter({},p));
-delete p.storage.fan_sulv_running;
-assert(skills.fan_sulv.filter({},p));
+assert.equal(p.storage.sst_sulv,false); assert(!skills.sst_sulv.filter({},p));
+delete p.storage.sst_sulv_running;
+assert(skills.sst_sulv.filter({},p));
 // 减员降低阈值，无须等待再次用牌或重放结束。
-people.push(holder()); p.storage.fan_sulv=true;
+people.push(holder()); p.storage.sst_sulv=true;
 assert(!refresh.filter({},p)); people.pop(); assert(refresh.filter({},p));
-await refresh.content({},null,p); assert.equal(p.storage.fan_sulv,false);
+await refresh.content({},null,p); assert.equal(p.storage.sst_sulv,false);
 // 曾经达标不能锁存资格：数量下降后，即使刷新尚未运行，发动过滤也拒绝。
 other.cards[0].shown=false;
-assert(!skills.fan_sulv.filter({},p));
+assert(!skills.sst_sulv.filter({},p));
 assert(refresh.filter({},p));
-await refresh.content({},null,p); assert.equal(p.storage.fan_sulv,true);
+await refresh.content({},null,p); assert.equal(p.storage.sst_sulv,true);
 assert(!refresh.filter({},p));
 other.cards[0].shown=true;
-await refresh.content({},null,p); assert(skills.fan_sulv.filter({},p));
+await refresh.content({},null,p); assert(skills.sst_sulv.filter({},p));
 // 判定牌无需明置标签：进入判定区即计入，回到暗置手牌则不再计入。
 other.cards=[card('judgment','j',false)];
-await refresh.content({},null,p); assert(skills.fan_sulv.filter({},p));
-assert.match(skills.fan_sulv.intro.content(false,p),/场上明置牌：6/);
+await refresh.content({},null,p); assert(skills.sst_sulv.filter({},p));
+assert.match(skills.sst_sulv.intro.content(false,p),/场上明置牌：6/);
 other.cards[0].zone='h';
-assert(!skills.fan_sulv.filter({},p));
-await refresh.content({},null,p); assert.equal(p.storage.fan_sulv,true);
-assert.match(skills.fan_sulv.intro.content(true,p),/场上明置牌：5/);
+assert(!skills.sst_sulv.filter({},p));
+await refresh.content({},null,p); assert.equal(p.storage.sst_sulv,true);
+assert.match(skills.sst_sulv.intro.content(true,p),/场上明置牌：5/);
 console.log('Columbina: replay, round limits, persistent marks, continuous recovery, death thresholds and nesting checks passed.');
 
 // 原生随机池映射、音频文件与来源清单一致，内部监听不播放语音。
-assert.equal(skills.fan_xiangchou.audio,'ext:原神/audio/columbina/skill:3');
-assert.equal(skills.fan_sulv.audio,'ext:原神/audio/columbina/skill:2');
-assert.equal(skills.fan_xiayin.audio,false);
-assert.equal(skills.fan_xiayin.subSkill.use.audio,'ext:原神/audio/columbina/skill:2');
-assert.equal(skills.fan_xiayin.subSkill.flip.audio,'ext:原神/audio/columbina/skill:2');
-assert.equal(skills.fan_sulv.subSkill.record.audio,false);
-assert.equal(skills.fan_sulv.subSkill.refresh.audio,false);
-assert.equal(skills.fan_zhenyue.subSkill.reveal.audio,false);
+assert.equal(skills.sst_xiangchou.audio,'ext:原神/audio/columbina/skill:3');
+assert.equal(skills.sst_sulv.audio,'ext:原神/audio/columbina/skill:2');
+assert.equal(skills.sst_xiayin.audio,false);
+assert.equal(skills.sst_xiayin.subSkill.use.audio,'ext:原神/audio/columbina/skill:2');
+assert.equal(skills.sst_xiayin.subSkill.flip.audio,'ext:原神/audio/columbina/skill:2');
+assert.equal(skills.sst_sulv.subSkill.record.audio,false);
+assert.equal(skills.sst_sulv.subSkill.refresh.audio,false);
+assert.equal(skills.sst_zhenyue.subSkill.reveal.audio,false);
 const manifest=JSON.parse(readFileSync(new URL('../audio/columbina/originals/columbina-sources.json',import.meta.url),'utf8'));
-assert.deepEqual([1,2,3].map(i=>manifest.clips['fan_xiangchou'+i].label),['突破的感受·起','突破的感受·承','突破的感受·转']);
-assert.deepEqual([1,2].map(i=>manifest.clips['fan_sulv'+i].label),['元素爆发·其二','元素爆发·其三']);
-assert.deepEqual([1,2].map(i=>manifest.clips['fan_xiayin_use'+i].label),['打开宝箱·其一','打开宝箱·其二']);
+assert.deepEqual([1,2,3].map(i=>manifest.clips['sst_xiangchou'+i].label),['突破的感受·起','突破的感受·承','突破的感受·转']);
+assert.deepEqual([1,2].map(i=>manifest.clips['sst_sulv'+i].label),['元素爆发·其二','元素爆发·其三']);
+assert.deepEqual([1,2].map(i=>manifest.clips['sst_xiayin_use'+i].label),['打开宝箱·其一','打开宝箱·其二']);
 for(const [name,clip] of Object.entries(manifest.clips)) {
-  const data=readFileSync(new URL(`../audio/columbina/${name==='fan_columbina'?'die':'skill'}/${name}.mp3`,import.meta.url));
+  const data=readFileSync(new URL(`../audio/columbina/${name==='sst_columbina'?'die':'skill'}/${name}.mp3`,import.meta.url));
   assert.equal(data.length,clip.bytes);
   assert(data.subarray(0,4).toString()==='OggS'||data.subarray(0,3).toString()==='ID3'||data[0]===0xff,`Audio header: ${name}`);
 }
@@ -218,7 +218,7 @@ const Check=new Function('ui','get','game','lib',engine.slice(engine.indexOf('cl
 const standard=readFileSync(new URL('../../../card/standard.js',import.meta.url),'utf8');
 const fangtian=new Function('ui','get','game','return ({'+standard.slice(standard.indexOf('    fangtian_skill: {'),standard.indexOf('    fangtian_guozhan: {'))+'}).fangtian_skill;')(ui,get,game);
 get.mode=()=> 'identity'; get.select=n=>Array.isArray(n)?n:[n,n]; game.callHook=()=>{};
-const fixed=useOptions.fan_xiayin_card;
+const fixed=useOptions.sst_xiayin_card;
 fixed.shown=true;other.cards=[fixed];
 for(const c of [fixed,real]) {
   c.classList={set:new Set(),add(x){this.set.add(x);},remove(x){this.set.delete(x);},contains(x){return this.set.has(x);}};

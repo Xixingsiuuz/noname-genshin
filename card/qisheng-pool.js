@@ -1,7 +1,7 @@
 // 独立抽样层：不依赖引擎，不创建实体牌；结算层按计划逐张取牌。
 export const darkMagicianPool = Object.freeze({
   pile: Object.freeze(["wuxie", "wuzhong"]),
-  derived: Object.freeze(["fan_heimoshushi", "fan_heimodaozhen", "fan_yongyuanzhihun"]),
+  derived: Object.freeze(["sst_heimoshushi", "sst_heimodaozhen", "sst_yongyuanzhihun"]),
 });
 
 export function sampleDarkMagician(random = Math.random) {
@@ -17,7 +17,7 @@ export function sampleDarkMagician(random = Math.random) {
   }
   for (let i = pileCount; i < 5; i++) {
     let name = darkMagicianPool.derived[Math.floor(roll() * 3)];
-    if (name === darkMagicianPool.derived[0] && roll() < 1 / 3) name = "fan_modaoqishi";
+    if (name === darkMagicianPool.derived[0] && roll() < 1 / 3) name = "sst_modaoqishi";
     result.push({ source: "derived", name });
   }
   return result;

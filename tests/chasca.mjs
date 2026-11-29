@@ -19,14 +19,14 @@ function actor(damageValue = -8, drawValue = 3) {
   };
 }
 const player = Object.assign(actor(), {
-  owned: new Set(["fan_tiaoting", "fan_xixin"]), disabled: new Set(),
+  owned: new Set(["sst_tiaoting", "sst_xixin"]), disabled: new Set(),
   hasSkill(id) { return this.owned.has(id) && !this.disabled.has(id); },
   countDiscardableCards() { return 2; },
   addSkill(id) { if (!this.owned.has(id)) { this.owned.add(id); skills[id]?.init?.(this); } },
   removeSkill(id) { if (this.owned.delete(id)) skills[id]?.onremove?.(this); },
   addTempSkill(id, expiry) { assert.deepEqual(expiry, { global: "phaseAfter" }); this.addSkill(id); },
-  disableSkill(reason, id) { assert.equal(reason, "fan_tiaoting_blocked"); assert.equal(id, "fan_tiaoting"); this.disabled.add(id); },
-  enableSkill(reason) { assert.equal(reason, "fan_tiaoting_blocked"); this.disabled.delete("fan_tiaoting"); },
+  disableSkill(reason, id) { assert.equal(reason, "sst_tiaoting_blocked"); assert.equal(id, "sst_tiaoting"); this.disabled.add(id); },
+  enableSkill(reason) { assert.equal(reason, "sst_tiaoting_blocked"); this.disabled.delete("sst_tiaoting"); },
   logSkill() {},
 });
 let confirm = true, ai;
@@ -47,54 +47,54 @@ async function dispatchDamageEnd(num) {
     }
   }
 }
-assert.equal(skills.fan_xixin.filter(damage(player), player), false);
-assert.equal(skills.fan_xixin.filter(damage(friend, 0), player), false);
+assert.equal(skills.sst_xixin.filter(damage(player), player), false);
+assert.equal(skills.sst_xixin.filter(damage(friend, 0), player), false);
 confirm = false;
-await skills.fan_xixin.content({}, damage(friend), player);
-assert(!player.owned.has("fan_tiaoting_blocked"));
+await skills.sst_xixin.content({}, damage(friend), player);
+assert(!player.owned.has("sst_tiaoting_blocked"));
 assert(ai() > 0, "protecting and drawing for a friend has positive value");
-await skills.fan_xixin.content({}, damage(enemy), player);
+await skills.sst_xixin.content({}, damage(enemy), player);
 assert(ai() < 1, "do not save an enemy and give them cards");
 confirm = true;
 const hit = damage(friend, 3);
-await skills.fan_xixin.content({}, hit, player);
+await skills.sst_xixin.content({}, hit, player);
 assert(hit.cancelled);
 assert.equal(log.at(-1)[2], 2);
-assert(!player.hasSkill("fan_tiaoting"));
-assert(player.hasSkill("fan_xixin"));
-assert(skills.fan_xixin.filter(damage(friend), player), "Xixin remains repeatable");
+assert(!player.hasSkill("sst_tiaoting"));
+assert(player.hasSkill("sst_xixin"));
+assert(skills.sst_xixin.filter(damage(friend), player), "Xixin remains repeatable");
 await dispatchDamageEnd(0);
-assert(player.owned.has("fan_tiaoting_blocked"));
+assert(player.owned.has("sst_tiaoting_blocked"));
 await dispatchDamageEnd(1);
-assert(player.hasSkill("fan_tiaoting"));
+assert(player.hasSkill("sst_tiaoting"));
 const use = { targets: [friend] };
 const trigger = { player: enemy, target: friend, card: {}, getParent: () => use };
-assert(skills.fan_tiaoting.filter(trigger, player));
-player.addSkill("fan_tiaoting_blocked");
-assert(!skills.fan_tiaoting.filter(trigger, player));
+assert(skills.sst_tiaoting.filter(trigger, player));
+player.addSkill("sst_tiaoting_blocked");
+assert(!skills.sst_tiaoting.filter(trigger, player));
 await dispatchDamageEnd(1);
 // First damage starts Xixin; disabling Tiaoting must not abort its second damage.
-enemy.damage = async () => { log.push(["first"]); await skills.fan_xixin.content({}, damage(friend), player); };
+enemy.damage = async () => { log.push(["first"]); await skills.sst_xixin.content({}, damage(friend), player); };
 log.length = 0;
-await skills.fan_tiaoting.content({}, trigger, player);
+await skills.sst_tiaoting.content({}, trigger, player);
 assert(use.all_excluded);
 assert.equal(log[0][0], "first");
 assert.equal(log.at(-1)[1], friend);
-assert(player.owned.has("fan_tiaoting_blocked"));
+assert(player.owned.has("sst_tiaoting_blocked"));
 await dispatchDamageEnd(1);
-assert(!skills.fan_tiaoting.filter(trigger, player));
+assert(!skills.sst_tiaoting.filter(trigger, player));
 use.all_excluded = false;
 confirm = false;
-await skills.fan_tiaoting.content({}, trigger, player);
+await skills.sst_tiaoting.content({}, trigger, player);
 assert(ai({ value: 100 }) < 0, "expensive discards are rejected");
 player.hp = 1;
 trigger.player = player;
-await skills.fan_tiaoting.content({}, trigger, player);
+await skills.sst_tiaoting.content({}, trigger, player);
 assert.equal(ai({ value: 0 }), -Infinity, "avoid lethal self damage");
-assert(!source.includes("fan_xixin_blocked"));
+assert(!source.includes("sst_xixin_blocked"));
 
-player.addSkill("fan_tiaoting_blocked");
-assert(skills.fan_tiaoting_blocked.filter({name:"phase"}, player, "roundEnd"));
-await skills.fan_tiaoting_blocked.content({}, {name:"round"}, player);
-assert(player.hasSkill("fan_tiaoting"));
+player.addSkill("sst_tiaoting_blocked");
+assert(skills.sst_tiaoting_blocked.filter({name:"phase"}, player, "roundEnd"));
+await skills.sst_tiaoting_blocked.content({}, {name:"round"}, player);
+assert(player.hasSkill("sst_tiaoting"));
 console.log("Chasca revised rules simulation passed");

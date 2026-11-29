@@ -30,7 +30,7 @@ const owner = {
   async gain(cards) { gains.push(cards); for (const item of cards) { item.pos = "h"; owner.hand.push(item); } },
 };
 status.event = { player: owner };
-const xian = skills.fan_xiansheng, bai = skills.fan_baie;
+const xian = skills.sst_xiansheng, bai = skills.sst_baie;
 assert.equal(xian.usable, 1); assert.equal(xian.enable, "phaseUse");
 assert.equal(xian.locked, false); assert.equal(bai.locked, false);
 const cost = card("heart", 1, "h"); owner.hand = [cost];
@@ -67,7 +67,7 @@ randomValue = 0;
 const target = { hp: 2, maxHp: 5, effect: -1, inGame: true, isIn() { return this.inGame; },
   async damage(n, source, flag) {
     assert.equal(n, 1); assert.equal(source, owner); assert.equal(flag, "nocard");
-    assert(owner.hasSkill("fan_baie_used"));
+    assert(owner.hasSkill("sst_baie_used"));
     assert(!bai.filter({ num: 1, player: target }, owner), "nested damage cannot reenter");
     this.hits = (this.hits || 0) + 1;
   } };
@@ -89,7 +89,7 @@ target.effect = 2; let evaluated;
 owner.chooseBool = () => ({ set(key, value) { if (key === "ai") evaluated = value(); return this; }, async forResult() { return { bool: false }; } });
 await bai.content({}, damage, owner); assert.equal(evaluated, true);
 target.effect = -2; await bai.content({}, damage, owner); assert.equal(evaluated, false);
-for (const id of ["fan_xiansheng", "fan_baie"]) {
+for (const id of ["sst_xiansheng", "sst_baie"]) {
   assert.equal(skills[id].audio.length, 2);
   for (const audio of skills[id].audio) assert(existsSync(new URL("../" + audio.slice(7), import.meta.url)));
 }

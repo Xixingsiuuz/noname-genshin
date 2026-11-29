@@ -1,11 +1,11 @@
 import { game, get, ui, _status } from "../../../../noname.js";
 
-const tag = "fan_zhenxiang_cards";
+const tag = "sst_zhenxiang_cards";
 export function remaining(record) {
   return record.target.getExpansions(tag).filter(card => record.cards.includes(card));
 }
 export function eligible(event, player) {
-  return event.card?.name === "sha" && player.storage.fan_baoshe_round !== game.roundNumber
+  return event.card?.name === "sha" && player.storage.sst_baoshe_round !== game.roundNumber
     && game.players.filter(p => p.isIn()).every(p => p.countCards("h") >= player.countCards("h"));
 }
 // Synchronous AI-only projection: native distance ignores selected equipment;
@@ -41,9 +41,9 @@ export function coverScore(player, target, card, selected = []) {
   return (after - before) * 8 + (attitude < 0 ? value : 6 - value);
 }
 async function finish(player) {
-  const record = player.storage.fan_zhenxiang;
+  const record = player.storage.sst_zhenxiang;
   if (!record) return;
-  delete player.storage.fan_zhenxiang;
+  delete player.storage.sst_zhenxiang;
   const cards = remaining(record);
   if (!cards.length) return;
   if (record.target.isIn()) {
@@ -52,10 +52,10 @@ async function finish(player) {
   } else await record.target.loseToDiscardpile(cards);
 }
 export default {
-  fan_zhenxiang: {
+  sst_zhenxiang: {
     audio: false, locked: false, direct: true,
     trigger: { player: "phaseUseBegin" },
-    group: ["fan_zhenxiang_expose", "fan_zhenxiang_end"],
+    group: ["sst_zhenxiang_expose", "sst_zhenxiang_end"],
     filter: () => game.players.some(p => p.isIn() && p.countCards("he")),
     async content(event, trigger, player) {
       const result = await player.chooseTarget("真相：你可以选择一名角色", (card, owner, target) => target.countCards("he") > 0)
@@ -72,9 +72,9 @@ export default {
       if (!choice.bool || !target.isIn()) return;
       const cards = choice.cards || choice.links || [];
       if (!cards.length || cards.some(card => !target.getCards("he").includes(card))) return;
-      player.logSkill("fan_zhenxiang", target);
+      player.logSkill("sst_zhenxiang", target);
       const record = {target, cards: cards.slice(), x: cards.length, phase: trigger};
-      player.storage.fan_zhenxiang = record;
+      player.storage.sst_zhenxiang = record;
       const next = target.addToExpansion(cards, target, "giveAuto");
       next.gaintag.add(tag);
       await next;
@@ -84,11 +84,11 @@ export default {
         audio: false, locked: false, forced: true, popup: false,
         trigger: {player: "useCardToPlayer"},
         filter(event, player) {
-          const r = player.storage.fan_zhenxiang;
+          const r = player.storage.sst_zhenxiang;
           return !!r && event.target === r.target && event.getParent("phaseUse") === r.phase && remaining(r).length > 0;
         },
         async content(event, trigger, player) {
-          const r = player.storage.fan_zhenxiang;
+          const r = player.storage.sst_zhenxiang;
           if (!r || !r.target.isIn()) return;
           const cards = remaining(r);
           if (!cards.length) return;
@@ -106,28 +106,28 @@ export default {
       end: {
         audio: false, locked: false, forced: true, popup: false,
         trigger: {player: ["phaseUseEnd", "phaseAfter"]},
-        filter: (event, player) => !!player.storage.fan_zhenxiang,
+        filter: (event, player) => !!player.storage.sst_zhenxiang,
         async content(event, trigger, player) { await finish(player); },
       },
     },
     ai: {threaten: 1.5},
   },
-  fan_zhenxiang_cards: { charlotte: true, marktext: "相", intro: {content: "expansion", markcount: "expansion"} },
-  fan_baoshe: {
+  sst_zhenxiang_cards: { charlotte: true, marktext: "相", intro: {content: "expansion", markcount: "expansion"} },
+  sst_baoshe: {
     audio: false, locked: true, forced: true,
     trigger: {target: "useCardToTarget"},
     filter: eligible,
     async content(event, trigger, player) {
       if (!eligible(trigger, player)) return;
-      player.storage.fan_baoshe_round = game.roundNumber;
+      player.storage.sst_baoshe_round = game.roundNumber;
       const others = game.players.filter(p => p !== player && p.isIn() && p.countCards("he")).sortBySeat(_status.currentPhase || player);
       if (!others.length) return;
       // Collect every decision before moving any cards. Offline engine queues choices;
       // online engine collects concurrently. Neither exposes an earlier contribution.
       const result = await player.chooseCardOL(others, "he", [1, 1], "报社：你可以交给夏洛蒂一张牌")
-        .set("prompt2", false).set("fan_baoshe_receiver", player).set("ai", card => {
+        .set("prompt2", false).set("sst_baoshe_receiver", player).set("ai", card => {
           const owner = get.owner(card);
-          const receiver = _status.event.fan_baoshe_receiver;
+          const receiver = _status.event.sst_baoshe_receiver;
           return get.attitude(owner, receiver) > 0 ? 6 - get.value(card, owner) : -1;
         }).forResult();
       for (let i = 0; i < others.length; i++) {

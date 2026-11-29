@@ -25,7 +25,7 @@ export function installCynoCardPrompt(lib, ui, get, status) {
       event.isMine() && ui.selected.cards.length === 1 ? ui.selected.cards[0] : undefined;
     const name = selected && get.card()?.name;
     const card = name && lib.card[name];
-    const description = card?.derivation === "fan_cyno" &&
+    const description = card?.derivation === "sst_cyno" &&
       lib.translate[name + "_info"];
     const dialog = event?.dialog;
     const caption = description && dialog?.content?.querySelector(".caption");

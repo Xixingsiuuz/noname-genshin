@@ -1,8 +1,8 @@
 import { lib, get, ui, game, _status } from "../../../noname.js";
 
-export const duck = "fan_zhongquanchujiya";
+export const duck = "sst_zhongquanchujiya";
 export const duckOf = player => player.getCards("e").find(card => card.name === duck);
-export const isAino = player => [player.name, player.name1, player.name2].includes("fan_aino");
+export const isAino = player => [player.name, player.name1, player.name2].includes("sst_aino");
 export const canReceiveDuck = (player, card, replace = true) =>
   player.isIn() && !player.isMin() && (replace ? player.canEquip(card, true) : player.hasEmptySlot("equip1") && player.canEquip(card));
 
@@ -11,12 +11,12 @@ const discardable = (player, zone) =>
 
 export const ainoCards = {
   [duck]: {
-    derivation: "fan_aino",
+    derivation: "sst_aino",
     type: "equip",
     subtype: "equip1",
     distance: { attackFrom: -4 },
     fullskin: true,
-    image: "ext:原神/image/card/fan_zhongquanchujiya-framed.png",
+    image: "ext:原神/image/card/sst_zhongquanchujiya-framed.png",
     destroy(card, position, player, event) {
       // 原生 equip 先将旧持有者的实体素材转入 special，再直接装备。
       return position !== "equip" && !(position === "special"
@@ -27,8 +27,8 @@ export const ainoCards = {
       const card = event.card.cards[0];
       const stillEquipped = () => player.isIn() && duckOf(player) === card;
       if (!stillEquipped()) return;
-      const count = (card.fan_duck_previousDiscard || 0) + 1;
-      delete card.fan_duck_previousDiscard;
+      const count = (card.sst_duck_previousDiscard || 0) + 1;
+      delete card.sst_duck_previousDiscard;
       const equips = discardable(player, "e").filter(equip => equip !== card);
       let discarded = 0;
       if (equips.length) {
@@ -110,11 +110,11 @@ export const ainoCards = {
       if (!stillEquipped()) return;
       const next = player.getNext();
       if (next === player || !canReceiveDuck(next, card)) return;
-      card.fan_duck_previousDiscard = discarded;
+      card.sst_duck_previousDiscard = discarded;
       try {
         await next.equip(card);
       } finally {
-        delete card.fan_duck_previousDiscard;
+        delete card.sst_duck_previousDiscard;
       }
     },
     ai: { basic: { equipValue: 5 } },

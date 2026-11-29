@@ -18,20 +18,20 @@ import { skyStrikerCards, skyStrikerTranslate } from "./sky-striker.js";
 import { sixSamuraiCards, sixSamuraiTranslate } from "./six-samurai.js";
 
 const deckTips = [
-  ["黑魔术师", "fan_heimoshumiyi", cynoCards, ["wuxie", "wuzhong"]],
-  ["青眼白龙", "fan_qingyanlonghonglin", blueEyesCards, ["sha", "jiu"]],
-  ["元素英雄", "fan_yingxiongderonghe", heroCards, ["sha"], "装备牌"],
-  ["星尘同步", "fan_xingchendehuiguang", stardustCards, ["shan"], "点数为1至3的牌"],
-  ["希望皇霍普", "fan_xiwangdechaoyue", utopiaCards, ["sha", "wuxie"]],
-  ["异色眼", "fan_lingbaizhiqiji", pendulumCards, ["sha", "jiu"]],
-  ["码语者", "fan_dianzijielianjie", cyberseCards, ["sha", "guohe"]],
-  ["真红眼", "fan_zhenhongzhijuexing", redEyesCards, ["sha", "huogong"]],
-  ["电子龙", "fan_jiguanglongxilei", cyberDragonCards, ["tiesuo"], "防具牌"],
-  ["列车", "fan_chaonujilieche", trainCards, ["sha", "tiesuo"]],
-  ["黑羽", "fan_qiheizhixuanfeng", blackwingCards, [], "黑色【杀】、黑色非【杀】牌"],
-  ["真帝王", "fan_fanshenzhidiwang", monarchCards, ["sha", "guohe"]],
-  ["闪刀", "fan_shandaozhijilve", skyStrikerCards, ["shan", "tao"]],
-  ["六武众", "fan_liuwuzhijiezhen", sixSamuraiCards, ["sha", "juedou"]],
+  ["黑魔术师", "sst_heimoshumiyi", cynoCards, ["wuxie", "wuzhong"]],
+  ["青眼白龙", "sst_qingyanlonghonglin", blueEyesCards, ["sha", "jiu"]],
+  ["元素英雄", "sst_yingxiongderonghe", heroCards, ["sha"], "装备牌"],
+  ["星尘同步", "sst_xingchendehuiguang", stardustCards, ["shan"], "点数为1至3的牌"],
+  ["希望皇霍普", "sst_xiwangdechaoyue", utopiaCards, ["sha", "wuxie"]],
+  ["异色眼", "sst_lingbaizhiqiji", pendulumCards, ["sha", "jiu"]],
+  ["码语者", "sst_dianzijielianjie", cyberseCards, ["sha", "guohe"]],
+  ["真红眼", "sst_zhenhongzhijuexing", redEyesCards, ["sha", "huogong"]],
+  ["电子龙", "sst_jiguanglongxilei", cyberDragonCards, ["tiesuo"], "防具牌"],
+  ["列车", "sst_chaonujilieche", trainCards, ["sha", "tiesuo"]],
+  ["黑羽", "sst_qiheizhixuanfeng", blackwingCards, [], "黑色【杀】、黑色非【杀】牌"],
+  ["真帝王", "sst_fanshenzhidiwang", monarchCards, ["sha", "guohe"]],
+  ["闪刀", "sst_shandaozhijilve", skyStrikerCards, ["shan", "tao"]],
+  ["六武众", "sst_liuwuzhijiezhen", sixSamuraiCards, ["sha", "juedou"]],
 ];
 
 // Card packs may not have registered their translations when this package is built.
@@ -109,9 +109,9 @@ export function createCardPackage() {
       pack.card[name] = Object.defineProperties({}, Object.getOwnPropertyDescriptors(card));
       pack.card[name].fanDerivedCardPreview = true;
     }
-    if (card.derivation === "fan_cyno") {
+    if (card.derivation === "sst_cyno") {
       const globals = Array.isArray(card.global) ? card.global : card.global ? [card.global] : [];
-      pack.card[name].global = [...globals, "fan_cyno_card_sound"];
+      pack.card[name].global = [...globals, "sst_cyno_card_sound"];
     }
     const key = name + "_info";
     const description = pack.translate[key];

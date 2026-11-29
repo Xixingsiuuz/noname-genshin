@@ -38,23 +38,23 @@ for (const name of ["chooseToUse", "chooseToRespond"]) {
       };
       const parent = { name, filterCard: () => true,
         restore() { this.restored = true; }, backup(skill) { this.backed = skill; } };
-      const result = { bool: true, targets: [target], skill: "fan_huanxi_backup" };
-      await skills.fan_huanxi.chooseButton.backup([["basic", "", "sha", "fire"]])
+      const result = { bool: true, targets: [target], skill: "sst_huanxi_backup" };
+      await skills.sst_huanxi.chooseButton.backup([["basic", "", "sha", "fire"]])
         .precontent({ result, getParent: () => parent }, null, player);
       const correct = hasCard === (answer === "有");
-      assert.equal(voiceCalls.at(-1)[0], correct ? "fan_huanxi_right" : "fan_huanxi_wrong");
+      assert.equal(voiceCalls.at(-1)[0], correct ? "sst_huanxi_right" : "sst_huanxi_wrong");
       assert.equal(voiceCalls.at(-1)[1], player);
       assert.ok(parent.restored);
-      assert.ok(added.includes("fan_huanxi_used"));
-      assert.equal(added.includes("fan_huanxi_blocked"), correct);
+      assert.ok(added.includes("sst_huanxi_used"));
+      assert.equal(added.includes("sst_huanxi_blocked"), correct);
       const auto = !correct && name === "chooseToRespond";
-      assert.equal(parent.backed, correct || auto ? undefined : "fan_huanxi_use");
+      assert.equal(parent.backed, correct || auto ? undefined : "sst_huanxi_use");
       assert.equal(result.cancel, !auto);
       assert.equal(result.skill, undefined);
       assert.deepEqual(result.targets, []);
       if (!correct && !auto) {
-        assert.equal(skills.fan_huanxi_use.viewAs.name, "sha");
-        assert.equal(skills.fan_huanxi_use.viewAs.nature, "fire");
+        assert.equal(skills.sst_huanxi_use.viewAs.name, "sha");
+        assert.equal(skills.sst_huanxi_use.viewAs.nature, "fire");
       }
     }
   }
@@ -68,13 +68,13 @@ for (const cardName of ["wuzhong", "wuxie", "sha"]) {
   game.filterPlayer = filter => [player, target].filter(filter);
   const parent = { name: "chooseToUse", filterCard: () => true,
     restore() {}, backup(skill) { this.backed = skill; } };
-  const result = { bool: true, targets: [target], skill: "fan_huanxi_backup" };
-  await skills.fan_huanxi.chooseButton.backup([["trick", "", cardName]])
+  const result = { bool: true, targets: [target], skill: "sst_huanxi_backup" };
+  await skills.sst_huanxi.chooseButton.backup([["trick", "", cardName]])
     .precontent({ result, getParent: () => parent }, null, player);
   assert.equal(result.cancel, cardName === "sha");
-  assert.equal(parent.backed, cardName === "sha" ? "fan_huanxi_use" : undefined);
+  assert.equal(parent.backed, cardName === "sha" ? "sst_huanxi_use" : undefined);
   assert.deepEqual(result.targets, cardName === "wuzhong" ? [player] : []);
-  assert.equal(result.card.storage.fan_huanxi, true);
+  assert.equal(result.card.storage.sst_huanxi, true);
 }
 // 从本地 v1.11.6 源码取出 _wuxie 最后两步，覆盖真实的延后 precontent 路径。
 const standard = readFileSync(new URL('../../../card/standard.js', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
@@ -104,15 +104,15 @@ for (const hasCard of [false, true]) {
         assert.equal(card.name, 'wuxie'); assert.equal(actor, player);
         assert.equal(mode, 'forceEnable'); return enabled;
       };
-      lib.skill.fan_huanxi_backup = skills.fan_huanxi.chooseButton.backup([['trick', '', 'wuxie']]);
-      const result = {bool: true, skill: 'fan_huanxi_backup', targets: [guesser]};
+      lib.skill.sst_huanxi_backup = skills.sst_huanxi.chooseButton.backup([['trick', '', 'wuxie']]);
+      const result = {bool: true, skill: 'sst_huanxi_backup', targets: [guesser]};
       // 故意不提供 restore/filterCard/backup，匹配截图中的 _wuxie 父事件。
       const parent = { name: '_wuxie', triggername: 'useCardToBegin', wuxieresult: player,
         wuxieresult2: result, goto(step) {this.retry = step;} };
       const trigger = {player: originalUser, card: originalCard};
       await wuxieSteps[0](parent, trigger);
       const pre = pending.pop();
-      assert.equal(pre.name, 'pre_fan_huanxi_backup');
+      assert.equal(pre.name, 'pre_sst_huanxi_backup');
       pre.getParent = () => parent;
       await pre.content(pre, null, pre.player);
       await wuxieSteps[1](parent, trigger);
@@ -120,12 +120,12 @@ for (const hasCard of [false, true]) {
       const success = !correct && enabled;
       assert.equal(uses.length, Number(success));
       assert.equal(parent.retry, success ? undefined : 0);
-      assert.equal(added.includes('fan_huanxi_blocked'), correct);
-      assert(added.includes('fan_huanxi_used'));
+      assert.equal(added.includes('sst_huanxi_blocked'), correct);
+      assert(added.includes('sst_huanxi_used'));
       assert.equal(result.skill, undefined);
       assert.deepEqual(result.targets, []);
       if (success) {
-        assert.equal(uses[0].result.card.storage.fan_huanxi, true);
+        assert.equal(uses[0].result.card.storage.sst_huanxi, true);
         assert.deepEqual(uses[0].respondTo, [originalUser, originalCard]);
       }
     }
@@ -133,25 +133,25 @@ for (const hasCard of [false, true]) {
 }
 lib.filter.cardEnabled = () => true;
 const player = { hasSkill: () => false };
-assert.equal(skills.fan_huanxi.filter({ filterCard: card => card.name === "wuzhong" }, player), true);
-assert.equal(skills.fan_huanxi.filter({ filterCard: card => card.name === "lebu" }, player), false);
-assert.equal(skills.fan_huanxi.hiddenCard({ hasSkill: () => true }, "sha"), false);
-assert.equal(skills.fan_huanxi.hiddenCard(player, "lebu"), false);
+assert.equal(skills.sst_huanxi.filter({ filterCard: card => card.name === "wuzhong" }, player), true);
+assert.equal(skills.sst_huanxi.filter({ filterCard: card => card.name === "lebu" }, player), false);
+assert.equal(skills.sst_huanxi.hiddenCard({ hasSkill: () => true }, "sha"), false);
+assert.equal(skills.sst_huanxi.hiddenCard(player, "lebu"), false);
 const other = {};
 for (const sourcePlayer of [player, other]) {
   status.event = { name: "chooseToUse", respondTo: [sourcePlayer], getParent: () => null };
-  assert.equal(skills.fan_huanxi_blocked.mod.cardEnabled({}, player), sourcePlayer === player ? undefined : false);
+  assert.equal(skills.sst_huanxi_blocked.mod.cardEnabled({}, player), sourcePlayer === player ? undefined : false);
   status.event.name = "chooseToRespond";
-  assert.equal(skills.fan_huanxi_blocked.mod.cardRespondable({}, player), sourcePlayer === player ? undefined : false);
+  assert.equal(skills.sst_huanxi_blocked.mod.cardRespondable({}, player), sourcePlayer === player ? undefined : false);
 }
 status.event = { name: "chooseToUse", type: "phase", getParent: () => ({ player: other }) };
-assert.equal(skills.fan_huanxi_blocked.mod.cardEnabled({}, player), undefined);
-assert.equal(skills.fan_moshu.filterCard({ suit: "heart" }, player), true);
-assert.equal(skills.fan_moshu.filterCard({ suit: "diamond" }, player), false);
+assert.equal(skills.sst_huanxi_blocked.mod.cardEnabled({}, player), undefined);
+assert.equal(skills.sst_moshu.filterCard({ suit: "heart" }, player), true);
+assert.equal(skills.sst_moshu.filterCard({ suit: "diamond" }, player), false);
 for (const count of [0, 1]) {
   let discarded = false;
   status.currentPhase = { isIn: () => true, countDiscardableCards: () => count };
-  await skills.fan_huanxi_discard.content({}, {}, {
+  await skills.sst_huanxi_discard.content({}, {}, {
     isIn: () => true,
     async discardPlayerCard(target, zone, forced) {
       assert.equal(target, status.currentPhase);

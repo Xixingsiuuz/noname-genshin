@@ -1,6 +1,6 @@
 import { game, get, lib } from "../../../../noname.js";
 
-const unfinished = "fan_hundun_weijing";
+const unfinished = "sst_hundun_weijing";
 const audio = "ext:原神/audio/durin/skill:3";
 const silent = ["tao", "wuzhong", "taoyuan", "wugu"];
 const ordering = card => get.position(card, true) === "o";
@@ -29,7 +29,7 @@ function extraTarget(use, player, target) {
 }
 
 export default {
-  fan_hundun: {
+  sst_hundun: {
     trigger: { player: "damageEnd", source: "damageSource" },
     audio,
     direct: true,
@@ -38,7 +38,7 @@ export default {
       const confirm = await player.chooseBool("混沌：亮出牌堆顶两张牌，获得一张，弃置另一张并获得同色“未竟”")
         .set("prompt2", false).set("choice", true).forResult();
       if (!confirm.bool || !player.isIn()) return;
-      player.logSkill("fan_hundun");
+      player.logSkill("sst_hundun");
       const cards = get.cards(2);
       await game.cardsGotoOrdering(cards);
       const reveal = player.showCards(cards, "混沌").set("closeDialog", false);
@@ -82,9 +82,9 @@ export default {
       }
     },
   },
-  fan_hundun_weijing_red: markIntro("红"),
-  fan_hundun_weijing_black: markIntro("黑"),
-  fan_suxing: {
+  sst_hundun_weijing_red: markIntro("红"),
+  sst_hundun_weijing_black: markIntro("黑"),
+  sst_suxing: {
     locked: true,
     forced: true,
     audio: false,
@@ -97,7 +97,7 @@ export default {
       const mark = matching(trigger);
       if (!mark || !player.countMark(mark)) return;
       player.removeMark(mark, 1, false);
-      if (!silent.includes(trigger.card.name)) game.trySkillAudio("fan_suxing_voice", player, true);
+      if (!silent.includes(trigger.card.name)) game.trySkillAudio("sst_suxing_voice", player, true);
       if (!player.isIn()) return;
       if (!game.hasPlayer(target => extraTarget(trigger, player, target))) {
         trigger.effectCount++;
@@ -111,8 +111,8 @@ export default {
       if (target && extraTarget(trigger, player, target)) trigger.targets.push(target);
     },
   },
-  fan_suxing_voice: { audio },
-  fan_zixu: {
+  sst_suxing_voice: { audio },
+  sst_zixu: {
     audio,
     direct: true,
     trigger: { player: "phaseJieshuBegin" },
@@ -128,7 +128,7 @@ export default {
       const card = result.cards?.[0];
       if (!result.bool || !player.isIn() || !player.getCards("he").includes(card)) return;
       const mark = colorMark(get.color(card, false));
-      player.logSkill("fan_zixu");
+      player.logSkill("sst_zixu");
       await player.loseToDiscardpile(card);
       if (mark && player.isIn()) player.addMark(mark, 1, false);
     },

@@ -26,7 +26,7 @@ export function cangfengTakeScore(cards, target, owner) {
 }
 
 export default {
-  fan_lengren: {
+  sst_lengren: {
     audio: false, locked: false, direct: true,
     trigger: {source: "damageBegin2"},
     filter(event, player) {
@@ -38,7 +38,7 @@ export default {
       const answer = await player.chooseBool("冷刃：依次弃置其两张牌？")
         .set("prompt2", false).set("choice", get.effect(target, {name: "guohe"}, player, player) > 0).forResult();
       if (!answer.bool || !player.isIn() || !target.isIn()) return;
-      player.logSkill("fan_lengren", target);
+      player.logSkill("sst_lengren", target);
       for (let i = 0; i < 2; i++) {
         if (!player.isIn() || !target.isIn() || !target.countDiscardableCards(player, "he")) break;
         await player.discardPlayerCard(target, "he", true).set("prompt", "冷刃：弃置其一张牌").set("prompt2", false);
@@ -48,30 +48,48 @@ export default {
       if (card.name === "sha" && target && target.countDiscardableCards(player, "he")) return [1, 0, 1, -Math.min(2, target.countCards("he"))];
     }} },
   },
-  fan_cangfeng: {
+  sst_cangfeng: {
     audio: false, locked: false, enable: "phaseUse", usable: 1,
     manualConfirm: true, fanPairedConfirm: true,
-    filterTarget: (card, player, target) => target !== player,
+    notarget: true,
+    prompt: "藏锋：亮出牌堆顶四张牌并秘密选择一张",
+    prompt2: false,
     async content(event, trigger, player) {
-      const target = event.targets[0];
-      if (!player.isIn() || !target.isIn()) return;
+      if (!player.isIn()) return;
       const cards = get.cards(4);
       await game.cardsGotoOrdering(cards);
       try {
-        await player.showCards(cards, "藏锋");
-        let available = cards.filter(ordering);
-        if (!player.isIn() || !target.isIn() || !available.length) return;
-        const secretResult = await player.chooseButton(["藏锋：秘密选择一张牌", available], true)
-          .set("manualConfirm", true).set("filterButton", button => ordering(button.link))
-          .set("ai", button => {
-            const value = get.value(button.link, target);
-            return (get.attitude(player, target) < 0 ? value : -value) + Math.random() * 4;
-          }).forResult();
+        const reveal = player.showCards(cards, "藏锋").set("closeDialog", false);
+        let available, secretResult;
+        try {
+          await reveal;
+          available = cards.filter(ordering);
+          if (!player.isIn() || !available.length) return;
+          const dialog = get.idDialog(reveal.videoId);
+          const prompt = "藏锋：秘密选择一张牌";
+          if (dialog) dialog.setCaption(prompt);
+          const choice = player.chooseButton([prompt, available], true)
+            .set("manualConfirm", true).set("filterButton", button => ordering(button.link))
+            .set("ai", button => get.value(button.link, player) + Math.random() * 4);
+          // Reuse the native reveal, rather than creating a second card dialog.
+          if (dialog) choice.set("createDialog", null).set("dialog", reveal.videoId);
+          secretResult = await choice.forResult();
+        } finally {
+          if (reveal.videoId != null) game.broadcastAll("closeDialog", reveal.videoId);
+        }
         const secret = secretResult.links?.[0];
         if (!secretResult.bool || !available.includes(secret) || !ordering(secret)) return;
         // Do not broadcast, log or attach the secret to a public card/dialog/storage.
         available = cards.filter(ordering);
-        if (!player.isIn() || !target.isIn() || !available.length) return;
+        if (!player.isIn() || !available.length) return;
+        const selected = await player.chooseTarget(true, "藏锋：选择获得牌的角色", (card, owner, current) => current !== owner && current.isIn())
+          .set("prompt2", false).set("manualConfirm", true)
+          .set("ai", current => {
+            const attacks = cangfengAttacks();
+            return 1 - get.attitude(player, current) + Math.max(0, ...attacks.map(card => get.effect(current, card, player, player)));
+          }).forResult();
+        const target = selected.targets?.[0];
+        if (!selected.bool || !target?.isIn() || target === player || !player.isIn()) return;
         const plan = cangfengTakeScore(available, target, player).cards;
         const result = await target.chooseButton(["藏锋：选择获得的牌", available], [1, available.length], true)
           .set("manualConfirm", true).set("filterButton", button => ordering(button.link))

@@ -12,7 +12,7 @@ function controlNicoleStory(player, active) {
   const next = () => {
     if (!state.active || player._fanXuanjiStory !== state || !player.isIn()
       || !lib.config.background_speak || state.index > 5) return;
-    game.playAudio({ path: `ext:原神/audio/nicole/skill/fan_xuanji_story${state.index++}.mp3`,
+    game.playAudio({ path: `ext:原神/audio/nicole/skill/sst_xuanji_story${state.index++}.mp3`,
       onEnded: next, onError: () => { state.active = false; } });
   };
   next();

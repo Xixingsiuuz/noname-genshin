@@ -16,8 +16,8 @@ function openingValue(player, card) {
 
 // 出尘代价很高：通常放弃；失拍时用低价值牌修正，或保留攻击牌尝试补刀。
 function chuchenDiscard(player, discard) {
-  const correctRhythm = player.hasSkill("fan_pianzhuan")
-    && player.hasSkill("fan_pianzhuan_yang") && !!player.storage.fan_pianzhuan;
+  const correctRhythm = player.hasSkill("sst_pianzhuan")
+    && player.hasSkill("sst_pianzhuan_yang") && !!player.storage.sst_pianzhuan;
   let score = correctRhythm ? 4 - get.value(discard, player) : -1;
   // 弃装备可能改变距离、伤害或响应限制，补刀估计只考虑弃手牌的稳定情况。
   if (get.position(discard) !== "h") return score;
@@ -33,29 +33,29 @@ function chuchenDiscard(player, discard) {
   return score;
 }
 
-const targetedUse = evt => evt.fan_pianzhuan_targeted ?? !!evt.targets?.length;
+const targetedUse = evt => evt.sst_pianzhuan_targeted ?? !!evt.targets?.length;
 
 export default {
-  fan_pianzhuan: {
+  sst_pianzhuan: {
     audio: false,
     trigger: { player: ["phaseUseBegin", "phaseJieshuBegin"] },
     forced: true,
     locked: true,
     zhuanhuanji: true,
-    group: "fan_pianzhuan_record",
+    group: "sst_pianzhuan_record",
     mark: true,
     marktext: "☯",
     intro: { content: storage => `下次执行：${storage ? "阴" : "阳"}` },
     async content(event, trigger, player) {
-      const yin = !!player.storage.fan_pianzhuan;
+      const yin = !!player.storage.sst_pianzhuan;
       // 旧效果在本次发动时到期，新效果在摸牌后生效。
-      player.removeSkill("fan_pianzhuan_yang");
-      player.removeSkill("fan_pianzhuan_yin");
+      player.removeSkill("sst_pianzhuan_yang");
+      player.removeSkill("sst_pianzhuan_yin");
       await player.draw();
       if (!player.isIn()) return;
-      player.addSkill(yin ? "fan_pianzhuan_yin" : "fan_pianzhuan_yang");
-      player.changeZhuanhuanji("fan_pianzhuan");
-      game.trySkillAudio("fan_pianzhuan_convert_voice", player, true);
+      player.addSkill(yin ? "sst_pianzhuan_yin" : "sst_pianzhuan_yang");
+      player.changeZhuanhuanji("sst_pianzhuan");
+      game.trySkillAudio("sst_pianzhuan_convert_voice", player, true);
     },
     subSkill: {
       record: {
@@ -67,7 +67,7 @@ export default {
         locked: true,
         async content(event, trigger) {
           // 在取消目标前保存使用时是否指定目标，阴期间同样记录，不退还首牌资格。
-          trigger.fan_pianzhuan_targeted = !!trigger.targets?.length;
+          trigger.sst_pianzhuan_targeted = !!trigger.targets?.length;
         },
       },
       yang: {
@@ -98,16 +98,16 @@ export default {
         forced: true,
         popup: false,
         filter(event, player) {
-          return !event.fan_pianzhuan_repeated && targetedUse(event)
+          return !event.sst_pianzhuan_repeated && targetedUse(event)
             && firstUse(player, event, targetedUse);
         },
         audio: false,
         async content(event, trigger, player) {
           const use = trigger;
           // 多目标牌只增加一次整牌结算；嵌套使用有各自独立的 useCard。
-          use.fan_pianzhuan_repeated = true;
+          use.sst_pianzhuan_repeated = true;
           use.effectCount++;
-          if (get.type(use.card, null, player) !== "equip") game.trySkillAudio("fan_pianzhuan_repeat_voice", player, true);
+          if (get.type(use.card, null, player) !== "equip") game.trySkillAudio("sst_pianzhuan_repeat_voice", player, true);
         },
       },
       yin: {
@@ -137,18 +137,18 @@ export default {
           const use = trigger.getParent();
           if (!use.targets?.includes(player) || use.excluded.includes(player)) return;
           use.excluded.add(player);
-          game.trySkillAudio("fan_pianzhuan_guard_voice", player, true);
+          game.trySkillAudio("sst_pianzhuan_guard_voice", player, true);
         },
       },
     },
   },
-  fan_pianzhuan_convert_voice: { charlotte: true, audio: ["ext:原神/audio/nilou/skill/fan_pianzhuan_yang_voice.mp3", "ext:原神/audio/nilou/skill/fan_pianzhuan_yin_voice.mp3", "ext:原神/audio/nilou/skill/fan_pianzhuan_repeat_voice.mp3", "ext:原神/audio/nilou/skill/fan_pianzhuan_guard_voice.mp3"] },
-  fan_pianzhuan_yang_voice: { charlotte: true, audio: "ext:原神/audio/nilou/skill:true" },
-  fan_pianzhuan_yin_voice: { charlotte: true, audio: "ext:原神/audio/nilou/skill:true" },
-  fan_pianzhuan_repeat_voice: { charlotte: true, audio: "ext:原神/audio/nilou/skill:3:ogg" },
-  fan_pianzhuan_guard_voice: { charlotte: true, audio: "ext:原神/audio/nilou/skill:3:ogg" },
-  fan_chuchen: {
-    audio: ["ext:原神/audio/nilou/skill/fan_chuchen.mp3", "ext:原神/audio/nilou/skill/fan_chuchen_extra.mp3"],
+  sst_pianzhuan_convert_voice: { charlotte: true, audio: ["ext:原神/audio/nilou/skill/sst_pianzhuan_yang_voice.mp3", "ext:原神/audio/nilou/skill/sst_pianzhuan_yin_voice.mp3", "ext:原神/audio/nilou/skill/sst_pianzhuan_repeat_voice.mp3", "ext:原神/audio/nilou/skill/sst_pianzhuan_guard_voice.mp3"] },
+  sst_pianzhuan_yang_voice: { charlotte: true, audio: "ext:原神/audio/nilou/skill:true" },
+  sst_pianzhuan_yin_voice: { charlotte: true, audio: "ext:原神/audio/nilou/skill:true" },
+  sst_pianzhuan_repeat_voice: { charlotte: true, audio: "ext:原神/audio/nilou/skill:3:ogg" },
+  sst_pianzhuan_guard_voice: { charlotte: true, audio: "ext:原神/audio/nilou/skill:3:ogg" },
+  sst_chuchen: {
+    audio: ["ext:原神/audio/nilou/skill/sst_chuchen.mp3", "ext:原神/audio/nilou/skill/sst_chuchen_extra.mp3"],
     trigger: { player: "phaseEnd" },
     direct: true,
     locked: false,
@@ -163,7 +163,7 @@ export default {
         .forResult();
       if (!result.bool) return;
       if (!player.isIn()) return;
-      player.logSkill("fan_chuchen");
+      player.logSkill("sst_chuchen");
       // 发动后先翻面，翻面及其触发效果结算完毕后再进入额外阶段。
       await player.turnOver();
       if (player.isIn()) await player.phaseUse();

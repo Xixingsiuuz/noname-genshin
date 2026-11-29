@@ -7,7 +7,7 @@ const prototype = { setIdentity(identity) { this.label = identity; writes++; ret
 function player(label, controlled = false) {
   return Object.assign(Object.create(prototype), {
     identity: "fan", label, identityShown: false,
-    storage: { fan_zibai_control: controlled },
+    storage: { sst_zibai_control: controlled },
   });
 }
 const owner = player("zhong"), target = player("猜", true);
@@ -59,11 +59,11 @@ assert.throws(() => game.swapPlayer(target), /swap failed/);
 assert.equal(target.label, "猜");
 assert.equal(Object.hasOwn(target, "setIdentity"), false, "exceptions restore the native method");
 delete game.fail;
-target.storage.fan_zibai_control = false;
+target.storage.sst_zibai_control = false;
 game.swapPlayer(target);
 assert.equal(target.label, "fan", "unrelated native control is unchanged");
 lib.config.mode = "guozhan";
-target.storage.fan_zibai_control = true;
+target.storage.sst_zibai_control = true;
 target.label = "unknown";
 game.swapPlayer(target);
 assert.equal(target.label, "unknown");

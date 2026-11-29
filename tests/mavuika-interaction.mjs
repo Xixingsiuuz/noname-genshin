@@ -12,7 +12,7 @@ const player = {
   isIn() { return this.present; }, isOut() { return !this.present; },
   countMark: () => player.marks, getCards: () => [],
   removeMark(id, count) { assert.equal(count, 1); player.marks -= count; timeline.push("pay"); },
-  addTempSkill(id, expire) { assert.equal(id, "fan_chihun_used"); assert.deepEqual(expire, { global: "roundStart" }); },
+  addTempSkill(id, expire) { assert.equal(id, "sst_chihun_used"); assert.deepEqual(expire, { global: "roundStart" }); },
   logSkill() {}, getUseValue: card => card.name === "tao" ? 8 : 4,
 };
 const enemy = { isOut: () => false }, ally = { isOut: () => false };
@@ -50,8 +50,8 @@ const game = { roundNumber: 5, players: [player, enemy, ally],
 const source = read("../character/skills/mavuika.js");
 const skills = new Function("lib", "game", "get", "ui", "_status", source
   .replace(/^import .*;\r?\n/gm, "").replace("export default", "return"))(lib, game, get, ui, status);
-const use = skills.fan_chihun.subSkill.use;
-lib.skill.fan_chihun_use = use;
+const use = skills.sst_chihun.subSkill.use;
+lib.skill.sst_chihun_use = use;
 // Exercise real native backup/restore, selection checks and auto-confirm hook.
 const eventSource = read("../../../noname/library/element/gameEvent.js");
 const methods = {};
@@ -103,7 +103,7 @@ function origin(name = "chooseToUse", required, fixedTarget) {
 }
 // Clicking the skill can immediately enter its native name chooser with auto-confirm OFF.
 status.event = origin();
-status.event.backup("fan_chihun_use");
+status.event.backup("sst_chihun_use");
 assert(game.check()); assert.equal(submits, 1, "no initial activation confirmation");
 status.event.restore();
 const parent = status.event;
@@ -126,8 +126,8 @@ async function backupFor(name, responding = false, fixedTarget) {
   const event = origin(responding ? "chooseToRespond" : "chooseToUse", responding ? name : undefined, fixedTarget);
   status.event = event;
   const backup = use.chooseButton.backup([["basic", "", name]], player);
-  lib.skill.fan_chihun_use_backup = backup;
-  event.backup("fan_chihun_use_backup");
+  lib.skill.sst_chihun_use_backup = backup;
+  event.backup("sst_chihun_use_backup");
   return { event, backup };
 }
 // Sha waits for target and manual confirmation, regardless of the global setting.
@@ -154,7 +154,7 @@ for (const configAuto of [false, true]) for (const [name, responding, target] of
 }
 
 // State changes before scheduled completion prevent submission and do not consume anything.
-for (const change of [() => player.marks = 0, () => player.storage.fan_chihun_round = game.roundNumber,
+for (const change of [() => player.marks = 0, () => player.storage.sst_chihun_round = game.roundNumber,
   () => player.present = false, () => status.event = {}]) {
   player.marks = 2; player.storage = {}; player.present = true;
   ({ event, backup } = await backupFor("tao")); before = submits;
@@ -169,7 +169,7 @@ before = submits; assert.equal(game.check(), false); await Promise.resolve(); as
 player.marks = 2; player.storage = {};
 ({ event, backup } = await backupFor("sha"));
 await backup.precontent({ result: { bool: true } }, {}, player);
-assert.equal(player.marks, 1); assert.deepEqual(timeline, ["pay", "fan_chihun_convert"]);
+assert.equal(player.marks, 1); assert.deepEqual(timeline, ["pay", "sst_chihun_convert"]);
 assert.equal(use.hiddenCard(player, "shan"), false);
 const rejected = { result: { bool: true } };
 await backup.precontent(rejected, {}, player); assert.equal(rejected.result.bool, false);
@@ -181,5 +181,5 @@ const ice = use.chooseButton.backup([["basic", "", "sha", "ice"]], player);
 const bad = { result: { bool: true } }; await ice.precontent(bad, {}, player);
 assert.equal(bad.result.bool, false); assert.equal(player.marks, 1);
 const translate = read("../character/translate.js");
-assert(translate.includes('fan_chihun_info: "每当有【杀】进入弃牌堆，你获得1个“战意”标记（至多4个），若数量超过上限则改为摸1张牌。每轮限一次，你可以移除1个“战意”标记，视为使用一张基本牌。"'));
+assert(translate.includes('sst_chihun_info: "每当有【杀】进入弃牌堆，你获得1个“战意”标记（至多4个），若数量超过上限则改为摸1张牌。每轮限一次，你可以移除1个“战意”标记，视为使用一张基本牌。"'));
 console.log("PASS: Mavuika native backup/restore, selection and confirm hook; direct name picker, cancel/manual confirmation, Sha target selection, automatic response/Peach/Wine with auto-confirm on/off, fixed rescue target, live validation, per-round usage and classic Sha natures (interaction simulation; no live UI test).");

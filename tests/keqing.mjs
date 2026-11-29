@@ -9,7 +9,7 @@ const get = {
   autoViewAs: card => card, info: card => typeof card === "string" ? lib.skill[card] : lib.card[card.name],
 };
 const game = {
-  checkMod(card, player, num, name) { assert.equal(name, "cardUsable"); return skills.fan_leili.mod.cardUsable(card, player) ?? num; },
+  checkMod(card, player, num, name) { assert.equal(name, "cardUsable"); return skills.sst_leili.mod.cardUsable(card, player) ?? num; },
   hasPlayer2: () => false,
 };
 const skills = new Function("game", "get", "ui", read("../character/skills/keqing.js")
@@ -34,26 +34,26 @@ const player = {
   logSkill(id) { this.logs.push(id); }, async gain(card) { this.gained = card; card.pos = "h"; },
 };
 status.event = { player };
-const converted = { ...skills.fan_leili.viewAs, cards: [equip] };
-const uncertain = { ...skills.fan_leili.viewAs, suit: "unsure", cards: [] };
+const converted = { ...skills.sst_leili.viewAs, cards: [equip] };
+const uncertain = { ...skills.sst_leili.viewAs, suit: "unsure", cards: [] };
 assert.equal(usable({ name: "sha" }, player), false);
 assert.equal(usable(uncertain, player), true, "native button precheck permits exhausted normal quota");
 assert.equal(usable(converted, player), true);
 assert.equal(usable({ ...converted, cards: [ordinary] }, player), false);
 assert.equal(usable({ ...converted, cards: [equip, ordinary] }, player), false);
 assert.equal(usable({ name: "sha", cards: [equip] }, player), false, "unrelated conversion does not inherit exemption");
-assert.equal(skills.fan_leili.filterCard(equip, player), true);
-assert.equal(skills.fan_leili.filterCard(ordinary, player), false);
-assert.equal(skills.fan_leili.viewAsFilter(player), true);
+assert.equal(skills.sst_leili.filterCard(equip, player), true);
+assert.equal(skills.sst_leili.filterCard(ordinary, player), false);
+assert.equal(skills.sst_leili.viewAsFilter(player), true);
 // No onuse/onrespond on cancel: resource and normal quota remain unchanged.
 assert.equal(player.used.size, 0);
-skills.fan_leili.onuse({}, player);
-assert.equal(skills.fan_leili.viewAsFilter(player), false);
-assert.equal(skills.fan_leili.filterCard(equip, player), false);
+skills.sst_leili.onuse({}, player);
+assert.equal(skills.sst_leili.viewAsFilter(player), false);
+assert.equal(skills.sst_leili.filterCard(equip, player), false);
 // Dispatch only recorder skills attached through the actual owned main group.
-const trigger = { skill: "fan_leili", card: converted, cards: [equip], addCount: true };
+const trigger = { skill: "sst_leili", card: converted, cards: [equip], addCount: true };
 player.stat.sha++;
-const refund = lib.skill[skills.fan_leili.group];
+const refund = lib.skill[skills.sst_leili.group];
 assert.equal(refund.filter(trigger, player), true);
 await refund.content({}, trigger, player);
 assert.equal(trigger.addCount, false); assert.equal(player.stat.sha, 1);
@@ -61,38 +61,38 @@ assert.equal(usable({ name: "sha" }, player), false);
 assert.equal(refund.filter({ ...trigger, addCount: true, skill: undefined }, player), false);
 player.used.clear(); player.stat.sha = 0;
 assert.equal(usable(converted, player), true);
-skills.fan_leili.onrespond({}, player);
-assert.equal(skills.fan_leili.viewAsFilter(player), false, "responding consumes same turn allowance");
-player.used.clear(); assert.equal(skills.fan_leili.viewAsFilter(player), true, "next turn refreshes");
+skills.sst_leili.onrespond({}, player);
+assert.equal(skills.sst_leili.viewAsFilter(player), false, "responding consumes same turn allowance");
+player.used.clear(); assert.equal(skills.sst_leili.viewAsFilter(player), true, "next turn refreshes");
 assert.equal(usable({ name: "sha" }, player), true, "free conversion preserves ordinary quota");
-player.cards = [ordinary]; assert.equal(skills.fan_leili.viewAsFilter(player), false);
+player.cards = [ordinary]; assert.equal(skills.sst_leili.viewAsFilter(player), false);
 player.cards = [equip]; player.alive = true;
 // Yuheng preserves legal targeting and all other targets, excludes only its owner.
-assert.equal(skills.fan_yuheng.mod, undefined);
+assert.equal(skills.sst_yuheng.mod, undefined);
 for (const name of ["shunshou", "guohe"]) {
   const other = {}, use = { targets: [player, other], excluded: new Set() };
   const event = { card: { name }, getParent: () => use };
-  assert.equal(skills.fan_yuheng.filter(event), true);
-  await skills.fan_yuheng.content({}, event, player);
+  assert.equal(skills.sst_yuheng.filter(event), true);
+  await skills.sst_yuheng.content({}, event, player);
   assert.equal(use.excluded.has(player), true); assert.equal(use.excluded.has(other), false);
   assert.deepEqual(use.targets, [player, other]);
-  for (const team of ["friend", "enemy"]) assert.equal(skills.fan_yuheng.ai.effect.target({ name }, { team }), "zerotarget");
+  for (const team of ["friend", "enemy"]) assert.equal(skills.sst_yuheng.ai.effect.target({ name }, { team }), "zerotarget");
 }
-assert.equal(skills.fan_yuheng.filter({ card: { name: "sha" } }), false);
-assert.equal(skills.fan_yuheng.ai.effect.target({ name: "tao" }), undefined);
+assert.equal(skills.sst_yuheng.filter({ card: { name: "sha" } }), false);
+assert.equal(skills.sst_yuheng.ai.effect.target({ name: "tao" }), undefined);
 // Sample is taken from actual discard pile, without moving unselected cards.
 Array.prototype.randomGets = function (n) { return this.slice(0, n); };
 const black = [1, 2, 3, 4].map(value => ({ color: "black", pos: "d", value }));
 const red = { color: "red", pos: "d" };
 ui.discardPile.childNodes = [...black, red];
-player.confirm = false; await skills.fan_kejuan.content({}, {}, player); assert.equal(player.gained, undefined);
+player.confirm = false; await skills.sst_kejuan.content({}, {}, player); assert.equal(player.gained, undefined);
 player.confirm = true; player.pick = black[1];
-await skills.fan_kejuan.content({}, {}, player); assert.equal(player.gained, black[1]);
+await skills.sst_kejuan.content({}, {}, player); assert.equal(player.gained, black[1]);
 assert.equal(black[0].pos, "d"); assert.equal(black[2].pos, "d");
 assert.deepEqual(ui.discardPile.childNodes, [...black, red]);
 player.gained = undefined; player.pick = black[3];
-await skills.fan_kejuan.content({}, {}, player); assert.equal(player.gained, undefined, "cannot gain outside sampled snapshot");
+await skills.sst_kejuan.content({}, {}, player); assert.equal(player.gained, undefined, "cannot gain outside sampled snapshot");
 ui.discardPile.childNodes = [black[0]]; player.pick = black[0];
-await skills.fan_kejuan.content({}, {}, player); assert.equal(player.gained, black[0], "fewer than three still works");
-ui.discardPile.childNodes = [red]; assert.equal(skills.fan_kejuan.filter(), false);
+await skills.sst_kejuan.content({}, {}, player); assert.equal(player.gained, black[0], "fewer than three still works");
+ui.discardPile.childNodes = [red]; assert.equal(skills.sst_kejuan.filter(), false);
 console.log("PASS: Keqing native quota eligibility, shared use/respond allowance, mounted refund, cancellation, material isolation, Yuheng targeting/AI, discard sampling and stale selection (simulation; no live game).");

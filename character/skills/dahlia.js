@@ -4,7 +4,7 @@ const chosenMaterials = new WeakMap();
 
 // Read the complete current-turn history, including uses before gaining this skill.
 export function freshTargets(player) {
-  const used = new Set(player.getHistory("useCard").flatMap(event => event.fan_haoshi_targets || event.targets || []));
+  const used = new Set(player.getHistory("useCard").flatMap(event => event.sst_haoshi_targets || event.targets || []));
   return game.players.filter(target => target.isIn() && !used.has(target));
 }
 function options() {
@@ -23,7 +23,7 @@ function availableTrick(event, player, name) {
       && info.filterAddedTarget(card, player, other, target))));
 }
 export default {
-  fan_zhuji: {
+  sst_zhuji: {
     audio: false, locked: false, trigger: {player: "phaseUseBegin"},
     prompt: "你可以发动【祝祭】", prompt2: false,
     check: (event, player) => game.players.some(target => target !== player && get.attitude(player, target) > 0),
@@ -48,21 +48,21 @@ export default {
       if (actual.length) await player.useCard({name: "wugu", isCard: true}, actual, false);
     },
   },
-  fan_haoshi: {
+  sst_haoshi: {
     audio: false, locked: false, direct: true, enable: "phaseUse",
     targetprompt2(target) {
       const player = get.player(), card = get.card();
-      if (_status.event.skill === "fan_haoshi_backup" && card && freshTargets(player).includes(target)
+      if (_status.event.skill === "sst_haoshi_backup" && card && freshTargets(player).includes(target)
         && lib.filter.filterTarget(card, player, target)) return "好事目标";
     },
     onChooseToUse(event) {
-      event.targetprompt2.add(lib.skill.fan_haoshi.targetprompt2);
-      if (event.skill !== "fan_haoshi_backup" || !event.isMine() || event.fanHaoshiPending) return;
+      event.targetprompt2.add(lib.skill.sst_haoshi.targetprompt2);
+      if (event.skill !== "sst_haoshi_backup" || !event.isMine() || event.fanHaoshiPending) return;
       event.fanHaoshiPending = true;
       setTimeout(() => {
         delete event.fanHaoshiPending;
-        if (_status.event !== event || event.skill !== "fan_haoshi_backup" || event.result?.card) return;
-        const backup = lib.skill.fan_haoshi_backup;
+        if (_status.event !== event || event.skill !== "sst_haoshi_backup" || event.result?.card) return;
+        const backup = lib.skill.sst_haoshi_backup;
         const range = get.select(get.info(backup.viewAs).selectTarget);
         if (range[0] !== -1 && !get.info(backup.viewAs).notarget) return;
         if (!game.check() || _status.event !== event || !backup.filterOk()) return;
@@ -71,11 +71,11 @@ export default {
         ui.click.ok();
       }, 0);
     },
-    group: "fan_haoshi_record",
+    group: "sst_haoshi_record",
     subSkill: {record: {
       audio: false, locked: false, forced: true, popup: false,
       trigger: {player: "useCard"},
-      async content(event, trigger) { trigger.fan_haoshi_targets = (trigger.targets || []).slice(); },
+      async content(event, trigger) { trigger.sst_haoshi_targets = (trigger.targets || []).slice(); },
     }},
     filter: (event, player) => options().some(link => availableTrick(event, player, link[2])),
     chooseButton: {
@@ -179,7 +179,7 @@ export default {
       prompt: links => "好事：将X张牌当" + get.translation(links[0][2]) + "使用",
     },
     mod: {playerEnabled(card, player, target) {
-      if (_status.event.skill === "fan_haoshi_backup" && !freshTargets(player).includes(target)) return false;
+      if (_status.event.skill === "sst_haoshi_backup" && !freshTargets(player).includes(target)) return false;
     }},
     ai: {order: 8, result: {player: 1}},
   },

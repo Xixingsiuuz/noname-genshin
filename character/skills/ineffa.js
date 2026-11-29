@@ -1,11 +1,11 @@
 import { selectConversionMaterial } from "../../ui/conversion-material.js";
 import { lib, game, get, ui, _status } from "../../../../noname.js";
 
-const available = player => player.countCharge() > 0 && !player.hasSkill("fan_miyuan_used");
+const available = player => player.countCharge() > 0 && !player.hasSkill("sst_miyuan_used");
 const options = (event, player) => get.zhinangs().filter(name =>
   (event._backup?.filterCard || event.filterCard)({ name }, player, event));
 export default {
-  fan_wentai: {
+  sst_wentai: {
     audio: "ext:原神/audio/ineffa/skill:2",
     trigger: { player: "phaseJieshuBegin" },
     direct: true,
@@ -36,7 +36,7 @@ export default {
       if (!result.bool) return;
       const target = result.targets?.[0], effect = result.links?.[0];
       if (!target?.isIn() || !["armor", "equip"].includes(effect)) return;
-      player.logSkill("fan_wentai", target);
+      player.logSkill("sst_wentai", target);
       const execute = async (recipient, choice) => {
         if (!recipient.isIn()) return;
         if (choice === "armor") {
@@ -57,7 +57,7 @@ export default {
       if (target !== player) await execute(player, effect === "armor" ? "equip" : "armor");
     },
   },
-  fan_miyuan: {
+  sst_miyuan: {
     chargeSkill: 4,
     locked: false,
     init(player) { player.addCharge(1, false); },
@@ -101,7 +101,7 @@ export default {
           popname: true,
           direct: false,
           manualConfirm: true,
-          fan_cyno_fixed_target: true,
+          sst_cyno_fixed_target: true,
           filterOk() {
             if (!available(player) || !player.getCards("e").includes(material)
               || ui.selected.cards.length !== 1 || ui.selected.cards[0] !== material) return false;
@@ -109,14 +109,14 @@ export default {
           },
           onuse(result, player) {
             player.removeCharge(1);
-            player.addTempSkill("fan_miyuan_used", { global: "phaseAfter" });
-            game.trySkillAudio(result.card.name === "guohe" ? "fan_miyuan_guohe_audio" : "fan_miyuan_use_audio", player, true, true);
+            player.addTempSkill("sst_miyuan_used", { global: "phaseAfter" });
+            game.trySkillAudio(result.card.name === "guohe" ? "sst_miyuan_guohe_audio" : "sst_miyuan_use_audio", player, true, true);
           },
         };
       },
       prompt: links => `秘源：为【${get.translation(links.find(Array.isArray)[2])}】选择目标`,
     },
-    group: "fan_miyuan_charge",
+    group: "sst_miyuan_charge",
     subSkill: {
       charge: {
         audio: "ext:原神/audio/ineffa/skill:3",
@@ -129,11 +129,11 @@ export default {
     },
     ai: { order: 8, result: { player: 1 } },
   },
-  fan_miyuan_used: { charlotte: true },
-  fan_miyuan_use_audio: {
-    audio: ["ext:原神/audio/ineffa/skill/fan_miyuan_use1.mp3", "ext:原神/audio/ineffa/skill/fan_miyuan_use2.mp3"],
+  sst_miyuan_used: { charlotte: true },
+  sst_miyuan_use_audio: {
+    audio: ["ext:原神/audio/ineffa/skill/sst_miyuan_use1.mp3", "ext:原神/audio/ineffa/skill/sst_miyuan_use2.mp3"],
   },
-  fan_miyuan_guohe_audio: {
-    audio: ["ext:原神/audio/ineffa/skill/fan_miyuan_use1.mp3", "ext:原神/audio/ineffa/skill/fan_miyuan_use2.mp3", "ext:原神/audio/ineffa/skill/fan_miyuan_guohe.mp3"],
+  sst_miyuan_guohe_audio: {
+    audio: ["ext:原神/audio/ineffa/skill/sst_miyuan_use1.mp3", "ext:原神/audio/ineffa/skill/sst_miyuan_use2.mp3", "ext:原神/audio/ineffa/skill/sst_miyuan_guohe.mp3"],
   },
 };

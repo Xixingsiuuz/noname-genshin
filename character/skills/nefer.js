@@ -1,13 +1,13 @@
 import { game, get, _status } from "../../../../noname.js";
 
-const tag = "visible_fan_huanwu";
-const damageTag = "fan_huanwu_damage_eligible";
+const tag = "visible_sst_huanwu";
+const damageTag = "sst_huanwu_damage_eligible";
 const shown = card => get.is.shownCard(card) || card.hasGaintag("faceup_tag");
 const phaseOf = event => event.getParent("phaseUse");
 const usedIn = (player, phase) => player.getHistory("useCard", event => phaseOf(event) === phase);
 
 export default {
-  fan_huanwu: {
+  sst_huanwu: {
     audio: "ext:原神/audio/nefer/skill:3",
     trigger: { player: "phaseUseBegin" },
     filter: (event, player) => player.countCards("h") > 0,
@@ -15,7 +15,7 @@ export default {
     prompt2: false,
     check: (event, player) => player.countCards("h") > 0,
     async content(event, trigger, player) {
-      trigger.fan_huanwu = true;
+      trigger.sst_huanwu = true;
       const cards = player.getCards("h");
       // 先取发动前的明置快照，兼容其他技能明置及旧版 faceup_tag。
       // 加伤标签独立于明置标签，重复发动不会叠加伤害。
@@ -23,13 +23,13 @@ export default {
       if (alreadyShown.length) {
         player.addGaintag(alreadyShown, damageTag);
         // 展示标签与规则资格分离，非伤害牌转化为伤害牌仍能读取原资格。
-        player.removeGaintag("fan_huanwu_bonus", cards);
+        player.removeGaintag("sst_huanwu_bonus", cards);
         const damageCards = alreadyShown.filter(card => get.tag(card, "damage"));
-        if (damageCards.length) player.addGaintag(damageCards, "fan_huanwu_bonus");
+        if (damageCards.length) player.addGaintag(damageCards, "sst_huanwu_bonus");
       }
       await player.addShownCards(cards, tag);
     },
-    group: ["fan_huanwu_damage", "fan_huanwu_record", "fan_huanwu_draw", "fan_huanwu_end"],
+    group: ["sst_huanwu_damage", "sst_huanwu_record", "sst_huanwu_draw", "sst_huanwu_end"],
     subSkill: {
       use_voice: {
         audio: "ext:原神/audio/nefer/skill:3",
@@ -44,12 +44,12 @@ export default {
           // 使用牌先失去素材，须读取失牌快照，不能检查已被清除的明置标签。
           const phase = phaseOf(trigger);
           const index = usedIn(player, phase).indexOf(trigger);
-          if (phase?.fan_huanwu && index >= 0 && index < 3 && trigger.addCount !== false) {
+          if (phase?.sst_huanwu && index >= 0 && index < 3 && trigger.addCount !== false) {
             trigger.addCount = false;
             const stat = player.getStat().card;
             if (stat[trigger.card.name] > 0) stat[trigger.card.name]--;
           }
-          trigger.fan_huanwu_damage = player.getHistory("lose", loss =>
+          trigger.sst_huanwu_damage = player.getHistory("lose", loss =>
             loss.getParent() === trigger && loss.hs?.some(card =>
               trigger.cards?.includes(card) && loss.gaintag_map?.[card.cardid]?.includes(damageTag))
           ).length > 0;
@@ -62,7 +62,7 @@ export default {
         popup: false,
         filter(event, player) {
           const use = event.getParent("useCard");
-          return !!use?.fan_huanwu_damage && use.player === player && event.card === use.card;
+          return !!use?.sst_huanwu_damage && use.player === player && event.card === use.card;
         },
         async content(event, trigger) { trigger.num++; },
       },
@@ -75,16 +75,16 @@ export default {
           const phase = phaseOf(event);
           // 前三张牌统一享受效果，不要求明置或实体素材。
           const index = usedIn(player, phase).indexOf(event);
-          return phase?.fan_huanwu && index >= 0 && index < 3;
+          return phase?.sst_huanwu && index >= 0 && index < 3;
         },
         async content(event, trigger, player) {
-          game.trySkillAudio("fan_huanwu_use_voice", player);
+          game.trySkillAudio("sst_huanwu_use_voice", player);
           await player.draw();
         },
         mod: {
           cardUsable(card, player) {
             const phase = _status.event.getParent("phaseUse", true);
-            if (phase?.player === player && phase.fan_huanwu
+            if (phase?.player === player && phase.sst_huanwu
               && usedIn(player, phase).length < 3) return Infinity;
           },
         },
@@ -96,20 +96,20 @@ export default {
         popup: false,
         filter(event, player) {
           const turn = event.getParent("phase");
-          return event.fan_huanwu && turn?.name === "phase" && !turn.fan_huanwu_awarded
+          return event.sst_huanwu && turn?.name === "phase" && !turn.sst_huanwu_awarded
             && usedIn(player, event).length === 3
             && !player.hasHistory("sourceDamage", damage => phaseOf(damage) === event);
         },
         async content(event, trigger, player) {
           const turn = trigger.getParent("phase");
           // 获得时即占用次数，额外阶段再次满足条件也不能递归获得。
-          turn.fan_huanwu_awarded = true;
+          turn.sst_huanwu_awarded = true;
           if (player.isIn()) await player.phaseUse();
         },
       },
     },
   },
-  fan_miwen: {
+  sst_miwen: {
     audio: "ext:原神/audio/nefer/skill:3",
     trigger: { source: "damageBegin2" },
     usable: 1,
@@ -133,7 +133,7 @@ export default {
       }
       cards = cards.filter(card => target.getCards("h").includes(card) && !shown(card));
       if (!cards.length) return;
-      await target.addShownCards(cards, "visible_fan_miwen");
+      await target.addShownCards(cards, "visible_sst_miwen");
       if (!target.isIn() || !player.isIn()) return;
       const gainable = target.getGainableCards(player, "h").filter(card => cards.includes(card));
       if (!gainable.length) return;

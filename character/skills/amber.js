@@ -1,8 +1,8 @@
 import { game, get, ui } from "../../../../noname.js";
-export const remembered = player => player.storage.fan_zhencha || [];
+export const remembered = player => player.storage.sst_zhencha || [];
 export const eligible = (player, target) => target.getCards("h").filter(card => remembered(player).includes(card));
 export default {
-  fan_zhencha: {
+  sst_zhencha: {
     audio: false, locked: false, enable: "phaseUse", usable: 1,
     filterTarget: (card, player, target) => target !== player && target.countCards("h") > 0,
     async content(event, trigger, player) {
@@ -42,22 +42,22 @@ export default {
         if (recipient !== target) await target.give(giving, recipient);
       }
       // 标记属于侦察的实体牌记录，不借用会在离手时清除的普通 gaintag。
-      const memory = player.storage.fan_zhencha || (player.storage.fan_zhencha = []);
+      const memory = player.storage.sst_zhencha || (player.storage.sst_zhencha = []);
       for (const card of cards) if (!memory.includes(card)) memory.push(card);
       // 普通手牌标签供持牌者查看；eternal 前缀使其随实体牌保留。
       // 不使用 visible_ 前缀，避免将暗置手牌变为明置牌。
       for (const card of cards) {
         const owner = get.owner(card);
-        if (owner) owner.addGaintag([card], "eternal_fan_zhencha");
+        if (owner) owner.addGaintag([card], "eternal_sst_zhencha");
       }
     },
     ai: { order: 8, result: { target: (player, target) => -Math.min(3, target.countCards("h")) } },
   },
-  fan_guanjun: {
+  sst_guanjun: {
     audio: false, locked: true, forced: true,
     trigger: { global: "roundStart" },
     async content(event, trigger, player) {
-      if (player.isIn()) await player.phase("fan_guanjun");
+      if (player.isIn()) await player.phase("sst_guanjun");
     },
     ai: { threaten: 2.5 },
   },

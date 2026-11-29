@@ -35,9 +35,9 @@ function shouldDance(use, player) {
   return benefit + followup > cost;
 }
 export default {
-  fan_nuowu_start: { audio: "ext:原神/audio/xiao/skill:3" },
-  fan_nuowu_damage: { audio: "ext:原神/audio/xiao/skill:3" },
-  fan_nuowu: {
+  sst_nuowu_start: { audio: "ext:原神/audio/xiao/skill:3" },
+  sst_nuowu_damage: { audio: "ext:原神/audio/xiao/skill:3" },
+  sst_nuowu: {
     audio: false, locked: false, direct: true,
     trigger: { player: "useCardToPlayered" },
     filter(event) { return event.card.name === "sha" && event.isFirstTarget; },
@@ -45,53 +45,53 @@ export default {
       const use = trigger.getParent("useCard");
       const result = await player.chooseBool("你可以发动【傩舞】")
         .set("prompt2", false).set("ai", () => shouldDance(use, player)).forResult();
-      if (!result.bool || !player.isIn() || use.fan_nuowu) return;
-      player.logSkill("fan_nuowu", use.targets, null, null, []);
-      use.fan_nuowu = { player, voiced: false, settled: false };
+      if (!result.bool || !player.isIn() || use.sst_nuowu) return;
+      player.logSkill("sst_nuowu", use.targets, null, null, []);
+      use.sst_nuowu = { player, voiced: false, settled: false };
       use.directHit.addArray(game.players);
-      speak(player, "fan_nuowu_start");
+      speak(player, "sst_nuowu_start");
     },
-    group: ["fan_nuowu_damage_effect", "fan_nuowu_after"],
+    group: ["sst_nuowu_damage_effect", "sst_nuowu_after"],
     ai: { effect: { player(card, player, target) {
       if (card.name !== "sha" || !target) return;
       const damage = get.damageEffect(target, player, player, get.nature(card));
       if (damage > 0) return [1, (target.hp >= player.hp ? 0.8 : 0.3) + (player.hp === 1 ? 0.4 : 0)];
     } } },
   },
-  fan_nuowu_damage_effect: {
+  sst_nuowu_damage_effect: {
     audio: false, forced: true, popup: false, locked: false,
     trigger: { source: "damageBegin1" },
     filter(event, player) {
       const use = event.getParent("useCard");
       return event.card?.name === "sha" && use?.card === event.card
-        && use.fan_nuowu?.player === player && event.player.hp >= player.hp;
+        && use.sst_nuowu?.player === player && event.player.hp >= player.hp;
     },
     async content(event, trigger, player) {
       trigger.num++;
-      const state = trigger.getParent("useCard").fan_nuowu;
-      if (!state.voiced) { state.voiced = true; speak(player, "fan_nuowu_damage"); }
+      const state = trigger.getParent("useCard").sst_nuowu;
+      if (!state.voiced) { state.voiced = true; speak(player, "sst_nuowu_damage"); }
     },
   },
-  fan_nuowu_after: {
+  sst_nuowu_after: {
     audio: false, forced: true, popup: false, locked: false,
     trigger: { player: "useCardAfter" },
-    filter(event, player) { return event.fan_nuowu?.player === player && !event.fan_nuowu.settled; },
+    filter(event, player) { return event.sst_nuowu?.player === player && !event.sst_nuowu.settled; },
     async content(event, trigger, player) {
-      trigger.fan_nuowu.settled = true;
+      trigger.sst_nuowu.settled = true;
       if (!player.isIn() || player.hp <= 1) return;
       await player.loseHp();
       if (!player.isIn()) return;
       await player.draw();
       if (!player.isIn()) return;
-      player.addTempSkill("fan_nuowu_quota", ["phaseChange", "phaseAfter", "phaseBeforeStart"]);
-      player.addMark("fan_nuowu_quota", 1, false);
+      player.addTempSkill("sst_nuowu_quota", ["phaseChange", "phaseAfter", "phaseBeforeStart"]);
+      player.addMark("sst_nuowu_quota", 1, false);
     },
   },
-  fan_nuowu_quota: {
+  sst_nuowu_quota: {
     charlotte: true, locked: false, onremove: true,
-    mod: { cardUsable(card, player, num) { if (card.name === "sha") return num + player.countMark("fan_nuowu_quota"); } },
+    mod: { cardUsable(card, player, num) { if (card.name === "sha") return num + player.countMark("sst_nuowu_quota"); } },
   },
-  fan_jiangmo: {
+  sst_jiangmo: {
     audio: "ext:原神/audio/xiao/skill:2", locked: true, forced: true,
     trigger: { source: "dieAfter" },
     mod: { maxHandcardBase(player) { return player.maxHp; } },

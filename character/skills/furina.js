@@ -6,23 +6,23 @@ function showHuanyanEffect(target, source, active) {
   game.addVideo("fanHuanyanEffect", target, [source.dataset.position, active]);
 }
 function recordHuanyanCaption(player) {
-  const caption = get.translation(player.storage.fan_huanyan_targets || []);
-  game.addVideo("storage", player, ["fan_huanyan_caption", caption]);
+  const caption = get.translation(player.storage.sst_huanyan_targets || []);
+  game.addVideo("storage", player, ["sst_huanyan_caption", caption]);
 }
 function clearHuanyanEffects(player) {
-  game.addVideo("storage", player, ["fan_huanyan_caption", ""]);
-  for (const target of player.storage.fan_huanyan_targets || []) {
+  game.addVideo("storage", player, ["sst_huanyan_caption", ""]);
+  for (const target of player.storage.sst_huanyan_targets || []) {
     showHuanyanEffect(target, player, false);
   }
 }
 
 export default {
-  fan_shanyao_loss: { audio: "ext:原神/audio/furina/skill:3" },
-  fan_shanyao_loss_success: { audio: ["ext:原神/audio/furina/skill/fan_shanyao_loss1.mp3","ext:原神/audio/furina/skill/fan_shanyao_loss2.mp3","ext:原神/audio/furina/skill/fan_shanyao_loss3.mp3","ext:原神/audio/furina/skill/fan_shanyao_ally1.mp3","ext:原神/audio/furina/skill/fan_shanyao_ally2.mp3"] },
-  fan_shanyao_heal: { audio: "ext:原神/audio/furina/skill:3" },
-  fan_shanyao_heal_success: { audio: ["ext:原神/audio/furina/skill/fan_shanyao_heal1.mp3","ext:原神/audio/furina/skill/fan_shanyao_heal2.mp3","ext:原神/audio/furina/skill/fan_shanyao_heal3.mp3","ext:原神/audio/furina/skill/fan_shanyao_ally1.mp3","ext:原神/audio/furina/skill/fan_shanyao_ally2.mp3"] },
+  sst_shanyao_loss: { audio: "ext:原神/audio/furina/skill:3" },
+  sst_shanyao_loss_success: { audio: ["ext:原神/audio/furina/skill/sst_shanyao_loss1.mp3","ext:原神/audio/furina/skill/sst_shanyao_loss2.mp3","ext:原神/audio/furina/skill/sst_shanyao_loss3.mp3","ext:原神/audio/furina/skill/sst_shanyao_ally1.mp3","ext:原神/audio/furina/skill/sst_shanyao_ally2.mp3"] },
+  sst_shanyao_heal: { audio: "ext:原神/audio/furina/skill:3" },
+  sst_shanyao_heal_success: { audio: ["ext:原神/audio/furina/skill/sst_shanyao_heal1.mp3","ext:原神/audio/furina/skill/sst_shanyao_heal2.mp3","ext:原神/audio/furina/skill/sst_shanyao_heal3.mp3","ext:原神/audio/furina/skill/sst_shanyao_ally1.mp3","ext:原神/audio/furina/skill/sst_shanyao_ally2.mp3"] },
 
-  fan_shanyao: {
+  sst_shanyao: {
     audio: false,
     locked: true,
     forced: true,
@@ -32,7 +32,7 @@ export default {
     onremove(player) {
       showHuanyanEffect(player, player, false);
     },
-    group: ["fan_shanyao_effect"],
+    group: ["sst_shanyao_effect"],
     subSkill: {
       effect: {
         trigger: { global: "phaseBefore", player: "enterGame" },
@@ -52,12 +52,12 @@ export default {
       return event.num > 0;
     },
     async content(event, trigger, player) {
-      const voice = "fan_shanyao_" + (trigger.name === "recover" ? "heal" : "loss") + (player.storage.fan_zhongyu_state === "success" ? "_success" : "");
+      const voice = "sst_shanyao_" + (trigger.name === "recover" ? "heal" : "loss") + (player.storage.sst_zhongyu_state === "success" ? "_success" : "");
       game.trySkillAudio(voice, player, true);
       let count = trigger.name === "recover" ? 2 : 1;
-      if (player.storage.fan_zhongyu_state === "success") count++;
+      if (player.storage.sst_zhongyu_state === "success") count++;
       await player.draw(count);
-      const linked = (player.storage.fan_huanyan_targets || [])
+      const linked = (player.storage.sst_huanyan_targets || [])
         .filter(p => p.isIn())
         .sortBySeat(_status.currentPhase || player);
       for (const target of linked) {
@@ -65,7 +65,7 @@ export default {
       }
     },
   },
-  fan_huanyan: {
+  sst_huanyan: {
     marktext: "宴",
     audio: "ext:原神/audio/furina/skill:3",
     trigger: { player: "phaseUseBegin" },
@@ -75,40 +75,40 @@ export default {
     },
     async content(event, trigger, player) {
       const result = await player.chooseTarget(
-        get.prompt("fan_huanyan"),
+        get.prompt("sst_huanyan"),
         "选择任意名其他角色，增加等量体力上限；直到你的下个准备阶段，这些角色共享【闪耀】摸牌，且其使用牌指定目标后，若你体力大于上限一半，你失去1点体力",
         [1, Infinity],
         (card, player, target) => target !== player
       ).set("ai", target => get.attitude(player, target)).forResult();
       if (!result.bool) return;
       const selected = result.targets;
-      player.logSkill("fan_huanyan", selected);
-      if (!Array.isArray(player.storage.fan_huanyan_targets)) {
-        player.storage.fan_huanyan_targets = [];
+      player.logSkill("sst_huanyan", selected);
+      if (!Array.isArray(player.storage.sst_huanyan_targets)) {
+        player.storage.sst_huanyan_targets = [];
       }
       for (const target of selected) {
-        if (!player.storage.fan_huanyan_targets.includes(target)) {
-          player.storage.fan_huanyan_targets.push(target);
+        if (!player.storage.sst_huanyan_targets.includes(target)) {
+          player.storage.sst_huanyan_targets.push(target);
         }
         showHuanyanEffect(target, player, true);
       }
       recordHuanyanCaption(player);
-      player.markSkill("fan_huanyan");
+      player.markSkill("sst_huanyan");
       await player.gainMaxHp(selected.length);
-      if (player.storage.fan_zhongyu_state === "success") {
+      if (player.storage.sst_zhongyu_state === "success") {
         await player.recover(selected.length);
       }
     },
     intro: {
       content(storage, player) {
-        const targets = player.storage.fan_huanyan_targets || [];
-        return "共享【闪耀】的角色：" + (targets.length ? get.translation(targets) : player.storage.fan_huanyan_caption || "无");
+        const targets = player.storage.sst_huanyan_targets || [];
+        return "共享【闪耀】的角色：" + (targets.length ? get.translation(targets) : player.storage.sst_huanyan_caption || "无");
       },
     },
-    group: ["fan_huanyan_cost", "fan_huanyan_expire"],
+    group: ["sst_huanyan_cost", "sst_huanyan_expire"],
     onremove(player) {
       clearHuanyanEffects(player);
-      delete player.storage.fan_huanyan_targets;
+      delete player.storage.sst_huanyan_targets;
     },
     subSkill: {
       cost: {
@@ -116,7 +116,7 @@ export default {
         forced: true,
         silent: true,
         filter(event, player) {
-          const targets = player.storage.fan_huanyan_targets || [];
+          const targets = player.storage.sst_huanyan_targets || [];
           return targets.includes(event.player) && event.targets && event.targets.length > 0
             && player.hp * 2 > player.maxHp;
         },
@@ -134,20 +134,20 @@ export default {
         popup: false,
         firstDo: true,
         filter(event, player) {
-          return (player.storage.fan_huanyan_targets || []).length > 0;
+          return (player.storage.sst_huanyan_targets || []).length > 0;
         },
         async content(event, trigger, player) {
           clearHuanyanEffects(player);
-          delete player.storage.fan_huanyan_targets;
-          player.unmarkSkill("fan_huanyan");
+          delete player.storage.sst_huanyan_targets;
+          player.unmarkSkill("sst_huanyan");
         },
       },
     },
   },
-  fan_zhongyu: {
+  sst_zhongyu: {
     locked: false,
     ai: { effect: { target(card, source, target) {
-      if (target.storage.fan_zhongyu_state || !get.tag(card, "damage")) return;
+      if (target.storage.sst_zhongyu_state || !get.tag(card, "damage")) return;
       const current = get.event();
       // damageEffect uses a synthetic damage card while the response event is nested
       // under sha. Read that sha's actual damage, including wine's extraDamage.
@@ -172,16 +172,16 @@ export default {
       if (damage > 1) return "zeroplayertarget";
     } } },
     dutySkill: true,
-    derivation: ["fan_duqi"],
+    derivation: ["sst_duqi"],
     mark: true,
     marktext: "谕",
     intro: {
       content(storage, player) {
-        const missionState = player.storage.fan_zhongyu_state;
+        const missionState = player.storage.sst_zhongyu_state;
         return missionState === "success" ? "使命成功" : missionState === "failure" ? "使命失败" : "使命进行中";
       },
     },
-    group: ["fan_zhongyu_guard", "fan_zhongyu_success", "fan_zhongyu_failure"],
+    group: ["sst_zhongyu_guard", "sst_zhongyu_success", "sst_zhongyu_failure"],
     subSkill: {
       guard: {
         audio: "ext:原神/audio/furina/skill:2",
@@ -189,10 +189,10 @@ export default {
         forced: true,
         locked: false,
         filter(event, player) {
-          return !player.storage.fan_zhongyu_state && event.num > 1;
+          return !player.storage.sst_zhongyu_state && event.num > 1;
         },
         async content(event, trigger, player) {
-          if (!player.storage.fan_zhongyu_state && trigger.num > 1) trigger.cancel();
+          if (!player.storage.sst_zhongyu_state && trigger.num > 1) trigger.cancel();
         },
       },
       success: {
@@ -202,13 +202,13 @@ export default {
         forced: true,
         skillAnimation: true,
         filter(event, player) {
-          return !player.storage.fan_zhongyu_state && player.maxHp >= 10;
+          return !player.storage.sst_zhongyu_state && player.maxHp >= 10;
         },
         async content(event, trigger, player) {
-          player.storage.fan_zhongyu_state = "success";
-          game.addVideo("storage", player, ["fan_zhongyu_state", "success"]);
+          player.storage.sst_zhongyu_state = "success";
+          game.addVideo("storage", player, ["sst_zhongyu_state", "success"]);
           player.popup("使命成功");
-          player.markSkill("fan_zhongyu");
+          player.markSkill("sst_zhongyu");
         },
       },
       failure: {
@@ -217,21 +217,21 @@ export default {
         trigger: { player: "dying" },
         forced: true,
         filter(event, player) {
-          return !player.storage.fan_zhongyu_state;
+          return !player.storage.sst_zhongyu_state;
         },
         async content(event, trigger, player) {
-          player.storage.fan_zhongyu_state = "failure";
-          game.addVideo("storage", player, ["fan_zhongyu_state", "failure"]);
+          player.storage.sst_zhongyu_state = "failure";
+          game.addVideo("storage", player, ["sst_zhongyu_state", "failure"]);
           player.popup("使命失败");
-          player.markSkill("fan_zhongyu");
-          player.removeSkill("fan_shanyao");
-          player.removeSkill("fan_huanyan");
-          player.addSkill("fan_duqi");
+          player.markSkill("sst_zhongyu");
+          player.removeSkill("sst_shanyao");
+          player.removeSkill("sst_huanyan");
+          player.addSkill("sst_duqi");
         },
       },
     },
   },
-  fan_duqi: {
+  sst_duqi: {
     audio: "ext:原神/audio/furina/skill:2",
     forced: true,
     locked: true,

@@ -7,17 +7,17 @@ const visibleTag = tag => tag.startsWith("visible_") || tag.startsWith("eternal_
 const shownCount = () => game.filterPlayer().reduce((sum, target) =>
   // “场上的明置牌”包含判定区；区别于“角色的明置牌”。
   sum + target.countCards("ej") + target.getCards("h", shown).length, 0);
-const threshold = player => game.countPlayer() * (player.hasZhuSkill("fan_zhenyue") ? 3 : 4);
-const sulvUsed = player => !!(player.storage.fan_sulv_used || player.storage.fan_sulv);
+const threshold = player => game.countPlayer() * (player.hasZhuSkill("sst_zhenyue") ? 3 : 4);
+const sulvUsed = player => !!(player.storage.sst_sulv_used || player.storage.sst_sulv);
 function refreshSulv(player) {
   if (!player.isIn() || !sulvUsed(player)) return;
-  player.storage.fan_sulv_used = true;
+  player.storage.sst_sulv_used = true;
   const enough = shownCount() >= threshold(player);
-  if (enough && player.storage.fan_sulv) player.restoreSkill("fan_sulv");
-  else if (!enough && !player.storage.fan_sulv) player.awakenSkill("fan_sulv", true);
+  if (enough && player.storage.sst_sulv) player.restoreSkill("sst_sulv");
+  else if (!enough && !player.storage.sst_sulv) player.awakenSkill("sst_sulv", true);
 }
-const flipUses = player => player.storage.fan_xiayin_round === game.roundNumber
-  ? (player.storage.fan_xiayin_flips || 0) : 0;
+const flipUses = player => player.storage.sst_xiayin_round === game.roundNumber
+  ? (player.storage.sst_xiayin_flips || 0) : 0;
 
 // 原生 useCard1 已清除素材标签，必须读取此次失牌事件的快照。
 function recordable(event, player) {
@@ -33,7 +33,7 @@ function recordable(event, player) {
 }
 
 export default {
-  fan_xiangchou: {
+  sst_xiangchou: {
     audio: "ext:原神/audio/columbina/skill:3",
     enable: "phaseUse",
     usable: 1,
@@ -43,16 +43,16 @@ export default {
     marktext: "☯",
     intro: { content: storage => `当前状态：${storage ? "阴" : "阳"}` },
     async content(event, trigger, player) {
-      const yin = !!player.storage.fan_xiangchou;
+      const yin = !!player.storage.sst_xiangchou;
       await player.draw(yin ? 2 : 1);
       const available = player.getCards("h", card => !shown(card));
       const count = Math.min(yin ? 1 : 2, available.length);
       if (player.isIn() && count) {
         const result = await player.chooseCard("h", count, true, `乡愁：明置${count}张手牌`)
           .set("filterCard", card => !shown(card)).set("ai", card => 6 - get.value(card)).forResult();
-        if (result.bool) await player.addShownCards(result.cards, "visible_fan_xiangchou");
+        if (result.bool) await player.addShownCards(result.cards, "visible_sst_xiangchou");
       }
-      player.changeZhuanhuanji("fan_xiangchou");
+      player.changeZhuanhuanji("sst_xiangchou");
     },
     mod: {
       ignoredHandcard(card, player) {
@@ -67,7 +67,7 @@ export default {
     },
     ai: { order: 9, result: { player: 1 } },
   },
-  fan_xiayin: {
+  sst_xiayin: {
     audio: false,
     trigger: { global: "phaseJieshuBegin" },
     direct: true,
@@ -99,23 +99,23 @@ export default {
       if (!result.bool || !target.isIn()) return;
       const selected = result.links[0];
       if (selected === "反转明暗" && (flipUses(player) >= 2 || !target.countCards("h"))) return;
-      player.logSkill("fan_xiayin", target);
+      player.logSkill("sst_xiayin", target);
       if (selected !== "反转明暗") {
         if (target.getCards("h").includes(selected) && shown(selected) && target.hasUseTarget(selected, null, true)) {
-          game.trySkillAudio("fan_xiayin_use", player, true);
+          game.trySkillAudio("sst_xiayin_use", player, true);
           // 原生 chooseUseTarget 只选目标，方天画戟却读取 ui.selected.cards。
           // 绑定实体牌并由原生检查自动选中，保留装备目标修正和正常 AI 选目标。
           await target.chooseToUse({
             prompt: "遐音：选择使用目标", prompt2: false, forced: true,
             position: "h", selectCard: -1,
-            fan_xiayin_card: selected,
+            sst_xiayin_card: selected,
             filterCard(card, player) {
-              return card === _status.event.fan_xiayin_card && player.getCards("h").includes(card)
+              return card === _status.event.sst_xiayin_card && player.getCards("h").includes(card)
                 && shown(card) && lib.filter.cardEnabled(card, player)
                 && lib.filter.cardUsable(card, player);
             },
             filterOk() {
-              const card = _status.event.fan_xiayin_card;
+              const card = _status.event.sst_xiayin_card;
               return ui.selected.cards.length === 1 && ui.selected.cards[0] === card
                 && _status.event.player.getCards("h").includes(card) && shown(card)
                 && lib.filter.cardEnabled(card, _status.event.player)
@@ -125,11 +125,11 @@ export default {
         }
         return;
       }
-      game.trySkillAudio("fan_xiayin_flip", player, true);
+      game.trySkillAudio("sst_xiayin_flip", player, true);
       // 仅实际发动第二项时计数；按原生轮数隔离，取消和第一项不消耗。
       const count = flipUses(player);
-      player.storage.fan_xiayin_round = game.roundNumber;
-      player.storage.fan_xiayin_flips = count + 1;
+      player.storage.sst_xiayin_round = game.roundNumber;
+      player.storage.sst_xiayin_flips = count + 1;
       // 同时取快照，先暗置原明置牌，再明置原暗置牌。
       const light = target.getCards("h", shown);
       const dark = target.getCards("h", card => !shown(card));
@@ -137,21 +137,21 @@ export default {
         await target.hideShownCards(light);
         target.removeGaintag("faceup_tag", light);
       }
-      if (target.isIn() && dark.length) await target.addShownCards(dark, "visible_fan_xiayin");
+      if (target.isIn() && dark.length) await target.addShownCards(dark, "visible_sst_xiayin");
     },
     subSkill: {
       use: { audio: "ext:原神/audio/columbina/skill:2", charlotte: true },
       flip: { audio: "ext:原神/audio/columbina/skill:2", charlotte: true },
     },
   },
-  fan_sulv: {
+  sst_sulv: {
     audio: "ext:原神/audio/columbina/skill:2",
     // 限定技发动后原生 awakenSkill 会禁用其 group；记录须独立常驻。
-    init(player) { player.addSkill(["fan_sulv_record", "fan_sulv_refresh"]); },
+    init(player) { player.addSkill(["sst_sulv_record", "sst_sulv_refresh"]); },
     onremove(player) {
-      player.removeSkill("fan_sulv_record");
-      player.removeSkill("fan_sulv_refresh");
-      player.unmarkSkill("fan_sulv");
+      player.removeSkill("sst_sulv_record");
+      player.removeSkill("sst_sulv_refresh");
+      player.unmarkSkill("sst_sulv");
     },
     trigger: { player: "dying" },
     limited: true,
@@ -163,7 +163,7 @@ export default {
       fixed: true,
       nocount: true,
       content(storage, player) {
-        const state = player.storage.fan_sulv_running ? "正在结算"
+        const state = player.storage.sst_sulv_running ? "正在结算"
           : (sulvUsed(player) || storage) && shownCount() < threshold(player)
             ? "已发动，当前数量不足，不能再次发动" : "可于进入濒死时发动";
         return `${state}<br>场上明置牌：${shownCount()}<br>再次发动所需：${threshold(player)}<br>`;
@@ -172,16 +172,16 @@ export default {
     prompt: "是否发动【溯旅】，重新使用你使用过的所有明置牌？",
     prompt2: false,
     filter(event, player) {
-      return !player.storage.fan_sulv_running && !player.storage.fan_sulv
+      return !player.storage.sst_sulv_running && !player.storage.sst_sulv
         && (!sulvUsed(player) || shownCount() >= threshold(player));
     },
     check: () => true,
     async content(event, trigger, player) {
-      player.storage.fan_sulv_used = true;
-      player.awakenSkill("fan_sulv", true);
-      player.storage.fan_sulv_running = true;
+      player.storage.sst_sulv_used = true;
+      player.awakenSkill("sst_sulv", true);
+      player.storage.sst_sulv_running = true;
       refreshSulv(player);
-      const records = (player.storage.fan_sulv_records || []).slice().reverse();
+      const records = (player.storage.sst_sulv_records || []).slice().reverse();
       try {
         game.broadcastAll(setSulvEffect, true, player.playerid);
         game.broadcastAll(showSulvQueue, "start", records, 0, player.playerid);
@@ -190,7 +190,7 @@ export default {
           const record = records[index];
           if (!player.isIn()) break;
           // 不附带实体素材、花色或点数；保留牌名及杀的属性。
-          const card = { name: record.name, nature: record.nature, storage: { fan_sulv: true } };
+          const card = { name: record.name, nature: record.nature, storage: { sst_sulv: true } };
           const next = player.chooseUseTarget({ card, cards: [], forced: true, addCount: false, throw: false,
             filterTarget: (card, player, target) => player.canUse(card, target, null, false)
               && lib.filter.targetEnabledx(card, player, target),
@@ -208,7 +208,7 @@ export default {
         }
         refreshSulv(player);
       } finally {
-        delete player.storage.fan_sulv_running;
+        delete player.storage.sst_sulv_running;
         game.broadcastAll(showSulvQueue, "stop", [], 0, player.playerid);
         game.broadcastAll(setSulvEffect, false, player.playerid);
       }
@@ -230,7 +230,7 @@ export default {
         firstDo: true,
         filter(event, player) {
           return player.isIn() && sulvUsed(player)
-            && !!player.storage.fan_sulv !== (shownCount() < threshold(player));
+            && !!player.storage.sst_sulv !== (shownCount() < threshold(player));
         },
         async content(event, trigger, player) { refreshSulv(player); },
       },
@@ -243,14 +243,14 @@ export default {
         firstDo: true,
         filter: recordable,
         async content(event, trigger, player) {
-          ((player.storage.fan_sulv_records || (player.storage.fan_sulv_records = []))).push({ name: trigger.card.name, nature: trigger.card.nature });
+          ((player.storage.sst_sulv_records || (player.storage.sst_sulv_records = []))).push({ name: trigger.card.name, nature: trigger.card.nature });
         },
       },
     },
   },
-  fan_zhenyue: {
+  sst_zhenyue: {
     zhuSkill: true,
-    global: "fan_zhenyue_reveal",
+    global: "sst_zhenyue_reveal",
     subSkill: {
       reveal: {
         audio: false,
@@ -258,7 +258,7 @@ export default {
         usable: 1,
         filter(event, player) {
           return player.group === "wei" && player.hasCard(card => !shown(card), "h")
-            && game.hasPlayer(lord => lord !== player && lord.hasZhuSkill("fan_zhenyue", player));
+            && game.hasPlayer(lord => lord !== player && lord.hasZhuSkill("sst_zhenyue", player));
         },
         filterCard: card => !shown(card),
         selectCard: 1,
@@ -267,9 +267,9 @@ export default {
         lose: false,
         check: card => 6 - get.value(card),
         async content(event, trigger, player) {
-          if (player.group !== "wei" || !game.hasPlayer(lord => lord !== player && lord.hasZhuSkill("fan_zhenyue", player))) return;
+          if (player.group !== "wei" || !game.hasPlayer(lord => lord !== player && lord.hasZhuSkill("sst_zhenyue", player))) return;
           const cards = event.cards.filter(card => player.getCards("h").includes(card) && !shown(card));
-          if (cards.length) await player.addShownCards(cards, "visible_fan_zhenyue");
+          if (cards.length) await player.addShownCards(cards, "visible_sst_zhenyue");
         },
         ai: { order: 2, result: { player: 0.2 } },
       },

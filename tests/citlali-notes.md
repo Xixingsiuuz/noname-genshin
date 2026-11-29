@@ -1,13 +1,13 @@
 # 茜特菈莉（2026-10-29）
 
-群，女，3体力、1护甲，称号“白星黑曜”。武将 `fan_citlali`，初始技能按牌面顺序为 `fan_yingxin`、`fan_zhuyao`、`fan_miyan`；技能栏保留最新版卡图原文，衍生连营用原生 poptip 显示。
+群，女，3体力、1护甲，称号“白星黑曜”。武将 `sst_citlali`，初始技能按牌面顺序为 `sst_yingxin`、`sst_zhuyao`、`sst_miyan`；技能栏保留最新版卡图原文，衍生连营用原生 poptip 显示。
 
 ## 关键节点
 
 - 映心：游戏开始 `phaseBefore`（`game.phaseNumber === 0`），兼容原生 `enterGame`，强制选择一名其他角色。手牌共享参考本地 `character/bingshi.js` 势鲁肃 `pothaoshi_use`：用原生 `createFakeCards`/`directgains` 提供专用区映射，在 `useCardBefore`、`respondBefore` 换回原持牌者的实体素材。没有先转交或获得实体牌，使用者、响应者仍是操作该牌的人，失牌归原持牌者。失效素材直接取消，不换另一张牌；手牌变化及角色离场后刷新映射。
 - 为遵守用户确认的两个节点，分组记录器在 `loseBefore` 保存原手牌及颜色，在 `loseEnd` 首先对照实际 `hs` 保存本次是否失去最后的手牌。映心随后在 `loseEnd` 令实际失牌的本人摸一张；映心角色失去最后手牌也由其本人摸，而非茜特菈莉代摸。
 - 诸曜：`loseAfter` 使用同一事件的快照，后续摸牌不会撤销本次资格。按牌面顺序，先黑色分支强制选择一名角色失去1体力，再红色分支让茜特菈莉与映心角色各摸1张。后者按 `sortBySeat(_status.currentPhase || player)`，每人实际摸牌前检查在场。颜色各检查“有”，不按同色牌张数重复。
-- 两色都有时，尝试执行两项后获得乘势效果，直到茜特菈莉下个 `phaseBegin`。乘势授予的是独立打包的 `fan_citlali_lianying`，文本、时点、失牌统计和分配规则对应本地 `character/sb.js` 的 `sblianying`，无需启用谋武将包。用单独附加来源授予，到期只移除该来源。
+- 两色都有时，尝试执行两项后获得乘势效果，直到茜特菈莉下个 `phaseBegin`。乘势授予的是独立打包的 `sst_citlali_lianying`，文本、时点、失牌统计和分配规则对应本地 `character/sb.js` 的 `sblianying`，无需启用谋武将包。用单独附加来源授予，到期只移除该来源。
 - 连营：其他角色的 `phaseEnd`，可观看并分配牌堆顶 X 张，X 为当前回合失去的所有牌数加1、至多5，包括获得连营前失去的牌。分配可以给自己；不是旧陆逊“空手后摸牌”的连营。分配前重查处理区位置及目标在场，异常退出清理剩余处理区牌。
 - 谜烟：自身或映心角色的 `damageEnd`，茜特菈莉正面朝上且有合法的非空全手牌转化时，可直接选牌名；随后原生 `chooseToUse` 自动绑定本次全部实体手牌，只选择仍需的目标并手动确认。支持取消，不重新选择素材，不借用映心角色的手牌作为“所有手牌”。保留正常距离、次数、目标及禁用检查；普通杀、火杀、雷杀是杀的全部选择，排除延时锦囊。
 - 原生用牌事件及其失牌、响应、牌效果、结算后触发完成后，谜烟再翻面，从当前牌堆的基本牌实体集合随机获得一张。不是取牌堆顶第一张基本牌，也不含弃牌堆；牌堆无基本牌时不获得。选牌名或用牌目标取消不翻面、不获得、不播音。转化牌实际使用后即使被无懈或目标被取消，仍执行后续翻面与获得。
@@ -35,8 +35,8 @@
 
 ## 实机反馈修复：谜烟编译及共享牌标签
 
-用户实机反馈 `pre_fan_miyan_backup` 抛出 `ReferenceError: speak is not defined`。根因是普通同步 `precontent` 被本地 StepCompiler 拆成新函数，无法保留模块内的 `speak` 闭包；此前直接调用回调的模拟漏掉了编译边界。将该回调改为 async，走保留原函数的 AsyncCompiler/ArrayCompiler。其他事件内容回调已复核为 async。
+用户实机反馈 `pre_sst_miyan_backup` 抛出 `ReferenceError: speak is not defined`。根因是普通同步 `precontent` 被本地 StepCompiler 拆成新函数，无法保留模块内的 `speak` 闭包；此前直接调用回调的模拟漏掉了编译边界。将该回调改为 async，走保留原函数的 AsyncCompiler/ArrayCompiler。其他事件内容回调已复核为 async。
 
-共享牌显示内部 ID 是因为 `fan_yingxin_hand` 缺少翻译。新增其显示文本“映心”，仍保留原内部标签用于实体牌映射和清理，不改变手牌归属或规则。
+共享牌显示内部 ID 是因为 `sst_yingxin_hand` 缺少翻译。新增其显示文本“映心”，仍保留原内部标签用于实体牌映射和清理，不改变手牌归属或规则。
 
 `node tests/citlali-runtime.mjs` 执行本地 StepCompiler/StepParser，复现旧同步回调的闭包错误，再通过本地 AsyncCompiler/ArrayCompiler 执行修复后的回调两次；安全构造器适配使用标准 Function，事件节点为模拟。另直接执行本地 `Card.addGaintag`，验证显示“映心”且内部标签不变。原技能及原生音频模拟、详情台词检查仍通过；修复后尚未在游戏界面复测。

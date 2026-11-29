@@ -17,7 +17,7 @@ const ui = { create: { confirm(str, func) {
   else delete ui.confirm.custom;
 } } };
 const status = { event: { name: "chooseToUse", skill: "zhangba_skill", isMine: () => true } };
-const lib = {skill:{fan_kuanghuo:{fanPairedConfirm:true}}};
+const lib = {skill:{sst_kuanghuo:{fanPairedConfirm:true}}};
 installSelectionConfirm(ui, status, lib);
 const installed = ui.create.confirm;
 installSelectionConfirm(ui, status);
@@ -68,7 +68,7 @@ ui.create.confirm("oc");
 assert(!ui.confirm.childNodes[0].classList.contains("disabled"));
 ui.create.confirm("c"); assert.deepEqual(links(),["cancel"]);
 ui.create.confirm(""); assert.equal(ui.confirm,undefined);
-status.event = {name:"chooseToUse", skill:"fan_kuanghuo", isMine:()=>true};
+status.event = {name:"chooseToUse", skill:"sst_kuanghuo", isMine:()=>true};
 ui.create.confirm("c");assert.deepEqual(links(),["ok","cancel"]);
 assert(ui.confirm.childNodes[0].classList.contains("disabled"));
 ui.create.confirm("o");assert(!ui.confirm.childNodes[0].classList.contains("disabled"));
@@ -77,7 +77,7 @@ console.log("PASS: 原生按钮状态、技能取消后普通用牌、自定义�
 
 
 let charge=1, clicks=0;
-const controlStatus={event:{name:'chooseControl',fan_xiaji_count_choice:true,player:{countCharge:()=>charge}}};
+const controlStatus={event:{name:'chooseControl',sst_xiaji_count_choice:true,player:{countCharge:()=>charge}}};
 const nativeUI={click:{control(){clicks++}},create:{control(links){return {childNodes:links.map(link=>({link,style:{},attributes:{},setAttribute(k,v){this.attributes[k]=v},classList:{toggle(){}}}))}}}};
 installXiajiControls(nativeUI,controlStatus);
 const controls=nativeUI.create.control(['1','2','3','cancel2']);

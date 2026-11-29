@@ -19,9 +19,9 @@ const answer = value => ({ set() { return this; }, forResult: async () => value 
 function holder(cards) {
   return {
     cards, used: false, isIn: () => true, isDamaged: () => true,
-    hasSkill(name) { return name === "fan_daoge_used" ? this.used : true; },
+    hasSkill(name) { return name === "sst_daoge_used" ? this.used : true; },
     addTempSkill(name, expiry) {
-      assert.equal(name, "fan_daoge_used");
+      assert.equal(name, "sst_daoge_used");
       assert.deepEqual(expiry, { global: "phaseAfter" });
       this.used = true;
     },
@@ -36,20 +36,20 @@ const p = holder([a, dark]), other = holder([b, card("tao")]);
 p.chooseCard = () => answer({ bool: true, cards: [a] });
 await reveal(p);
 assert(get.is.shownCard(a)); assert(get.is.shownCard(b)); assert(!get.is.shownCard(dark));
-assert.equal(skills.fan_shengyong.mod.ignoredHandcard(a), true);
-assert.equal(skills.fan_shengyong.mod.ignoredHandcard(dark), undefined);
-assert.equal(skills.fan_shengyong.mod.cardDiscardable(a, p, "phaseDiscard"), false);
-assert.equal(skills.fan_shengyong.mod.cardDiscardable(a, p, "skill"), undefined);
-const draw = skills.fan_shengyong.subSkill.draw;
+assert.equal(skills.sst_shengyong.mod.ignoredHandcard(a), true);
+assert.equal(skills.sst_shengyong.mod.ignoredHandcard(dark), undefined);
+assert.equal(skills.sst_shengyong.mod.cardDiscardable(a, p, "phaseDiscard"), false);
+assert.equal(skills.sst_shengyong.mod.cardDiscardable(a, p, "skill"), undefined);
+const draw = skills.sst_shengyong.subSkill.draw;
 assert(draw.filter({ player: other, card: { name: "sha" } }, p));
 assert(!draw.filter({ player: p, card: { name: "sha" } }, p));
 p.cards = [card("zhuge", "e"), card("lebu", "j"), card("tao", "h", ["faceup_tag"])];
 assert(draw.filter({ player: other, card: { name: "zhuge" } }, p));
 assert(draw.filter({ player: other, card: { name: "tao" } }, p));
 assert(!draw.filter({ player: other, card: { name: "lebu" } }, p));
-const sync = skills.fan_shengyong.subSkill.sync;
+const sync = skills.sst_shengyong.subSkill.sync;
 // 重现截图：原有明置闪，自己和孙权后来摸到的闪都必须明置。
-const sourceShan = card("shan", "h", ["visible_fan_shengyong"]);
+const sourceShan = card("shan", "h", ["visible_sst_shengyong"]);
 const newOwnShan = card("shan"), newSunquanShan = card("shan");
 const unrelated = card("sha");
 p.cards = [sourceShan, newOwnShan]; other.cards = [newSunquanShan, unrelated];
@@ -57,7 +57,7 @@ assert(sync.filter({}, p));
 await sync.content({}, {}, p);
 assert(get.is.shownCard(newOwnShan)); assert(get.is.shownCard(newSunquanShan));
 assert(!get.is.shownCard(unrelated));
-assert.equal(skills.fan_shengyong.mod.ignoredHandcard(newOwnShan), true);
+assert.equal(skills.sst_shengyong.mod.ignoredHandcard(newOwnShan), true);
 assert(!sync.filter({}, p)); // 明置产生的嵌套触发必须终止。
 // 孙权制衡后新获得的同名牌，仍由获得牌事件同步。
 const replacement = card("shan"); other.cards = [replacement];
@@ -72,10 +72,10 @@ assert(get.is.shownCard(weapon)); assert(!get.is.shownCard(delay));
 p.cards = []; const later = card("shan"); other.cards = [later];
 assert(!sync.filter({}, p));
 assert(!get.is.shownCard(later));
-const daoge = skills.fan_daoge;
+const daoge = skills.sst_daoge;
 const lost = card("sha");
 const lossEvent = tags => ({ getl: () => ({ hs: [lost], gaintag_map: { [lost.cardid]: tags } }) });
-assert(daoge.filter(lossEvent(["visible_fan_shengyong"]), p));
+assert(daoge.filter(lossEvent(["visible_sst_shengyong"]), p));
 assert(daoge.filter(lossEvent(["faceup_tag"]), p));
 assert(!daoge.filter(lossEvent([]), p));
 assert(!daoge.filter({ getl: () => ({ hs: [], gaintag_map: { [lost.cardid]: ["visible_x"] } }) }, p));
