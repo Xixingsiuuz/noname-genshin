@@ -59,3 +59,7 @@ Thumbs.db
 
 # Temporary GitHub synchronization reports and scripts
 /.sync-*
+
+# Physical card images are published directly from the external source directory
+/physical-cards/
+/physical images/
