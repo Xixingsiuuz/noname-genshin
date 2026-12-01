@@ -4,7 +4,7 @@ Array.prototype.sortBySeat=function(){return this;};
 const chain=result=>({set(){return this;},async forResult(){return result;}});
 let selections,drawn=0;const log=[];
 const targets=[0,1,2].map(i=>({playerid:String(i),isIn:()=>true,async draw(){log.push('draw'+i);},async chooseToDiscard(){log.push('discard'+i);}}));
-const player={isIn:()=>true,chooseBool:()=>chain({bool:true}),logSkill(){},addSkill(){},chooseButtonOL:()=>chain(selections),chooseControl:()=>chain({index:1}),async draw(n){drawn=n;}};
+const player={storage:{},isIn:()=>true,chooseBool:()=>chain({bool:true}),logSkill(){},addSkill(){},chooseButtonOL:()=>chain(selections),chooseControl:()=>chain({index:1}),async draw(n){drawn=n;}};
 const ctx={rockTracks:[],rockTrackTitles:{},game:{filterPlayer:f=>targets.filter(f),broadcastAll(){},trySkillAudio(){}},get:{rand:()=>1,translation:()=>"辛焱"},lib:{},_status:{currentPhase:player}};vm.createContext(ctx);vm.runInContext('Array.prototype.sortBySeat=function(){return this;};'+source,ctx);ctx.lib.skill=ctx.skills;
 for(const [answers,expected] of [[[true,true,false],2],[[false,true,true],0],[[true,true,true],3]]){drawn=0;log.length=0;selections=Object.fromEntries(answers.map((x,i)=>[i,{links:[x?'摸一张牌':'弃置一张牌']}]));await ctx.skills.sst_yaobai.content({},null,player);assert.equal(drawn,expected);assert.equal(log.length,3);}
 for(const lost of [0,1,3])assert.equal(ctx.skills.sst_gaoge.mod.cardUsable({name:'sha'},{getDamagedHp:()=>lost},1),lost+1);
@@ -42,3 +42,29 @@ console.log('Native BGM fade, pause, resume and repeated performance passed');
 
 
 play(1,'ext:fixed.wav','a','Fixed','辛焱');audios.at(-1).emit('ended');audios.at(-1).emit('playing');const fixed=prompts.at(-1);assert.equal(fixed.style.right,'16px');assert.equal(fixed.style.bottom,'16px');assert.equal(fixed.style.top,'auto');assert.equal(fixed.style.opacity,'0');tick(225);assert.equal(fixed.style.opacity,'0.5');tick(225);assert.equal(fixed.style.opacity,'1');audios.at(-1).emit('ended');assert.equal(fixed.removed,false);tick(225);assert.equal(fixed.style.opacity,'0.5');tick(225);assert.ok(fixed.removed);console.log('Fixed bottom-right prompt fade-in and fade-out passed');
+
+// 回合结束与阵亡的停止条件；覆盖低于、等于、高于一半的门槛。
+for(const [draw,total,keep] of [[1,3,false],[2,4,true],[2,3,true]]){
+ player.storage.sst_yaobai_full_track=draw*2>=total;
+ let stops=0;ctx.game.broadcastAll=()=>{stops++};player.removeSkill=()=>{};
+ await ctx.skills.sst_yaobai_music.content({}, {name:"phase"},player);
+ assert.equal(stops,keep?0:1);assert.equal(player.storage.sst_yaobai_full_track,undefined);
+}
+player.storage.sst_yaobai_full_track=true;let deathStops=0;ctx.game.broadcastAll=()=>deathStops++;
+await ctx.skills.sst_yaobai_music.content({}, {name:"die"},player);assert.equal(deathStops,1);
+console.log('Half-threshold, turn-end continuation and death cleanup passed');
+
+// 曲库全部听过后恢复完整随机池；未实际开始的音乐不记入。
+ctx.rockTracks=['track-a','track-b','track-c'];ctx.get.rand=()=>0;
+ctx._status.sstXinyanPlayedTracks=['track-a'];let selected;
+ctx.game.broadcastAll=(fn,index,path)=>{selected=path};
+await ctx.skills.sst_yaobai.content({},null,player);assert.equal(selected,'track-b');
+ctx._status.sstXinyanPlayedTracks=['track-a','track-b'];
+await ctx.skills.sst_yaobai.content({},null,player);assert.equal(selected,'track-c');
+ctx._status.sstXinyanPlayedTracks=['track-a','track-b','track-c'];
+await ctx.skills.sst_yaobai.content({},null,player);assert.equal(selected,'track-a');
+delete ctx._status.sstXinyanPlayedTracks;
+await ctx.skills.sst_yaobai.content({},null,player);assert.equal(selected,'track-a');
+play(1,'track-new','a');assert.equal(ctx._status.sstXinyanPlayedTracks,undefined);
+audios.at(-1).emit('ended');audios.at(-1).emit('playing');assert.ok(ctx._status.sstXinyanPlayedTracks.includes('track-new'));
+console.log('Unplayed-track priority, full-pool fallback and actual-play recording passed');

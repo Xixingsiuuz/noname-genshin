@@ -1,4 +1,5 @@
 {
+  "sst_yunjin": {"name": "云堇", "url": "https://wiki.biligame.com/ys/云堇", "intro": "集剧作与演唱能力于一身的璃月戏曲名角。风格自成一派，雅致柔美，恰如其人。", "nicknames": "「云翰社」当家名角、云先生、岩北斗、五更琉璃、行走的三彩团子"},
   "sst_charlotte": {
     "name": "夏洛蒂",
     "url": "https://wiki.biligame.com/ys/夏洛蒂",
@@ -591,5 +592,29 @@
     "url": "https://wiki.biligame.com/ys/%E8%BE%9B%E7%84%B1",
     "intro": "璃月港唯一的摇滚歌手，以音乐和热情歌颂着对「成见」的反抗。",
     "nicknames": "小陀螺、咩咩子、米O鼠"
+  },
+  "sst_yanfei": {
+    "name": "烟绯",
+    "url": "https://wiki.biligame.com/ys/烟绯",
+    "intro": "活跃在璃月港的知名律法咨询师，混有仙兽血脉的精明少女。",
+    "nicknames": "璃月港的知名律法咨询师、铁人三项真君、璃月火腿之一"
+  },
+  "sst_sara": {
+    "name": "九条裟罗",
+    "url": "https://wiki.biligame.com/ys/九条裟罗",
+    "intro": "「天领奉行」的大将，杀伐果断，骁勇善战。",
+    "nicknames": "「天领奉行」的大将、「眼狩令」的执行者、九条家的养子、雷神单推头子、珊瑚宫心海的冤家、荒泷一斗的冤家、外置暴伤头、维密天使、真将军厨、九条天狗"
+  },
+  "sst_thoma": {
+    "name": "托马",
+    "url": "https://wiki.biligame.com/ys/托马",
+    "intro": "神里家的家政官，活跃在稻妻的「地头蛇」。",
+    "nicknames": "家政官，地头蛇，好兄弟，男妈妈"
+  },
+  "sst_gorou": {
+    "name": "五郎",
+    "url": "https://wiki.biligame.com/ys/五郎",
+    "intro": "海祇岛军的大将，深受部下信赖。",
+    "nicknames": "海祇岛的小狗大将、希娜小姐、五郎大将的朋友、修勾、小狗勾、德川纲吉、{{黑幕|欧斯超人（日配声优梗）}}、{{黑幕|狗肉（英文名字谐音）}}"
   }
 }

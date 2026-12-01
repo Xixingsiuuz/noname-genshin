@@ -1,18 +1,25 @@
 import rockTracks, { rockTrackTitles } from "../../audio/xinyan/music.js";
 import { game, get, lib, ui, _status } from "../../../../noname.js";
 export default {
- sst_yaobai:{audio:"ext:原神/audio/xinyan/skill:3:ogg",locked:false,direct:true,trigger:{player:"phaseUseBegin"},
+ sst_yaobai:{audio:"ext:原神/audio/xinyan/skill:3:ogg",logAudio:()=>false,locked:false,direct:true,trigger:{player:"phaseUseBegin"},
  async content(event,trigger,player){
  const ok=await player.chooseBool("你可以发动【摇摆】").set("prompt2",false).set("ai",()=>true).forResult();if(!ok.bool)return;
- player.logSkill("sst_yaobai");
+ // 演奏入口负责播放一次台词并在结束后启动音乐，日志不重复播音。
+ player.logSkill("sst_yaobai",null,null,null,["performance"]);
+ player.storage.sst_yaobai_full_track=false;
  player.addSkill("sst_yaobai_music");
- const track=rockTracks[get.rand(0,rockTracks.length-1)];
+ const played=_status.sstXinyanPlayedTracks||[];
+ const unseen=rockTracks.filter(path=>!played.includes(path));
+ const pool=unseen.length?unseen:rockTracks;
+ const track=pool[get.rand(0,pool.length-1)];
  game.broadcastAll(lib.skill.sst_yaobai_music.play,get.rand(1,3),track,player.playerid,rockTrackTitles[track],get.translation(player));
  const targets=game.filterPlayer(t=>t!==player).sortBySeat(_status.currentPhase||player);
  if(!targets.length)return;
  const list=targets.map(t=>[t,["摇摆：选择一项",[["摸一张牌","弃置一张牌"],"textbutton"]],true,{ai(button){const p=get.player();const cards=p.getCards("he",c=>lib.filter.cardDiscardable(c,p));const best=cards.reduce((v,c)=>Math.min(v,get.value(c,p)),Infinity);return button.link==="弃置一张牌"?-best:1;},filterButton(button){return button.link!=="弃置一张牌"||get.player().countDiscardableCards(get.player(),"he")>0;}}]);
  const result=await player.chooseButtonOL(list).set("ai",button=>button.link==="摸一张牌"?2:0).set("processAI",()=>{const p=get.player();return {bool:true,links:[p.getCards("he",c=>lib.filter.cardDiscardable(c,p)).some(c=>get.value(c,p)<-1)?"弃置一张牌":"摸一张牌"]};}).forResult();
  const draws=new Set(targets.filter(t=>result[t.playerid]?.links?.[0]!=="弃置一张牌"));
+ // 以本次参与选择的其他角色为分母，恰好一半也播放至曲终。
+ player.storage.sst_yaobai_full_track=draws.size*2>=targets.length;
  for(const t of targets){if(!t.isIn())continue;if(draws.has(t))await t.draw();else await t.chooseToDiscard("he",1,true);}
  if(!player.isIn())return;
  const around=targets.slice().sortBySeat(player);
@@ -21,10 +28,13 @@ export default {
  const choice=await player.chooseControl(`↖顺时针(${clock})`,`逆时针(${anti})↗`).set("prompt","请选择一个方向，摸对应数量的牌").set("ai",()=>clock>anti?0:1).forResult();
  const n=choice.index===0?clock:anti;if(n>0)await player.draw(n);
  }},
- // 独立清理器保留至回合结束，不受主技能暂时失效影响。
+ // 回合结束按本次选择结果决定是否停止；阵亡仍清理演奏。
  sst_yaobai_music:{charlotte:true,forced:true,popup:false,trigger:{player:["phaseAfter","dieBegin"]},
  async content(event,trigger,player){
+ if(trigger.name!=="phase"||!player.storage.sst_yaobai_full_track){
  game.broadcastAll(lib.skill.sst_yaobai_music.play,null,null,player.playerid);
+ }
+ delete player.storage.sst_yaobai_full_track;
  player.removeSkill("sst_yaobai_music");
  },
  play(index,path,owner,title,performer){
@@ -76,6 +86,9 @@ export default {
  // 使用孙寒华同款原生对话框文案；独立挂载，避免替换当前选择对话框。
  audio.addEventListener("playing",()=>{
  if(!state.active||lib.sstXinyanRock!==state)return;
+ // _status 随新对局重建；仅真正开始播放才记为本局已播放。
+ const played=_status.sstXinyanPlayedTracks||(_status.sstXinyanPlayedTracks=[]);
+ if(!played.includes(path))played.push(path);
  coverBgm();
  if(state.prompt||!title)return;
  const dialog=ui.create.dialog("hidden");

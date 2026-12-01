@@ -71,3 +71,19 @@ assert.ok(played.includes('sst_sihuan_success_voice'));assert.ok(played.includes
 console.log('Fischl voice branches: zero extra/no cards silent, actual draw once, mission outcomes, two bottom materials one voice, unrelated cards silent.');
 
 assert.equal(skills.sst_ruzhen.mark,true);assert.equal(skills.sst_ruzhen.marktext,"真");assert.equal(skills.sst_ruzhen.intro.content,"菲谢尔可以如手牌般使用或打出牌堆底的四张牌。");
+
+// Mission preparation affects AI ordering only, reevaluated from the current hand.
+ctx.get.tag=(card,tag)=>tag==='damage'&&!!card.damage;
+const attack={damage:true},setup={damage:false},blocked={damage:false};
+let hand=[attack,setup];player.getCards=()=>hand;player.getHandcardLimit=()=>0;
+player.hasUseTarget=card=>card!==blocked;player.getUseValue=()=>1;player.storage={};
+const order=skills.sst_sihuan.mod.aiOrder;
+assert.equal(order(player,setup,5),15);assert.equal(order(player,attack,6),1.5);
+hand=[attack];assert.equal(order(player,attack,6),16);
+hand=[attack,blocked];assert.equal(order(player,attack,6),undefined);
+hand=[attack,setup];player.getUseValue=()=>-1;assert.equal(order(player,attack,6),undefined);assert.equal(order(player,setup,5),undefined);
+player.getUseValue=()=>1;assert.equal(order(player,setup,0),undefined);
+player.storage.sst_sihuan_result='success';assert.equal(order(player,setup,5),undefined);
+player.storage.sst_sihuan_result='failure';assert.equal(order(player,setup,5),undefined);
+player.storage={};player.getHandcardLimit=()=>1;assert.equal(order(player,setup,5),undefined);
+console.log('Fischl AI order: useful setup before damage, last-material attack, blocked/negative cards, nonpositive order and mission/limit state guards passed.');

@@ -1,19 +1,345 @@
 // Organized default and skin crops; original art is external.
 export default {
- sst_xinyan:{"name": "辛焱", "skins": {"1.png": {"select": "image/skin/sst_xinyan/select/1.png", "arena": "image/skin/sst_xinyan/arena/1.png", "detail": "image/skin/sst_xinyan/detail/1.png"}, "2.png": {"select": "image/skin/sst_xinyan/select/2.png", "arena": "image/skin/sst_xinyan/arena/2.png", "detail": "image/skin/sst_xinyan/detail/2.png"}, "3.png": {"select": "image/skin/sst_xinyan/select/3.png", "arena": "image/skin/sst_xinyan/arena/3.png", "detail": "image/skin/sst_xinyan/detail/3.png"}}, "select": "image/character/select/sst_xinyan.png", "arena": "image/character/arena/sst_xinyan.png", "detail": "image/character/detail/sst_xinyan.png"},
- sst_rosaria:{"name": "罗莎莉亚", "skins": {"1.png": {"select": "image/skin/sst_rosaria/select/1.png", "arena": "image/skin/sst_rosaria/arena/1.png", "detail": "image/skin/sst_rosaria/detail/1.png"}}, "select": "image/character/select/sst_rosaria.png", "arena": "image/character/arena/sst_rosaria.png", "detail": "image/character/detail/sst_rosaria.png"},
- "sst_diona":{"name": "迪奥娜", "skins": {"1.png": {"select": "image/skin/sst_diona/select/1.png", "arena": "image/skin/sst_diona/arena/1.png", "detail": "image/skin/sst_diona/detail/1.png"}, "2.png": {"select": "image/skin/sst_diona/select/2.png", "arena": "image/skin/sst_diona/arena/2.png", "detail": "image/skin/sst_diona/detail/2.png"}, "3.png": {"select": "image/skin/sst_diona/select/3.png", "arena": "image/skin/sst_diona/arena/3.png", "detail": "image/skin/sst_diona/detail/3.png"}}, "select": "image/character/select/sst_diona.png", "arena": "image/character/arena/sst_diona.png", "detail": "image/character/detail/sst_diona.png"},
-"sst_fischl":{"name": "菲谢尔", "skins": {"1.png": {"select": "image/skin/sst_fischl/select/1.png", "arena": "image/skin/sst_fischl/arena/1.png", "detail": "image/skin/sst_fischl/detail/1.png"}, "2.png": {"select": "image/skin/sst_fischl/select/2.png", "arena": "image/skin/sst_fischl/arena/2.png", "detail": "image/skin/sst_fischl/detail/2.png"}, "3.png": {"select": "image/skin/sst_fischl/select/3.png", "arena": "image/skin/sst_fischl/arena/3.png", "detail": "image/skin/sst_fischl/detail/3.png"}, "4.png": {"select": "image/skin/sst_fischl/select/4.png", "arena": "image/skin/sst_fischl/arena/4.png", "detail": "image/skin/sst_fischl/detail/4.png"}, "5.png": {"select": "image/skin/sst_fischl/select/5.png", "arena": "image/skin/sst_fischl/arena/5.png", "detail": "image/skin/sst_fischl/detail/5.png"}}, "select": "image/character/select/sst_fischl.png", "arena": "image/character/arena/sst_fischl.png", "detail": "image/character/detail/sst_fischl.png"},
-"sst_razor":{"name": "雷泽", "skins": {"1.png": {"select": "image/skin/sst_razor/select/1.png", "arena": "image/skin/sst_razor/arena/1.png", "detail": "image/skin/sst_razor/detail/1.png"}, "2.png": {"select": "image/skin/sst_razor/select/2.png", "arena": "image/skin/sst_razor/arena/2.png", "detail": "image/skin/sst_razor/detail/2.png"}, "3.png": {"select": "image/skin/sst_razor/select/3.png", "arena": "image/skin/sst_razor/arena/3.png", "detail": "image/skin/sst_razor/detail/3.png"}}, "select": "image/character/select/sst_razor.png", "arena": "image/character/arena/sst_razor.png", "detail": "image/character/detail/sst_razor.png"},
- "sst_beidou":{"name": "北斗", "skins": {"1.png": {"select": "image/skin/sst_beidou/select/1.png", "arena": "image/skin/sst_beidou/arena/1.png", "detail": "image/skin/sst_beidou/detail/1.png"}, "2.png": {"select": "image/skin/sst_beidou/select/2.png", "arena": "image/skin/sst_beidou/arena/2.png", "detail": "image/skin/sst_beidou/detail/2.png"}, "3.png": {"select": "image/skin/sst_beidou/select/3.png", "arena": "image/skin/sst_beidou/arena/3.png", "detail": "image/skin/sst_beidou/detail/3.png"}, "4.png": {"select": "image/skin/sst_beidou/select/4.png", "arena": "image/skin/sst_beidou/arena/4.png", "detail": "image/skin/sst_beidou/detail/4.png"}, "5.png": {"select": "image/skin/sst_beidou/select/5.png", "arena": "image/skin/sst_beidou/arena/5.png", "detail": "image/skin/sst_beidou/detail/5.png"}}, "select": "image/character/select/sst_beidou.png", "arena": "image/character/arena/sst_beidou.png", "detail": "image/character/detail/sst_beidou.png"},
- "sst_barbara":{"name": "芭芭拉", "skins": {"1.png": {"select": "image/skin/sst_barbara/select/1.png", "arena": "image/skin/sst_barbara/arena/1.png", "detail": "image/skin/sst_barbara/detail/1.png"}, "2.png": {"select": "image/skin/sst_barbara/select/2.png", "arena": "image/skin/sst_barbara/arena/2.png", "detail": "image/skin/sst_barbara/detail/2.png"}, "3.png": {"select": "image/skin/sst_barbara/select/3.png", "arena": "image/skin/sst_barbara/arena/3.png", "detail": "image/skin/sst_barbara/detail/3.png"}, "4.png": {"select": "image/skin/sst_barbara/select/4.png", "arena": "image/skin/sst_barbara/arena/4.png", "detail": "image/skin/sst_barbara/detail/4.png"}, "5.png": {"select": "image/skin/sst_barbara/select/5.png", "arena": "image/skin/sst_barbara/arena/5.png", "detail": "image/skin/sst_barbara/detail/5.png"}}, "select": "image/character/select/sst_barbara.png", "arena": "image/character/arena/sst_barbara.png", "detail": "image/character/detail/sst_barbara.png"},
-"sst_ningguang":{"name": "凝光", "skins": {"1.png": {"select": "image/skin/sst_ningguang/select/1.png", "arena": "image/skin/sst_ningguang/arena/1.png", "detail": "image/skin/sst_ningguang/detail/1.png"}, "2.png": {"select": "image/skin/sst_ningguang/select/2.png", "arena": "image/skin/sst_ningguang/arena/2.png", "detail": "image/skin/sst_ningguang/detail/2.png"}, "3.png": {"select": "image/skin/sst_ningguang/select/3.png", "arena": "image/skin/sst_ningguang/arena/3.png", "detail": "image/skin/sst_ningguang/detail/3.png"}}, "select": "image/character/select/sst_ningguang.png", "arena": "image/character/arena/sst_ningguang.png", "detail": "image/character/detail/sst_ningguang.png"},
- "sst_noelle":{"name": "诺艾尔", "skins": {"1.png": {"select": "image/skin/sst_noelle/select/1.png", "arena": "image/skin/sst_noelle/arena/1.png", "detail": "image/skin/sst_noelle/detail/1.png"}, "2.png": {"select": "image/skin/sst_noelle/select/2.png", "arena": "image/skin/sst_noelle/arena/2.png", "detail": "image/skin/sst_noelle/detail/2.png"}}, "select": "image/character/select/sst_noelle.png", "arena": "image/character/arena/sst_noelle.png", "detail": "image/character/detail/sst_noelle.png"},
- "sst_chongyun":{"name": "重云", "skins": {}, "select": "image/character/select/sst_chongyun.png", "arena": "image/character/arena/sst_chongyun.png", "detail": "image/character/detail/sst_chongyun.png"},
- "sst_sucrose":{"name": "砂糖", "skins": {"1.png": {"select": "image/skin/sst_sucrose/select/1.png", "arena": "image/skin/sst_sucrose/arena/1.png", "detail": "image/skin/sst_sucrose/detail/1.png"}, "2.png": {"select": "image/skin/sst_sucrose/select/2.png", "arena": "image/skin/sst_sucrose/arena/2.png", "detail": "image/skin/sst_sucrose/detail/2.png"}}, "select": "image/character/select/sst_sucrose.png", "arena": "image/character/arena/sst_sucrose.png", "detail": "image/character/detail/sst_sucrose.png"},
- "sst_xingqiu":{"name": "行秋", "skins": {"1.png": {"select": "image/skin/sst_xingqiu/select/1.png", "arena": "image/skin/sst_xingqiu/arena/1.png", "detail": "image/skin/sst_xingqiu/detail/1.png"}}, "select": "image/character/select/sst_xingqiu.png", "arena": "image/character/arena/sst_xingqiu.png", "detail": "image/character/detail/sst_xingqiu.png"},
- "sst_bennett":{"name":"班尼特","skins":{"1.png":{"arena":"image/skin/sst_bennett/arena/1.png","select":"image/skin/sst_bennett/select/1.png","detail":"image/skin/sst_bennett/detail/1.png"}},"select":"image/character/select/sst_bennett.png","arena":"image/character/arena/sst_bennett.png","detail":"image/character/detail/sst_bennett.png"},
- "sst_xiangling":{"name":"香菱","skins":{"1.png":{"arena":"image/skin/sst_xiangling/arena/1.png","select":"image/skin/sst_xiangling/select/1.png","detail":"image/skin/sst_xiangling/detail/1.png"}},"select":"image/character/select/sst_xiangling.png","arena":"image/character/arena/sst_xiangling.png","detail":"image/character/detail/sst_xiangling.png"},
+ sst_yunjin:{"name": "云堇", "skins": {"1.png": {"select": "image/skin/sst_yunjin/select/1.png", "arena": "image/skin/sst_yunjin/arena/1.png", "detail": "image/skin/sst_yunjin/detail/1.png"}, "2.png": {"select": "image/skin/sst_yunjin/select/2.png", "arena": "image/skin/sst_yunjin/arena/2.png", "detail": "image/skin/sst_yunjin/detail/2.png"}, "3.png": {"select": "image/skin/sst_yunjin/select/3.png", "arena": "image/skin/sst_yunjin/arena/3.png", "detail": "image/skin/sst_yunjin/detail/3.png"}, "4.png": {"select": "image/skin/sst_yunjin/select/4.png", "arena": "image/skin/sst_yunjin/arena/4.png", "detail": "image/skin/sst_yunjin/detail/4.png"}, "5.png": {"select": "image/skin/sst_yunjin/select/5.png", "arena": "image/skin/sst_yunjin/arena/5.png", "detail": "image/skin/sst_yunjin/detail/5.png"}}, "select": "image/character/select/sst_yunjin.png", "arena": "image/character/arena/sst_yunjin.png", "detail": "image/character/detail/sst_yunjin.png"},
+ sst_gorou:{"name": "五郎", "skins": {"1.png": {"select": "image/skin/sst_gorou/select/1.png", "arena": "image/skin/sst_gorou/arena/1.png", "detail": "image/skin/sst_gorou/detail/1.png"}}, "select": "image/character/select/sst_gorou.png", "arena": "image/character/arena/sst_gorou.png", "detail": "image/character/detail/sst_gorou.png"},
+ sst_thoma:{"name": "托马", "skins": {"1.png": {"select": "image/skin/sst_thoma/select/1.png", "arena": "image/skin/sst_thoma/arena/1.png", "detail": "image/skin/sst_thoma/detail/1.png"}, "2.png": {"select": "image/skin/sst_thoma/select/2.png", "arena": "image/skin/sst_thoma/arena/2.png", "detail": "image/skin/sst_thoma/detail/2.png"}}, "select": "image/character/select/sst_thoma.png", "arena": "image/character/arena/sst_thoma.png", "detail": "image/character/detail/sst_thoma.png"},
+  "sst_sara": {
+    "name": "九条裟罗",
+    "skins": {
+      "1.png": {
+        "select": "image/skin/sst_sara/select/1.png",
+        "arena": "image/skin/sst_sara/arena/1.png",
+        "detail": "image/skin/sst_sara/detail/1.png"
+      },
+      "2.png": {
+        "select": "image/skin/sst_sara/select/2.png",
+        "arena": "image/skin/sst_sara/arena/2.png",
+        "detail": "image/skin/sst_sara/detail/2.png"
+      },
+      "3.png": {
+        "select": "image/skin/sst_sara/select/3.png",
+        "arena": "image/skin/sst_sara/arena/3.png",
+        "detail": "image/skin/sst_sara/detail/3.png"
+      },
+      "4.png": {
+        "select": "image/skin/sst_sara/select/4.png",
+        "arena": "image/skin/sst_sara/arena/4.png",
+        "detail": "image/skin/sst_sara/detail/4.png"
+      },
+    },
+    "select": "image/character/select/sst_sara.png",
+    "arena": "image/character/arena/sst_sara.png",
+    "detail": "image/character/detail/sst_sara.png"
+  },
+  "sst_yanfei": {
+    "name": "烟绯",
+    "skins": {
+      "1.png": {
+        "select": "image/skin/sst_yanfei/select/1.png",
+        "arena": "image/skin/sst_yanfei/arena/1.png",
+        "detail": "image/skin/sst_yanfei/detail/1.png"
+      },
+      "2.png": {
+        "select": "image/skin/sst_yanfei/select/2.png",
+        "arena": "image/skin/sst_yanfei/arena/2.png",
+        "detail": "image/skin/sst_yanfei/detail/2.png"
+      },
+      "3.png": {
+        "select": "image/skin/sst_yanfei/select/3.png",
+        "arena": "image/skin/sst_yanfei/arena/3.png",
+        "detail": "image/skin/sst_yanfei/detail/3.png"
+      }
+    },
+    "select": "image/character/select/sst_yanfei.png",
+    "arena": "image/character/arena/sst_yanfei.png",
+    "detail": "image/character/detail/sst_yanfei.png"
+  },
+  "sst_xinyan": {
+    "name": "辛焱",
+    "skins": {
+      "1.png": {
+        "select": "image/skin/sst_xinyan/select/1.png",
+        "arena": "image/skin/sst_xinyan/arena/1.png",
+        "detail": "image/skin/sst_xinyan/detail/1.png"
+      },
+      "2.png": {
+        "select": "image/skin/sst_xinyan/select/2.png",
+        "arena": "image/skin/sst_xinyan/arena/2.png",
+        "detail": "image/skin/sst_xinyan/detail/2.png"
+      },
+      "3.png": {
+        "select": "image/skin/sst_xinyan/select/3.png",
+        "arena": "image/skin/sst_xinyan/arena/3.png",
+        "detail": "image/skin/sst_xinyan/detail/3.png"
+      }
+    },
+    "select": "image/character/select/sst_xinyan.png",
+    "arena": "image/character/arena/sst_xinyan.png",
+    "detail": "image/character/detail/sst_xinyan.png"
+  },
+  "sst_rosaria": {
+    "name": "罗莎莉亚",
+    "skins": {
+      "1.png": {
+        "select": "image/skin/sst_rosaria/select/1.png",
+        "arena": "image/skin/sst_rosaria/arena/1.png",
+        "detail": "image/skin/sst_rosaria/detail/1.png"
+      }
+    },
+    "select": "image/character/select/sst_rosaria.png",
+    "arena": "image/character/arena/sst_rosaria.png",
+    "detail": "image/character/detail/sst_rosaria.png"
+  },
+  "sst_diona": {
+    "name": "迪奥娜",
+    "skins": {
+      "1.png": {
+        "select": "image/skin/sst_diona/select/1.png",
+        "arena": "image/skin/sst_diona/arena/1.png",
+        "detail": "image/skin/sst_diona/detail/1.png"
+      },
+      "2.png": {
+        "select": "image/skin/sst_diona/select/2.png",
+        "arena": "image/skin/sst_diona/arena/2.png",
+        "detail": "image/skin/sst_diona/detail/2.png"
+      },
+      "3.png": {
+        "select": "image/skin/sst_diona/select/3.png",
+        "arena": "image/skin/sst_diona/arena/3.png",
+        "detail": "image/skin/sst_diona/detail/3.png"
+      }
+    },
+    "select": "image/character/select/sst_diona.png",
+    "arena": "image/character/arena/sst_diona.png",
+    "detail": "image/character/detail/sst_diona.png"
+  },
+  "sst_fischl": {
+    "name": "菲谢尔",
+    "skins": {
+      "1.png": {
+        "select": "image/skin/sst_fischl/select/1.png",
+        "arena": "image/skin/sst_fischl/arena/1.png",
+        "detail": "image/skin/sst_fischl/detail/1.png"
+      },
+      "2.png": {
+        "select": "image/skin/sst_fischl/select/2.png",
+        "arena": "image/skin/sst_fischl/arena/2.png",
+        "detail": "image/skin/sst_fischl/detail/2.png"
+      },
+      "3.png": {
+        "select": "image/skin/sst_fischl/select/3.png",
+        "arena": "image/skin/sst_fischl/arena/3.png",
+        "detail": "image/skin/sst_fischl/detail/3.png"
+      },
+      "4.png": {
+        "select": "image/skin/sst_fischl/select/4.png",
+        "arena": "image/skin/sst_fischl/arena/4.png",
+        "detail": "image/skin/sst_fischl/detail/4.png"
+      },
+      "5.png": {
+        "select": "image/skin/sst_fischl/select/5.png",
+        "arena": "image/skin/sst_fischl/arena/5.png",
+        "detail": "image/skin/sst_fischl/detail/5.png"
+      }
+    },
+    "select": "image/character/select/sst_fischl.png",
+    "arena": "image/character/arena/sst_fischl.png",
+    "detail": "image/character/detail/sst_fischl.png"
+  },
+  "sst_razor": {
+    "name": "雷泽",
+    "skins": {
+      "1.png": {
+        "select": "image/skin/sst_razor/select/1.png",
+        "arena": "image/skin/sst_razor/arena/1.png",
+        "detail": "image/skin/sst_razor/detail/1.png"
+      },
+      "2.png": {
+        "select": "image/skin/sst_razor/select/2.png",
+        "arena": "image/skin/sst_razor/arena/2.png",
+        "detail": "image/skin/sst_razor/detail/2.png"
+      },
+      "3.png": {
+        "select": "image/skin/sst_razor/select/3.png",
+        "arena": "image/skin/sst_razor/arena/3.png",
+        "detail": "image/skin/sst_razor/detail/3.png"
+      }
+    },
+    "select": "image/character/select/sst_razor.png",
+    "arena": "image/character/arena/sst_razor.png",
+    "detail": "image/character/detail/sst_razor.png"
+  },
+  "sst_beidou": {
+    "name": "北斗",
+    "skins": {
+      "1.png": {
+        "select": "image/skin/sst_beidou/select/1.png",
+        "arena": "image/skin/sst_beidou/arena/1.png",
+        "detail": "image/skin/sst_beidou/detail/1.png"
+      },
+      "2.png": {
+        "select": "image/skin/sst_beidou/select/2.png",
+        "arena": "image/skin/sst_beidou/arena/2.png",
+        "detail": "image/skin/sst_beidou/detail/2.png"
+      },
+      "3.png": {
+        "select": "image/skin/sst_beidou/select/3.png",
+        "arena": "image/skin/sst_beidou/arena/3.png",
+        "detail": "image/skin/sst_beidou/detail/3.png"
+      },
+      "4.png": {
+        "select": "image/skin/sst_beidou/select/4.png",
+        "arena": "image/skin/sst_beidou/arena/4.png",
+        "detail": "image/skin/sst_beidou/detail/4.png"
+      },
+      "5.png": {
+        "select": "image/skin/sst_beidou/select/5.png",
+        "arena": "image/skin/sst_beidou/arena/5.png",
+        "detail": "image/skin/sst_beidou/detail/5.png"
+      }
+    },
+    "select": "image/character/select/sst_beidou.png",
+    "arena": "image/character/arena/sst_beidou.png",
+    "detail": "image/character/detail/sst_beidou.png"
+  },
+  "sst_barbara": {
+    "name": "芭芭拉",
+    "skins": {
+      "1.png": {
+        "select": "image/skin/sst_barbara/select/1.png",
+        "arena": "image/skin/sst_barbara/arena/1.png",
+        "detail": "image/skin/sst_barbara/detail/1.png"
+      },
+      "2.png": {
+        "select": "image/skin/sst_barbara/select/2.png",
+        "arena": "image/skin/sst_barbara/arena/2.png",
+        "detail": "image/skin/sst_barbara/detail/2.png"
+      },
+      "3.png": {
+        "select": "image/skin/sst_barbara/select/3.png",
+        "arena": "image/skin/sst_barbara/arena/3.png",
+        "detail": "image/skin/sst_barbara/detail/3.png"
+      },
+      "4.png": {
+        "select": "image/skin/sst_barbara/select/4.png",
+        "arena": "image/skin/sst_barbara/arena/4.png",
+        "detail": "image/skin/sst_barbara/detail/4.png"
+      },
+      "5.png": {
+        "select": "image/skin/sst_barbara/select/5.png",
+        "arena": "image/skin/sst_barbara/arena/5.png",
+        "detail": "image/skin/sst_barbara/detail/5.png"
+      }
+    },
+    "select": "image/character/select/sst_barbara.png",
+    "arena": "image/character/arena/sst_barbara.png",
+    "detail": "image/character/detail/sst_barbara.png"
+  },
+  "sst_ningguang": {
+    "name": "凝光",
+    "skins": {
+      "1.png": {
+        "select": "image/skin/sst_ningguang/select/1.png",
+        "arena": "image/skin/sst_ningguang/arena/1.png",
+        "detail": "image/skin/sst_ningguang/detail/1.png"
+      },
+      "2.png": {
+        "select": "image/skin/sst_ningguang/select/2.png",
+        "arena": "image/skin/sst_ningguang/arena/2.png",
+        "detail": "image/skin/sst_ningguang/detail/2.png"
+      },
+      "3.png": {
+        "select": "image/skin/sst_ningguang/select/3.png",
+        "arena": "image/skin/sst_ningguang/arena/3.png",
+        "detail": "image/skin/sst_ningguang/detail/3.png"
+      }
+    },
+    "select": "image/character/select/sst_ningguang.png",
+    "arena": "image/character/arena/sst_ningguang.png",
+    "detail": "image/character/detail/sst_ningguang.png"
+  },
+  "sst_noelle": {
+    "name": "诺艾尔",
+    "skins": {
+      "1.png": {
+        "select": "image/skin/sst_noelle/select/1.png",
+        "arena": "image/skin/sst_noelle/arena/1.png",
+        "detail": "image/skin/sst_noelle/detail/1.png"
+      },
+      "2.png": {
+        "select": "image/skin/sst_noelle/select/2.png",
+        "arena": "image/skin/sst_noelle/arena/2.png",
+        "detail": "image/skin/sst_noelle/detail/2.png"
+      }
+    },
+    "select": "image/character/select/sst_noelle.png",
+    "arena": "image/character/arena/sst_noelle.png",
+    "detail": "image/character/detail/sst_noelle.png"
+  },
+  "sst_chongyun": {
+    "name": "重云",
+    "skins": {},
+    "select": "image/character/select/sst_chongyun.png",
+    "arena": "image/character/arena/sst_chongyun.png",
+    "detail": "image/character/detail/sst_chongyun.png"
+  },
+  "sst_sucrose": {
+    "name": "砂糖",
+    "skins": {
+      "1.png": {
+        "select": "image/skin/sst_sucrose/select/1.png",
+        "arena": "image/skin/sst_sucrose/arena/1.png",
+        "detail": "image/skin/sst_sucrose/detail/1.png"
+      },
+      "2.png": {
+        "select": "image/skin/sst_sucrose/select/2.png",
+        "arena": "image/skin/sst_sucrose/arena/2.png",
+        "detail": "image/skin/sst_sucrose/detail/2.png"
+      }
+    },
+    "select": "image/character/select/sst_sucrose.png",
+    "arena": "image/character/arena/sst_sucrose.png",
+    "detail": "image/character/detail/sst_sucrose.png"
+  },
+  "sst_xingqiu": {
+    "name": "行秋",
+    "skins": {
+      "1.png": {
+        "select": "image/skin/sst_xingqiu/select/1.png",
+        "arena": "image/skin/sst_xingqiu/arena/1.png",
+        "detail": "image/skin/sst_xingqiu/detail/1.png"
+      }
+    },
+    "select": "image/character/select/sst_xingqiu.png",
+    "arena": "image/character/arena/sst_xingqiu.png",
+    "detail": "image/character/detail/sst_xingqiu.png"
+  },
+  "sst_bennett": {
+    "name": "班尼特",
+    "skins": {
+      "1.png": {
+        "arena": "image/skin/sst_bennett/arena/1.png",
+        "select": "image/skin/sst_bennett/select/1.png",
+        "detail": "image/skin/sst_bennett/detail/1.png"
+      }
+    },
+    "select": "image/character/select/sst_bennett.png",
+    "arena": "image/character/arena/sst_bennett.png",
+    "detail": "image/character/detail/sst_bennett.png"
+  },
+  "sst_xiangling": {
+    "name": "香菱",
+    "skins": {
+      "1.png": {
+        "arena": "image/skin/sst_xiangling/arena/1.png",
+        "select": "image/skin/sst_xiangling/select/1.png",
+        "detail": "image/skin/sst_xiangling/detail/1.png"
+      }
+    },
+    "select": "image/character/select/sst_xiangling.png",
+    "arena": "image/character/arena/sst_xiangling.png",
+    "detail": "image/character/detail/sst_xiangling.png"
+  },
   "sst_kaeya": {
     "name": "凯亚",
     "skins": {
@@ -1091,7 +1417,19 @@ export default {
         "select": "image/skin/sst_nefer/select/1.png",
         "detail": "image/skin/sst_nefer/detail/1.png",
         "legacy": true
-      }
+      },
+      "2.png": {
+        "arena": "image/skin/sst_nefer/arena/2.png",
+        "select": "image/skin/sst_nefer/select/2.png",
+        "detail": "image/skin/sst_nefer/detail/2.png",
+        "legacy": true
+      },
+      "3.png": {
+        "arena": "image/skin/sst_nefer/arena/3.png",
+        "select": "image/skin/sst_nefer/select/3.png",
+        "detail": "image/skin/sst_nefer/detail/3.png",
+        "legacy": true
+      },
     },
     "select": "image/character/select/sst_nefer.png",
     "arena": "image/character/arena/sst_nefer.png",
@@ -1166,6 +1504,18 @@ export default {
   "sst_navia": {
     "name": "娜维娅",
     "skins": {
+      "3.png": {
+        "arena": "image/skin/sst_navia/arena/3.png",
+        "select": "image/skin/sst_navia/select/3.png",
+        "detail": "image/skin/sst_navia/detail/3.png",
+        "legacy": true
+      },
+      "2.png": {
+        "arena": "image/skin/sst_navia/arena/2.png",
+        "select": "image/skin/sst_navia/select/2.png",
+        "detail": "image/skin/sst_navia/detail/2.png",
+        "legacy": true
+      },
       "1.png": {
         "arena": "image/skin/sst_navia/arena/1.png",
         "select": "image/skin/sst_navia/select/1.png",
@@ -1586,6 +1936,7 @@ export default {
     "detailWide": false
   }
 };
+
 export const collectedPortraitFiles = [
   "image/character/arena/sst_aino.png",
   "image/character/arena/sst_ajax.png",
@@ -2045,34 +2396,242 @@ export const collectedPortraitFiles = [
   "image/skin/sst_zibai/arena/1.png"
 ];
 
-collectedPortraitFiles.push("image/character/select/sst_xiangling.png","image/character/arena/sst_xiangling.png","image/character/detail/sst_xiangling.png");
+collectedPortraitFiles.push(
+  "image/character/select/sst_xiangling.png",
+  "image/character/arena/sst_xiangling.png",
+  "image/character/detail/sst_xiangling.png",
+);
 
-collectedPortraitFiles.push("image/skin/sst_xiangling/select/1.png","image/skin/sst_xiangling/arena/1.png","image/skin/sst_xiangling/detail/1.png");
+collectedPortraitFiles.push(
+  "image/skin/sst_xiangling/select/1.png",
+  "image/skin/sst_xiangling/arena/1.png",
+  "image/skin/sst_xiangling/detail/1.png",
+);
 
-collectedPortraitFiles.push("image/character/select/sst_bennett.png","image/skin/sst_bennett/select/1.png");
-collectedPortraitFiles.push("image/character/arena/sst_bennett.png","image/skin/sst_bennett/arena/1.png");
-collectedPortraitFiles.push("image/character/detail/sst_bennett.png","image/skin/sst_bennett/detail/1.png");
-collectedPortraitFiles.push("image/character/select/sst_xingqiu.png","image/skin/sst_xingqiu/select/1.png","image/character/arena/sst_xingqiu.png","image/skin/sst_xingqiu/arena/1.png","image/character/detail/sst_xingqiu.png","image/skin/sst_xingqiu/detail/1.png");
+collectedPortraitFiles.push(
+  "image/character/select/sst_bennett.png",
+  "image/skin/sst_bennett/select/1.png",
+);
+collectedPortraitFiles.push(
+  "image/character/arena/sst_bennett.png",
+  "image/skin/sst_bennett/arena/1.png",
+);
+collectedPortraitFiles.push(
+  "image/character/detail/sst_bennett.png",
+  "image/skin/sst_bennett/detail/1.png",
+);
+collectedPortraitFiles.push(
+  "image/character/select/sst_xingqiu.png",
+  "image/skin/sst_xingqiu/select/1.png",
+  "image/character/arena/sst_xingqiu.png",
+  "image/skin/sst_xingqiu/arena/1.png",
+  "image/character/detail/sst_xingqiu.png",
+  "image/skin/sst_xingqiu/detail/1.png",
+);
 
-collectedPortraitFiles.push("image/character/select/sst_sucrose.png","image/character/arena/sst_sucrose.png","image/character/detail/sst_sucrose.png","image/skin/sst_sucrose/select/1.png","image/skin/sst_sucrose/arena/1.png","image/skin/sst_sucrose/detail/1.png","image/skin/sst_sucrose/select/2.png","image/skin/sst_sucrose/arena/2.png","image/skin/sst_sucrose/detail/2.png");
+collectedPortraitFiles.push(
+  "image/character/select/sst_sucrose.png",
+  "image/character/arena/sst_sucrose.png",
+  "image/character/detail/sst_sucrose.png",
+  "image/skin/sst_sucrose/select/1.png",
+  "image/skin/sst_sucrose/arena/1.png",
+  "image/skin/sst_sucrose/detail/1.png",
+  "image/skin/sst_sucrose/select/2.png",
+  "image/skin/sst_sucrose/arena/2.png",
+  "image/skin/sst_sucrose/detail/2.png",
+);
 
-collectedPortraitFiles.push("image/character/select/sst_chongyun.png","image/character/arena/sst_chongyun.png","image/character/detail/sst_chongyun.png");
+collectedPortraitFiles.push(
+  "image/character/select/sst_chongyun.png",
+  "image/character/arena/sst_chongyun.png",
+  "image/character/detail/sst_chongyun.png",
+);
 
-collectedPortraitFiles.push("image/character/select/sst_noelle.png","image/character/arena/sst_noelle.png","image/character/detail/sst_noelle.png","image/skin/sst_noelle/select/1.png","image/skin/sst_noelle/arena/1.png","image/skin/sst_noelle/detail/1.png","image/skin/sst_noelle/select/2.png","image/skin/sst_noelle/arena/2.png","image/skin/sst_noelle/detail/2.png");
+collectedPortraitFiles.push(
+  "image/character/select/sst_noelle.png",
+  "image/character/arena/sst_noelle.png",
+  "image/character/detail/sst_noelle.png",
+  "image/skin/sst_noelle/select/1.png",
+  "image/skin/sst_noelle/arena/1.png",
+  "image/skin/sst_noelle/detail/1.png",
+  "image/skin/sst_noelle/select/2.png",
+  "image/skin/sst_noelle/arena/2.png",
+  "image/skin/sst_noelle/detail/2.png",
+);
 
-collectedPortraitFiles.push(...["image/character/select/sst_ningguang.png", "image/character/arena/sst_ningguang.png", "image/character/detail/sst_ningguang.png", "image/skin/sst_ningguang/select/1.png", "image/skin/sst_ningguang/arena/1.png", "image/skin/sst_ningguang/detail/1.png", "image/skin/sst_ningguang/select/2.png", "image/skin/sst_ningguang/arena/2.png", "image/skin/sst_ningguang/detail/2.png", "image/skin/sst_ningguang/select/3.png", "image/skin/sst_ningguang/arena/3.png", "image/skin/sst_ningguang/detail/3.png"]);
+collectedPortraitFiles.push(
+  ...[
+    "image/character/select/sst_ningguang.png",
+    "image/character/arena/sst_ningguang.png",
+    "image/character/detail/sst_ningguang.png",
+    "image/skin/sst_ningguang/select/1.png",
+    "image/skin/sst_ningguang/arena/1.png",
+    "image/skin/sst_ningguang/detail/1.png",
+    "image/skin/sst_ningguang/select/2.png",
+    "image/skin/sst_ningguang/arena/2.png",
+    "image/skin/sst_ningguang/detail/2.png",
+    "image/skin/sst_ningguang/select/3.png",
+    "image/skin/sst_ningguang/arena/3.png",
+    "image/skin/sst_ningguang/detail/3.png",
+  ]
+);
 
-collectedPortraitFiles.push("image/character/select/sst_barbara.png","image/character/arena/sst_barbara.png","image/character/detail/sst_barbara.png","image/skin/sst_barbara/select/1.png","image/skin/sst_barbara/arena/1.png","image/skin/sst_barbara/detail/1.png","image/skin/sst_barbara/select/2.png","image/skin/sst_barbara/arena/2.png","image/skin/sst_barbara/detail/2.png","image/skin/sst_barbara/select/3.png","image/skin/sst_barbara/arena/3.png","image/skin/sst_barbara/detail/3.png","image/skin/sst_barbara/select/4.png","image/skin/sst_barbara/arena/4.png","image/skin/sst_barbara/detail/4.png","image/skin/sst_barbara/select/5.png","image/skin/sst_barbara/arena/5.png","image/skin/sst_barbara/detail/5.png");
+collectedPortraitFiles.push(
+  "image/character/select/sst_barbara.png",
+  "image/character/arena/sst_barbara.png",
+  "image/character/detail/sst_barbara.png",
+  "image/skin/sst_barbara/select/1.png",
+  "image/skin/sst_barbara/arena/1.png",
+  "image/skin/sst_barbara/detail/1.png",
+  "image/skin/sst_barbara/select/2.png",
+  "image/skin/sst_barbara/arena/2.png",
+  "image/skin/sst_barbara/detail/2.png",
+  "image/skin/sst_barbara/select/3.png",
+  "image/skin/sst_barbara/arena/3.png",
+  "image/skin/sst_barbara/detail/3.png",
+  "image/skin/sst_barbara/select/4.png",
+  "image/skin/sst_barbara/arena/4.png",
+  "image/skin/sst_barbara/detail/4.png",
+  "image/skin/sst_barbara/select/5.png",
+  "image/skin/sst_barbara/arena/5.png",
+  "image/skin/sst_barbara/detail/5.png",
+);
 
-collectedPortraitFiles.push("image/character/select/sst_beidou.png","image/character/arena/sst_beidou.png","image/character/detail/sst_beidou.png","image/skin/sst_beidou/select/1.png","image/skin/sst_beidou/arena/1.png","image/skin/sst_beidou/detail/1.png","image/skin/sst_beidou/select/2.png","image/skin/sst_beidou/arena/2.png","image/skin/sst_beidou/detail/2.png","image/skin/sst_beidou/select/3.png","image/skin/sst_beidou/arena/3.png","image/skin/sst_beidou/detail/3.png","image/skin/sst_beidou/select/4.png","image/skin/sst_beidou/arena/4.png","image/skin/sst_beidou/detail/4.png","image/skin/sst_beidou/select/5.png","image/skin/sst_beidou/arena/5.png","image/skin/sst_beidou/detail/5.png");
+collectedPortraitFiles.push(
+  "image/character/select/sst_beidou.png",
+  "image/character/arena/sst_beidou.png",
+  "image/character/detail/sst_beidou.png",
+  "image/skin/sst_beidou/select/1.png",
+  "image/skin/sst_beidou/arena/1.png",
+  "image/skin/sst_beidou/detail/1.png",
+  "image/skin/sst_beidou/select/2.png",
+  "image/skin/sst_beidou/arena/2.png",
+  "image/skin/sst_beidou/detail/2.png",
+  "image/skin/sst_beidou/select/3.png",
+  "image/skin/sst_beidou/arena/3.png",
+  "image/skin/sst_beidou/detail/3.png",
+  "image/skin/sst_beidou/select/4.png",
+  "image/skin/sst_beidou/arena/4.png",
+  "image/skin/sst_beidou/detail/4.png",
+  "image/skin/sst_beidou/select/5.png",
+  "image/skin/sst_beidou/arena/5.png",
+  "image/skin/sst_beidou/detail/5.png",
+);
 
-collectedPortraitFiles.push("image/skin/sst_razor/arena/1.png","image/skin/sst_razor/arena/2.png","image/skin/sst_razor/arena/3.png","image/skin/sst_razor/detail/1.png","image/skin/sst_razor/detail/2.png","image/skin/sst_razor/detail/3.png","image/skin/sst_razor/select/1.png","image/skin/sst_razor/select/2.png","image/skin/sst_razor/select/3.png","image/character/arena/sst_razor.png","image/character/detail/sst_razor.png","image/character/select/sst_razor.png");
+collectedPortraitFiles.push(
+  "image/skin/sst_razor/arena/1.png",
+  "image/skin/sst_razor/arena/2.png",
+  "image/skin/sst_razor/arena/3.png",
+  "image/skin/sst_razor/detail/1.png",
+  "image/skin/sst_razor/detail/2.png",
+  "image/skin/sst_razor/detail/3.png",
+  "image/skin/sst_razor/select/1.png",
+  "image/skin/sst_razor/select/2.png",
+  "image/skin/sst_razor/select/3.png",
+  "image/character/arena/sst_razor.png",
+  "image/character/detail/sst_razor.png",
+  "image/character/select/sst_razor.png",
+);
 
-collectedPortraitFiles.push(...["image/character/select/sst_fischl.png", "image/character/arena/sst_fischl.png", "image/character/detail/sst_fischl.png", "image/skin/sst_fischl/select/1.png", "image/skin/sst_fischl/arena/1.png", "image/skin/sst_fischl/detail/1.png", "image/skin/sst_fischl/select/2.png", "image/skin/sst_fischl/arena/2.png", "image/skin/sst_fischl/detail/2.png", "image/skin/sst_fischl/select/3.png", "image/skin/sst_fischl/arena/3.png", "image/skin/sst_fischl/detail/3.png", "image/skin/sst_fischl/select/4.png", "image/skin/sst_fischl/arena/4.png", "image/skin/sst_fischl/detail/4.png", "image/skin/sst_fischl/select/5.png", "image/skin/sst_fischl/arena/5.png", "image/skin/sst_fischl/detail/5.png"]);
+collectedPortraitFiles.push(
+  ...[
+    "image/character/select/sst_fischl.png",
+    "image/character/arena/sst_fischl.png",
+    "image/character/detail/sst_fischl.png",
+    "image/skin/sst_fischl/select/1.png",
+    "image/skin/sst_fischl/arena/1.png",
+    "image/skin/sst_fischl/detail/1.png",
+    "image/skin/sst_fischl/select/2.png",
+    "image/skin/sst_fischl/arena/2.png",
+    "image/skin/sst_fischl/detail/2.png",
+    "image/skin/sst_fischl/select/3.png",
+    "image/skin/sst_fischl/arena/3.png",
+    "image/skin/sst_fischl/detail/3.png",
+    "image/skin/sst_fischl/select/4.png",
+    "image/skin/sst_fischl/arena/4.png",
+    "image/skin/sst_fischl/detail/4.png",
+    "image/skin/sst_fischl/select/5.png",
+    "image/skin/sst_fischl/arena/5.png",
+    "image/skin/sst_fischl/detail/5.png",
+  ]
+);
 
-collectedPortraitFiles.push("image/character/select/sst_diona.png","image/character/arena/sst_diona.png","image/character/detail/sst_diona.png","image/skin/sst_diona/select/1.png","image/skin/sst_diona/arena/1.png","image/skin/sst_diona/detail/1.png","image/skin/sst_diona/select/2.png","image/skin/sst_diona/arena/2.png","image/skin/sst_diona/detail/2.png","image/skin/sst_diona/select/3.png","image/skin/sst_diona/arena/3.png","image/skin/sst_diona/detail/3.png");
+collectedPortraitFiles.push(
+  "image/character/select/sst_diona.png",
+  "image/character/arena/sst_diona.png",
+  "image/character/detail/sst_diona.png",
+  "image/skin/sst_diona/select/1.png",
+  "image/skin/sst_diona/arena/1.png",
+  "image/skin/sst_diona/detail/1.png",
+  "image/skin/sst_diona/select/2.png",
+  "image/skin/sst_diona/arena/2.png",
+  "image/skin/sst_diona/detail/2.png",
+  "image/skin/sst_diona/select/3.png",
+  "image/skin/sst_diona/arena/3.png",
+  "image/skin/sst_diona/detail/3.png",
+);
 
 // 恰斯卡第二套皮肤占位资源；替换三个 2.png 即可更新取景。
-collectedPortraitFiles.push("image/skin/sst_chasca/select/2.png", "image/skin/sst_chasca/arena/2.png", "image/skin/sst_chasca/detail/2.png");
+collectedPortraitFiles.push(
+  "image/skin/sst_chasca/select/2.png",
+  "image/skin/sst_chasca/arena/2.png",
+  "image/skin/sst_chasca/detail/2.png",
+);
 
-collectedPortraitFiles.push(...["image/character/select/sst_xinyan.png", "image/skin/sst_xinyan/select/1.png", "image/skin/sst_xinyan/select/2.png", "image/skin/sst_xinyan/select/3.png", "image/character/arena/sst_xinyan.png", "image/skin/sst_xinyan/arena/1.png", "image/skin/sst_xinyan/arena/2.png", "image/skin/sst_xinyan/arena/3.png", "image/character/detail/sst_xinyan.png", "image/skin/sst_xinyan/detail/1.png", "image/skin/sst_xinyan/detail/2.png", "image/skin/sst_xinyan/detail/3.png"]);
+collectedPortraitFiles.push(
+  ...[
+    "image/character/select/sst_xinyan.png",
+    "image/skin/sst_xinyan/select/1.png",
+    "image/skin/sst_xinyan/select/2.png",
+    "image/skin/sst_xinyan/select/3.png",
+    "image/character/arena/sst_xinyan.png",
+    "image/skin/sst_xinyan/arena/1.png",
+    "image/skin/sst_xinyan/arena/2.png",
+    "image/skin/sst_xinyan/arena/3.png",
+    "image/character/detail/sst_xinyan.png",
+    "image/skin/sst_xinyan/detail/1.png",
+    "image/skin/sst_xinyan/detail/2.png",
+    "image/skin/sst_xinyan/detail/3.png",
+  ]
+);
+
+collectedPortraitFiles.push(
+  ...[
+    "image/character/select/sst_yanfei.png",
+    "image/character/arena/sst_yanfei.png",
+    "image/character/detail/sst_yanfei.png",
+    "image/skin/sst_yanfei/select/1.png",
+    "image/skin/sst_yanfei/select/2.png",
+    "image/skin/sst_yanfei/select/3.png",
+    "image/skin/sst_yanfei/arena/1.png",
+    "image/skin/sst_yanfei/arena/2.png",
+    "image/skin/sst_yanfei/arena/3.png",
+    "image/skin/sst_yanfei/detail/1.png",
+    "image/skin/sst_yanfei/detail/2.png",
+    "image/skin/sst_yanfei/detail/3.png",
+  ]
+);
+
+collectedPortraitFiles.push(
+  ...[
+    "image/character/select/sst_sara.png",
+    "image/character/arena/sst_sara.png",
+    "image/character/detail/sst_sara.png",
+    "image/skin/sst_sara/select/1.png",
+    "image/skin/sst_sara/arena/1.png",
+    "image/skin/sst_sara/detail/1.png",
+    "image/skin/sst_sara/select/2.png",
+    "image/skin/sst_sara/arena/2.png",
+    "image/skin/sst_sara/detail/2.png",
+    "image/skin/sst_sara/select/3.png",
+    "image/skin/sst_sara/arena/3.png",
+    "image/skin/sst_sara/detail/3.png",
+  ]
+);
+
+collectedPortraitFiles.push(...["image/character/select/sst_thoma.png", "image/character/arena/sst_thoma.png", "image/character/detail/sst_thoma.png", "image/skin/sst_thoma/select/1.png", "image/skin/sst_thoma/arena/1.png", "image/skin/sst_thoma/detail/1.png", "image/skin/sst_thoma/select/2.png", "image/skin/sst_thoma/arena/2.png", "image/skin/sst_thoma/detail/2.png"]);
+
+collectedPortraitFiles.push(...["image/character/select/sst_gorou.png", "image/skin/sst_gorou/select/1.png", "image/character/arena/sst_gorou.png", "image/skin/sst_gorou/arena/1.png", "image/character/detail/sst_gorou.png", "image/skin/sst_gorou/detail/1.png"]);
+
+
+collectedPortraitFiles.push(...["image/character/select/sst_yunjin.png", "image/character/arena/sst_yunjin.png", "image/character/detail/sst_yunjin.png", "image/skin/sst_yunjin/select/1.png", "image/skin/sst_yunjin/arena/1.png", "image/skin/sst_yunjin/detail/1.png", "image/skin/sst_yunjin/select/2.png", "image/skin/sst_yunjin/arena/2.png", "image/skin/sst_yunjin/detail/2.png", "image/skin/sst_yunjin/select/3.png", "image/skin/sst_yunjin/arena/3.png", "image/skin/sst_yunjin/detail/3.png", "image/skin/sst_yunjin/select/4.png", "image/skin/sst_yunjin/arena/4.png", "image/skin/sst_yunjin/detail/4.png", "image/skin/sst_yunjin/select/5.png", "image/skin/sst_yunjin/arena/5.png", "image/skin/sst_yunjin/detail/5.png"]);

@@ -7517,5 +7517,89 @@
     "path": "audio/xinyan/rock/rock10.wav",
     "bytes": 18078708,
     "sha256": "dbb380f9ebb1b1b44a1ea6b64c89bbfb9faa4f4791c0938a9730e991915e5eb0"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/skill/sst_fashou_voice1.wav",
+    "bytes": 493764,
+    "sha256": "6b46b032bd614235e47bc68421fce94f6e23265cdfadd37e67de8499981baf03"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/skill/sst_fashou_voice2.wav",
+    "bytes": 632988,
+    "sha256": "7ab0e135eda6d5b0dc32c07a90303da7ba5659bf3b46a0e000e0d37b0919f5b4"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/skill/sst_fashou_voice3.ogg",
+    "bytes": 78537,
+    "sha256": "63b0e98bd35a98e07333f5a2902f30d82aa2551c95afbbf109b2199891963354"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/skill/sst_fashou_voice4.ogg",
+    "bytes": 81553,
+    "sha256": "86b290b31b21e1f8a574bda8927b22e06889ed0a9e3485c1f370e50a32568cc6"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/skill/sst_fashou_voice5.ogg",
+    "bytes": 80449,
+    "sha256": "7cf5e107e1d5e3c92ee836bd5435e235b30aac600afd253d03f732729c34ac34"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/skill/sst_danhuo_cover_voice1.ogg",
+    "bytes": 28046,
+    "sha256": "da19df887438b1ceb7fa1429540765652c926f1849faf0a49e06671233ba71bd"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/skill/sst_danhuo_cover_voice2.ogg",
+    "bytes": 24046,
+    "sha256": "769f5d471846a5321a7020f4f0e2258c6ff2bfe2c97decd43d898946840196a7"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/skill/sst_danhuo_cover_voice3.ogg",
+    "bytes": 30160,
+    "sha256": "a6025fcfc947bef997afc9d42805ae4a670e8964c919ecd3d153384e98c0fc5b"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/skill/sst_danhuo_burn_voice1.ogg",
+    "bytes": 36132,
+    "sha256": "d3a05be6387a508c6dc3cc379f9f932b728649636609fd50490a38aafef8449a"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/skill/sst_danhuo_burn_voice2.ogg",
+    "bytes": 36296,
+    "sha256": "bdc36fab8af141452ad59ab9e8c1a7502a4415b0e420b4cbe4814f2c64c0451f"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/skill/sst_danhuo_burn_voice3.ogg",
+    "bytes": 37650,
+    "sha256": "08895abf8426ffad19b31c5bc2af6e983afff776ddf6d83ceaaebcee81827bc2"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/die/sst_yanfei1.ogg",
+    "bytes": 89644,
+    "sha256": "e38770ccca79d315aed4c6d51836a3a585ca11e179eb1e37a7548d44c05190ff"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/die/sst_yanfei2.ogg",
+    "bytes": 88063,
+    "sha256": "63f4958904a9b40d4f74682a0a957c4280d10b41d109fdc3efb22ebb780a128a"
+  },
+  {
+    "role": "yanfei",
+    "path": "audio/yanfei/die/sst_yanfei3.ogg",
+    "bytes": 94526,
+    "sha256": "3ab3be86d62e3ba8a7857bdd364cf201918bdaa5568f7583aa592124006729d7"
   }
 ]

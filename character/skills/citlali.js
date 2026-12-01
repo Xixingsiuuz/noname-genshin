@@ -82,6 +82,30 @@ function revisedChoices(player) {
   });
 }
 
+function lianyingGiveValue(player, target, cards) {
+  const attitude = get.attitude(player, target);
+  if (attitude <= 0) return attitude * cards.reduce((sum, card) => sum + Math.max(0, get.value(card, target)), 0);
+  const value = cards.reduce((sum, card) => sum + Math.max(0, get.value(card, target)), 0);
+  if (target !== player) {
+    // 翻面期间由队友尽快利用牌，避免囤积后被谜烟整手消耗。
+    const urgency = target.countCards("h") <= 2 ? 1.25 : 1;
+    return attitude * value * (player.isTurnedOver() ? 1.9 : 1.55) * urgency;
+  }
+  const hand = player.getCards("h");
+  const colors = new Set(hand.map(card => get.color(card, player)));
+  let reserve = 0;
+  for (const card of cards) {
+    const color = get.color(card, player);
+    if ((color === "red" || color === "black") && !colors.has(color) && player.hasSkill("sst_zhuyao")) {
+      reserve += 55; // 一红一黑优先凑齐，保障下一次整手失去能触发乘势。
+      colors.add(color);
+    }
+  }
+  const factor = hand.length < 2 ? 1 : hand.length < 4 ? 0.6 : 0.15;
+  const rescue = player.hp <= 1 && cards.some(card => card.name === "tao" || card.name === "jiu") ? 35 : 0;
+  return attitude * value * factor + reserve + rescue;
+}
+
 export default {
   sst_miyan_revised_used: { charlotte: true },
   sst_miyan_revised: {
@@ -303,10 +327,11 @@ export default {
             createDialog: ["连营：选择分配的牌和角色", cards], forced: true,
             allowChooseAll: true, selectButton: [1, cards.length],
             filterButton: button => get.position(button.link, true) === "o",
-            ai1: button => get.value(button.link),
+            // AI 逐张分配，每次获得后重新评估颜色、手牌厚度和队友需求。
+            ai1: button => ui.selected.buttons.length ? -1 : Math.max(0.1, get.value(button.link)),
             ai2: target => {
               const chosen = ui.selected.buttons.map(button => button.link);
-              return get.attitude(player, target) * chosen.reduce((sum, card) => sum + get.value(card, target), 0);
+              return lianyingGiveValue(player, target, chosen);
             },
           }).forResult();
           const target = result.targets?.[0];

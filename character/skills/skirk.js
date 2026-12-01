@@ -72,38 +72,70 @@ export default {
       return (!player.storage.sst_xingmie || _status.currentPhase === player)
         && event.card.name === "sha" && event.target.isIn();
     },
-    prompt: "归寂：是否令目标的非锁定技失效？",
-    prompt2: false,
-    check(event, player) { return get.attitude(player, event.target) < 0; },
+    forced: true,
+    locked: false,
     logTarget: "target",
-    async content(event, trigger) {
+    async content(event, trigger, player) {
       const target = trigger.target;
       if (!target.isIn()) return;
       target.addTempSkill("sst_guiji_silenced", { global: "phaseAfter" });
-      // 绑定本次用牌事件及目标，避免其他杀、其他丝柯克或未发动封印的目标误触发扣牌。
-      const use = trigger.getParent("useCard");
-      const targets = (use.sst_guiji_targets || (use.sst_guiji_targets = []));
-      if (!targets.includes(target)) targets.push(target);
+      if (!target.countCards("hej")) return;
+      const result = await player.choosePlayerCard(target, "hej", true, "归寂：将一张牌置于其武将牌上")
+        .set("prompt2", false).set("ai", button => {
+          const value = get.value(button.link, target);
+          // 优先移除敌人的闪、护甲等防御资源；友方则尽量减轻临时扣牌损失。
+          return get.attitude(player, target) < 0 ? value : -value;
+        }).forResult();
+      const cards = result.cards?.filter(card => target.getCards("hej").includes(card));
+      if (!target.isIn() || !cards?.length) return;
+      await target.addToExpansion({ cards, source: target, animate: "giveAuto", visible: false, gaintag: ["sst_guiji_store"] });
+      if (target.getExpansions("sst_guiji_store").length) {
+        const owners = target.storage.sst_guiji_voiceOwners || (target.storage.sst_guiji_voiceOwners = []);
+        if (!owners.includes(player)) owners.push(player);
+        target.addSkill("sst_guiji_store");
+      }
     },
-    group: "sst_guiji_capture",
-    subSkill: {
-      capture: {
-        audio: "ext:原神/audio/skirk/skill:2",
-        trigger: { player: "useCardAfter" },
-        forced: true,
-        locked: false,
-        filter(event, player) {
-          return event.sst_guiji_targets?.some(target => !target.getAllHistory("damage",
-            damage => damage.num > 0 && damage.card === event.card && damage.getParent("useCard") === event
-          ).length);
-        },
-        async content(event, trigger, player) {
-          const targets = trigger.sst_guiji_targets.filter(target => !target.getAllHistory("damage",
-            damage => damage.num > 0 && damage.card === trigger.card && damage.getParent("useCard") === trigger
-          ).length);
-          await player.draw(targets.length);
-        },
+    ai: {
+      unequip_ai: true,
+      skillTagFilter(player, tag, arg) {
+        return arg?.name === "sha" && (!player.storage.sst_xingmie || _status.currentPhase === player);
       },
+      effect: { player(card, player, target) {
+        if (card.name !== "sha" || !target || player.storage.sst_xingmie && _status.currentPhase !== player) return;
+        // 即使闪避，也暂时失去防御牌；后续伤害还会弃置扣牌，避免沿用旧版未命中摸牌收益。
+        if (target.countCards("hej")) return [1, get.attitude(player, target) < 0 ? 0.6 : -0.6];
+      } },
+    },
+    subSkill: { capture: { audio: "ext:原神/audio/skirk/skill:2" } },
+  },
+  sst_guiji_store: {
+    audio: false, charlotte: true, forced: true, popup: false,
+    trigger: { player: "damageAfter", global: "phaseAfter" },
+    filter(event, player) { return (event.name !== "damage" || event.num > 0) && player.getExpansions("sst_guiji_store").length > 0; },
+    async content(event, trigger, player) {
+      // 牌面写的是武将牌上的牌，包含同一角色的其他扩展牌。
+      const cards = player.getExpansions();
+      if (cards.length) {
+        if (trigger.name === "damage" || !player.isIn()) {
+          if (trigger.name === "damage") {
+            for (const owner of player.storage.sst_guiji_voiceOwners || []) game.trySkillAudio("sst_guiji_capture", owner, true);
+          }
+          await player.loseToDiscardpile(cards);
+        }
+        else await player.gain(cards, "draw");
+      }
+      if (!player.getExpansions("sst_guiji_store").length) player.removeSkill("sst_guiji_store");
+    },
+    mark: true, marktext: "寂",
+    intro: { markcount: "expansion", mark(dialog, storage, player) {
+      const cards = player.getExpansions("sst_guiji_store");
+      if (player === game.me || player.isUnderControl()) dialog.addAuto(cards);
+      else return `共有${cards.length}张扣置牌`;
+    } },
+    onremove(player) {
+      delete player.storage.sst_guiji_voiceOwners;
+      const cards = player.getExpansions("sst_guiji_store");
+      if (cards.length) player.loseToDiscardpile(cards);
     },
   },
   sst_guiji_silenced: {

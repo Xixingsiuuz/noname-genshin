@@ -1,6 +1,11 @@
 // 武将详情页称号使用 lib.characterTitle，与姓名前缀的 _prefix 翻译独立。
 // 后续武将按武将牌原文在此补充，未确认的称号不自行推测。
 export default {
+ sst_yunjin:"红毹婵娟",
+ sst_gorou:"戎犬锵锵",
+ sst_thoma:"渡来介者",
+ sst_sara:"黑羽鸣镝",
+ sst_yanfei:"智明无邪",
  sst_xinyan:"燥热旋律",
  sst_rosaria: "棘冠恩典",
  sst_diona:"猫尾特调",

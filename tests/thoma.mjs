@@ -1,0 +1,10 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const game={hasPlayer:f=>players.some(f),filterPlayer:f=>Object.assign(players.filter(f),{sortBySeat(){return this}})};let players=[];
+const skills=vm.runInNewContext(fs.readFileSync('character/skills/thoma.js','utf8').replace(/^import .*;\s*/,'').replace('export default','(').replace(/;\s*$/,')'),{ui:{},lib:{hooks:{checkEnd:[]},filter:{cardDiscardable:()=>true}},game,get:{subtype:()=>"equip1",translation:()=>"角色",attitude:()=>5,damageEffect:()=>0},_status:{}});
+Array.prototype.remove=function(item){const i=this.indexOf(item);if(i>=0)this.splice(i,1)};
+const chain=result=>({set(){return this},async forResult(){return result}});
+const p={storage:{},chooseBool:()=>chain({bool:true}),addTempSkill(id){this.temp=id},logSkill(){},chooseCard:()=>chain({bool:true,cards:[],cost:"hp"}),async loseHp(){this.paid=true},countCards:()=>0};
+let armor=0;const source={isIn:()=>true,chooseControl:()=>chain({index:1}),async changeHujia(n,type,limit){armor=Math.min(limit,armor+n)}};players=[source];players.sortBySeat=()=>players;
+const loss={getl:()=>({es:[{}]})};assert(skills.sst_jiachen.filter(loss,p));await skills.sst_jiachen.content({},loss,p);assert.equal(armor,1);assert.equal(skills.sst_jiachen.filter(loss,p),false);
+let canceled=false;const damage={source,num:2,player:source,cancel(){canceled=true}};assert(skills.sst_yindu.filter(damage,p));await skills.sst_yindu.content({},damage,p);assert(canceled&&p.paid);assert(!skills.sst_yindu.filter({...damage,source:p},p));
+console.log('Thoma simulation passed: cost, prevention, self exclusion, armor and once-per-turn gate');

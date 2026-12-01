@@ -110,48 +110,62 @@ await skills.sst_xingmie_buff.content({}, damage);
 assert.equal(damage.num, 2);
 assert.equal(skills.sst_xingmie_buff.filter({ card: { name: "juedou" } }), false);
 
-let expansions = [];
+let expansions = [], sealed = [];
 const target = {
-  isIn: () => true,
-  countCards: () => 2,
-  getAllHistory: () => [],
-  getCards: () => [{}, {}],
-  addSkill() {},
+  storage: {},
+  isIn: () => true, countCards: () => 2, getCards: () => hand,
+  addSkill(skill) { assert.equal(skill, "sst_guiji_store"); },
   addTempSkill(skill, expiry) {
     assert.equal(skill, "sst_guiji_silenced");
-    assert.equal(expiry.global, "phaseAfter", "封印于当前回合结束时到期");
-    calls.push("silence");
+    assert.equal(expiry.global, "phaseAfter");
   },
-  getExpansions: () => expansions,
+  getExpansions: tag => tag ? expansions.filter(c => sealed.includes(c)) : expansions,
   async addToExpansion(params) {
     assert.equal(params.visible, false);
-    assert.equal(params.animate, "giveAuto");
-    expansions.push(...params.cards);
+    assert.equal(params.gaintag[0], "sst_guiji_store");
+    sealed.push(...params.cards); expansions.push(...params.cards);
+    hand = hand.filter(c => !params.cards.includes(c));
   },
-  async gain(cards) { assert.equal(cards.length, 4); expansions = []; },
-  removeSkill() { calls.push("release"); },
+  async gain(cards) { calls.push("return"); hand.push(...cards); expansions = []; sealed = []; },
+  async loseToDiscardpile(cards) { calls.push("discard"); assert.equal(cards.length, expansions.length); expansions=[];sealed=[]; },
+  removeSkill() {},
 };
-const use = evt("useCard", undefined);
-const designated = Object.assign(evt("useCardToPlayered", use), { target, card: { name: "sha" } });
-const missed = Object.assign(evt("sha", use), { target });
-const capture = skills.sst_guiji.subSkill.capture;
-assert.equal(skills.sst_guiji.filter(designated, player), true);
-assert.equal(skills.sst_guiji.filter({ ...designated, card: { name: "juedou" } }, player), false);
-assert.equal(skills.sst_guiji.filter({ ...designated, target: { ...target, countCards: () => 0 } }, player), true,
-  "空手牌目标也能被封印");
-assert.ok(!capture.filter(missed, player), "未发动封印不能扣牌");
-await skills.sst_guiji.content({}, designated);
-assert.equal(calls.pop(), "silence");
-assert.equal(expansions.length, 0, "指定目标时只封印，不立即扣牌");
-assert.equal(capture.filter({ ...use, card: designated.card }, player), true);
-const resolved = Object.assign(use, { card: designated.card });
-const guijiDamage = { num: 1, card: resolved.card, getParent: () => resolved };
-target.getAllHistory = (key, filter) => [guijiDamage].filter(filter);
-assert.equal(capture.filter(resolved, player), false, "本杀造成伤害则不摸牌");
-guijiDamage.num = 0;
-assert.equal(capture.filter(resolved, player), true, "未造成伤害则摸牌");
-await capture.content({}, resolved, { async draw(n) { assert.equal(n, 1); } });
-assert.ok(!capture.filter(evt("useCard"), player), "其他杀不会触发");
+let hand = [{id:1},{id:2}];
+const owner = { ...player, storage:{}, choosePlayerCard(t, position, forced) {
+  assert.equal(t,target);assert.equal(position,"hej");assert.equal(forced,true);
+  return {set(){return this},async forResult(){return {cards:[hand[0]]}}};
+}};
+const voiceCalls = [];
+context.game.trySkillAudio = (id, who) => { voiceCalls.push([id, who]); };
+const designated = {target,card:{name:"sha"}};
+assert.equal(skills.sst_guiji.forced,true);
+assert.equal(skills.sst_guiji.locked,false);
+assert.equal(skills.sst_guiji.filter(designated,owner),true);
+assert.equal(skills.sst_guiji.filter({...designated,card:{name:"juedou"}},owner),false);
+await skills.sst_guiji.content({},designated,owner);
+await skills.sst_guiji.content({},designated,owner);
+assert.equal(voiceCalls.length,0,"盖牌不播音");
+assert.equal(expansions.length,2,"每次指定目标立即扣一张牌");
+const store=skills.sst_guiji_store;
+assert.equal(store.filter({name:"damage",num:0},target),false);
+assert.equal(store.filter({name:"damage",num:1},target),true);
+await store.content({}, {name:"damage",num:1},target);
+assert.equal(voiceCalls.length,1);
+assert.equal(voiceCalls[0][0],"sst_guiji_capture");
+assert.equal(voiceCalls[0][1],owner);
+assert.equal(calls.pop(),"discard","任何来源伤害弃置扣牌");
+assert.equal(store.filter({name:"phase"},target),false,"已弃置的牌不能返还");
+hand=[{id:3}];
+await skills.sst_guiji.content({},designated,owner);
+expansions.push({id:"other-expansion"});
+await store.content({}, {name:"phase"},target);
+assert.equal(calls.pop(),"return");
+assert.equal(voiceCalls.length,1,"回合结束返还不播音");
+assert.equal(hand.length,2,"回合结束取得武将牌上的牌");
+owner.storage.sst_xingmie=true;status.currentPhase={};
+assert.equal(skills.sst_guiji.filter(designated,owner),false);
+status.currentPhase=owner;
+assert.equal(skills.sst_guiji.filter(designated,owner),true);
 const blockerCalls = [];
 const blockedTarget = {
   addSkillBlocker(skill) { blockerCalls.push(["add", skill]); },
@@ -162,4 +176,4 @@ assert.equal(skills.sst_guiji_silenced.skillBlocker("ordinary", blockedTarget), 
 assert.equal(skills.sst_guiji_silenced.skillBlocker("locked", blockedTarget), false);
 skills.sst_guiji_silenced.onremove(blockedTarget, "sst_guiji_silenced");
 assert.deepEqual(blockerCalls, [["add", "sst_guiji_silenced"], ["remove", "sst_guiji_silenced"]]);
-console.log("丝柯克：首次获牌、指定目标封印、未伤害摸牌、封印到期清理及星灭顺序检查通过。");
+console.log("丝柯克：首次获牌、指定目标封印、逐次扣牌、伤后弃牌、回合结束返还、封印到期清理及星灭顺序检查通过。");

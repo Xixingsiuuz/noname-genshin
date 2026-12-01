@@ -56,3 +56,6 @@ Thumbs.db
 /ui/effects/**/originals/README.txt
 /ui/effects/**/originals/preview.html
 /audio/wiki-migration-report.json
+
+# Temporary GitHub synchronization reports and scripts
+/.sync-*

@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+let phase,turn,uses=[],damages=[];
+const status={event:{getParent(name){assert.equal(name,'phaseUse');return phase;}}};
+const get={tag:card=>card.damage};
+const source=fs.readFileSync('character/skills/nefer.js','utf8').replace(/^import .*;\r?\n/gm,'').replace('export default','return');
+const skills=new Function('game','get','_status','legacyNefer',source)({},get,status,()=>true);
+const mod=skills.sst_huanwu.subSkill.draw.mod.aiOrder;
+const p={isPhaseUsing:()=>true,getHistory:(key,fn)=>uses.filter(fn),hasHistory:(key,fn)=>damages.some(fn),getUseValue:card=>card.value??5};
+const reset=()=>{turn={name:'phase'};phase={player:p,sst_huanwu:true,getParent:()=>turn};uses=[];damages=[];};
+const use=()=>uses.push({getParent:()=>phase});
+reset();assert.equal(mod(p,{},5),11);assert.equal(mod(p,{damage:true},5),undefined);assert.equal(mod(p,{value:-1},5),undefined);
+use();use();assert.equal(mod(p,{},5),11);use();assert.equal(mod(p,{},5),0);assert.equal(mod(p,{damage:true},5),0);
+// State is reevaluated on every decision; damage makes the extra phase unobtainable.
+damages=[{getParent:()=>phase}];assert.equal(mod(p,{},5),undefined);
+damages=[];turn.sst_huanwu_awarded=true;assert.equal(mod(p,{},5),undefined);
+reset();use();use();use();phase.sst_huanwu=false;assert.equal(mod(p,{},5),undefined);
+phase.sst_huanwu=true;assert.equal(mod(p,{},-1),undefined);
+const old=phase;phase={player:p,sst_huanwu:true,getParent:()=>turn};uses=[{getParent:()=>old},{getParent:()=>old},{getParent:()=>old}];assert.equal(mod(p,{},5),11);
+turn.sst_huanwu_awarded=true;assert.equal(mod(p,{},5),undefined);
+p.isPhaseUsing=()=>false;assert.equal(mod(p,{},5),undefined);
+assert.equal(skills.sst_huanwu.subSkill.end.filter({...old,getParent:()=>({name:'phase'})},p),false);
+console.log('Nefer AI simulation passed: three-card stop, damage/award gates, phase isolation, positive non-damage preference, response exclusion.');

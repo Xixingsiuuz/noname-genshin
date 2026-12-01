@@ -65,7 +65,17 @@ export function installDetailPortraits(ui, lib, game) {
   if (typeof document !== "undefined" && !document.getElementById("sst-xianyun-detail-style")) {
     const style = document.createElement("style");
     style.id = "sst-xianyun-detail-style";
-    style.textContent = ".menubg.charactercard.sst-xianyun-detail { width:min(94vw,800px); height:min(90vh,480px); }";
+    style.textContent = `.menubg.charactercard.sst-xianyun-detail { width:min(94vw,800px); height:min(90vh,480px); }
+      /* Native skin grids scale .8 -> 1 when .ava gains .scroll.
+         Fix both states at their final geometry; keep the opacity fade. */
+      .menubg.charactercard.sst-collected-detail > .ava > .avatars,
+      .menubg.charactercard.sst-collected-detail > .ava.scroll > .avatars {
+        transform: none;
+        transition-property: opacity;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .menubg.charactercard.sst-collected-detail > .ava > .avatars { transition: none; }
+      }`;
     document.head.appendChild(style);
   }
   const original = ui.click?.charactercard;
@@ -77,6 +87,7 @@ export function installDetailPortraits(ui, lib, game) {
     const result = original.apply(this, args);
     for (const dialog of document.querySelectorAll(".menubg.charactercard")) {
       if (before.has(dialog)) continue;
+      dialog.classList.add("sst-collected-detail");
       const portrait = dialog.querySelector(".ava > .avatar");
       if (!portrait) continue;
       if (entry.detailWide) dialog.classList.add("sst-xianyun-detail");

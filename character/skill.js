@@ -1,3 +1,6 @@
+import thomaSkills from "./skills/thoma.js";
+import saraSkills from "./skills/sara.js";
+import yanfeiSkills from "./skills/yanfei.js";
 import xinyanSkills from "./skills/xinyan.js";
 import rosariaSkills from "./skills/rosaria.js";
 import fischlSkills from "./skills/fischl.js";
@@ -118,7 +121,13 @@ import xiaoSkills from "./skills/xiao.js";
 import noelleSkills from "./skills/noelle.js";
 import chongyunSkills from "./skills/chongyun.js";
 import sucroseSkills from "./skills/sucrose.js";
+import gorouSkills from "./skills/gorou.js";
+import yunjinSkills from "./skills/yunjin.js";
 export default {
+  ...yunjinSkills,
+ ...gorouSkills,
+ ...thomaSkills,
+ ...saraSkills,
   ...fischlSkills,
  ...noelleSkills,
  ...chongyunSkills,
@@ -126,6 +135,7 @@ export default {
   ...barbaraSkills,
   ...beidouSkills,
   ...rosariaSkills,
+  ...yanfeiSkills,
  ...xinyanSkills,
   ...dionaSkills,
   ...ningguangSkills,

@@ -10,9 +10,14 @@ const colors = ["red", "black", "none"];
 function materials(player, color) {
   return player.getCards("h", card => get.color(card, player) === color);
 }
-function unused(player, color) {
-  return player.storage.sst_tianlin_round !== game.roundNumber
-    || !player.getStorage("sst_tianlin_colors").includes(color);
+function conversionPhase(player) {
+  const event = _status.event;
+  const phase = event?.name === "phaseUse" ? event : event?.getParent("phaseUse", true);
+  return phase?.name === "phaseUse" && phase.player === player ? phase : null;
+}
+function unused(player) {
+  const phase = conversionPhase(player);
+  return !!phase && !phase.sst_tianlin_used;
 }
 function options(event, player) {
   return sources().flatMap(owner => colors.filter(color => {
@@ -28,6 +33,11 @@ function orderingUse(event) {
   if (ordering?.name !== "orderingDiscard") return;
   const use = ordering.relatedEvent || ordering.getParent();
   return use?.name === "useCard" ? use : undefined;
+}
+function xuanjiThreatened(player, target) {
+  return memories(player).some(card => get.tag(card, "damage")
+    && player.canUse(card, target, false, true)
+    && get.effect(target, card, player, target) < 0);
 }
 export default {
   sst_tianlin_before: { audio: "ext:原神/audio/nicole/skill:2" },
@@ -49,7 +59,10 @@ export default {
       if (cards.length) player.loseToDiscardpile(cards);
       delete player.storage.sst_tianlin_order;
     },
-    intro: { content(storage, player) {
+    intro: { mark(dialog, storage, player) {
+      dialog.addText(`已选：${get.translation(chosen(player)) || "无"}<br>本轮：${get.translation(player.storage.sst_tianlin_current) || "无"}<br>忆：${memories(player).length}张`);
+      if (player === game.me || player.isUnderControl()) dialog.addAuto(memories(player));
+    }, content(storage, player) {
       return `已选：${get.translation(chosen(player)) || "无"}<br>本轮：${get.translation(player.storage.sst_tianlin_current) || "无"}<br>忆：${memories(player).length}张`;
     } },
     async content(event, trigger, player) {
@@ -171,9 +184,9 @@ export default {
                 : game.filterPlayer(target => lib.filter.filterTarget(card, player, target)) });
               delete event.result.skill;
             }
-            player.storage.sst_tianlin_colors = player.storage.sst_tianlin_round === game.roundNumber
-              ? [...player.getStorage("sst_tianlin_colors"), color] : [color];
-            player.storage.sst_tianlin_round = game.roundNumber;
+            const phase = conversionPhase(player);
+            if (!phase || phase.sst_tianlin_used) { event.result.bool = false; event.result.cancel = true; return; }
+            phase.sst_tianlin_used = true;
           },
         };
       },
@@ -199,8 +212,8 @@ export default {
     trigger: { global: "useCardToPlayered" },
     filter: (event, player) => event.player !== player && player.storage.sst_duanyu_failed && chosen(player).includes(event.card.name)
       && !get.is.convertedCard(event.card)
-      && event.player.getHistory("lose", loss => loss.getParent() === event.getParent()
-        && event.cards?.length === 1 && loss.hs?.includes(event.cards[0])).length > 0,
+      && event.player.getHistory("useCard", use => chosen(player).includes(use.card.name)
+        && !get.is.convertedCard(use.card))[0] === event.getParent(),
     async content(event, trigger, player) {
       const use = trigger.getParent();
       if (!use.sst_tianlin_collectors) use.sst_tianlin_collectors = [];
@@ -277,7 +290,7 @@ export default {
           .set("prompt", `喧寂：失去1点体力，或令${get.translation(player)}摸两张牌`)
           .set("prompt2", false).set("ai", () => {
             if (get.attitude(target, player) > 0) return 1;
-            const threatened = memories(player).some(card => get.effect(target, card, player, target) < 0);
+            const threatened = xuanjiThreatened(player, target);
             if (!threatened) return 2;
             if (target.hp <= 1) return 1;
             return target.hp > 2 && get.attitude(target, player) < -2 ? 0 : 1;

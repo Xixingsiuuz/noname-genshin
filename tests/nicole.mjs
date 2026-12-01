@@ -8,7 +8,7 @@ const source=readFileSync(new URL('../character/skills/nicole.js',import.meta.ur
 const skills=new Function('lib','game','get','ui','_status','startNicoleStory','finishNicoleStory',source.replace(/^import .*;\r?\n/gm,'').replace('export default','return'))(lib,game,get,ui,status,()=>{},()=>{});lib.skill=skills;
 function actor(id){return {playerid:id,storage:{},draws:0,exp:[],getStorage(k){return this.storage[k]||[]},getExpansions(){return this.exp},hasSkill(){return true},isIn(){return true},async draw(n=1){this.draws+=n},awakenSkill(){},addSkill(k){this.gained=k},markSkill(){},addToExpansion(cards){const p=this;return {set(){p.exp.push(...cards);cards.forEach(c=>c.pos='x');return Promise.resolve()}}}}}
 const n=actor('n');actors=[n];n.storage.sst_tianlin_names=['sha'];n.storage.sst_duanyu_failed=true;
-const c={pos:'o'},use={name:'useCard',card:{name:'sha',isCard:true},cards:[c]};const otherUser=actor("other-user");otherUser.getHistory=()=>[{hs:[c]}];const targetEvent={player:otherUser,cards:[c],card:use.card,getParent:()=>use};n.getHistory=()=>[{hs:[c]}];
+const c={pos:'o'},use={name:'useCard',card:{name:'sha',isCard:true},cards:[c]};const otherUser=actor("other-user");otherUser.getHistory=(type,filter)=>[use].filter(filter);const targetEvent={player:otherUser,cards:[c],card:use.card,getParent:()=>use};n.getHistory=()=>[{hs:[c]}];
 assert(skills.sst_tianlin.group.includes('sst_tianlin_record'));
 assert(!skills.sst_tianlin_record.filter({...targetEvent,player:n},n),'Nicole own hand use cannot collect or draw');
 for(let i=0;i<3;i++){assert(skills.sst_tianlin_record.filter(targetEvent,n));await skills.sst_tianlin_record.content({},targetEvent,n)}
@@ -37,11 +37,12 @@ status.event={sst_xuanji_card:c};assert.equal(skills.sst_xuanji.mod.targetInRang
 console.log('Nicole Xuanji: seat sorting, declining grants no protection, draw branch, bound expansion card, source-specific prevention and scoped distance passed.');
 // Conversion UI: direct entry, explicit color confirmation, and only fixed-target cards auto-submit.
 get.color=card=>card.color;get.info=card=>({sha:{selectTarget:1},wuzhong:{selectTarget:-1},tao:{selectTarget:-1},wuxie:{notarget:true}}[card.name]);get.select=n=>typeof n==='number'?[n,n]:n||[1,1];
+let conversionPhase={name:'phaseUse',player:n};
 const red={color:'red'},black={color:'black'};n.hand=[red,black];n.getCards=(position,filter)=>{assert.equal(position,"h");return filter?n.hand.filter(filter):n.hand.slice()};n.storage.sst_duanyu_failed=false;n.storage.sst_tianlin_current='sha';
 assert.equal(skills.sst_tianlin_convert.direct,true);assert.deepEqual(skills.sst_tianlin_convert.chooseButton.select,[0,1]);
 let backup=skills.sst_tianlin_convert.chooseButton.backup(['n|red'],n);
 assert.equal(backup.manualConfirm,true);assert.equal(backup.direct,false);assert(backup.filterCard(red));assert(!backup.filterCard(black));
-ui.selected.cards=[red];status.event={player:n};assert(backup.filterOk());
+ui.selected.cards=[red];status.event={player:n,getParent:()=>conversionPhase};assert(backup.filterOk());
 n.hand=[{color:'red'},black];assert(!backup.filterOk(),'must not replace invalid bound materials');n.hand=[red,black];
 for(const name of ['wuzhong','tao','wuxie']){n.storage.sst_tianlin_current=name;backup=skills.sst_tianlin_convert.chooseButton.backup(['n|red'],n);assert.equal(backup.manualConfirm,false);assert.equal(backup.direct,false)}
 console.log('Nicole conversion UI: direct entry, explicit color selection, fixed-target submission, Sha target confirmation and bound materials passed.');
@@ -58,7 +59,7 @@ console.log('Nicole AI: normal native damage evaluation, only current-round immu
 // Fixed-target conversion must submit a use result without opening another target chooser.
 const oldInfo=get.info;get.info=card=>card.name==='nanman'?{selectTarget:-1}:oldInfo(card);
 get.autoViewAs=(card,cards)=>({...card,cards});lib.filter={filterTarget:(card,player,target)=>target!==player};
-n.storage.sst_tianlin_current='nanman';actors=[n,attacker];n.hand=[red,black];status.event={player:n};ui.selected.cards=[red];
+n.storage.sst_tianlin_current='nanman';actors=[n,attacker];n.hand=[red,black];status.event={player:n,getParent:()=>conversionPhase};ui.selected.cards=[red];
 const fixed=skills.sst_tianlin_convert.chooseButton.backup(['n|red'],n);assert.equal(fixed.viewAs,undefined);assert.equal(fixed.selectTarget,0);assert.equal(fixed.filterTarget(),false);
 const submission={result:{bool:true,skill:'sst_tianlin_convert_backup'},getParent:()=>({_backup:{filterCard:()=>true}})};
 await fixed.precontent(submission,{},n);assert.equal(submission.result.card.name,'nanman');assert.deepEqual(submission.result.cards,[red]);assert.deepEqual(Array.from(submission.result.targets),[attacker]);assert.equal(submission.result.skill,undefined);
@@ -76,16 +77,44 @@ assert.equal(voiceCalls.filter(id=>id==='sst_duanyu_failure').length,1);
 assert.equal(voiceCalls.filter(id=>id==='sst_tianlin_draw_voice').length,1);
 console.log('Nicole actual skill branches: one guard voice, one mission-failure voice, one memory draw voice, no per-target duplicates passed.');
 // Fixed-target submission must not depend on cards being selected in the second UI.
-n.storage.sst_tianlin_current='nanman';n.storage.sst_tianlin_round=undefined;n.storage.sst_tianlin_colors=[];n.hand=[red,black];actors=[n,attacker];status.event={player:n};ui.selected.cards=[];
+n.storage.sst_tianlin_current='nanman';conversionPhase={name:'phaseUse',player:n};n.hand=[red,black];actors=[n,attacker];status.event={player:n,getParent:()=>conversionPhase};ui.selected.cards=[];
 const zeroSelection=skills.sst_tianlin_convert.chooseButton.backup(['n|red'],n);
 assert.equal(zeroSelection.selectCard,0);assert.equal(zeroSelection.filterCard(red),false);assert(zeroSelection.filterOk(),'fixed-target cards must pass with no UI-selected materials');
 n.hand=[black];assert(!zeroSelection.filterOk(),'invalid original materials still prevent use');n.hand=[red,black];
 console.log('Nanman regression: zero-card/zero-target intermediate selection, empty UI passes, stale snapshot rejected.');
 // Color confirmation previews all same-color materials, switching/clearing/cancel cleans up.
 for(const card of [red,black]){card.preview=false;card.classList={toggle(name,value){card.preview=value},remove(){card.preview=false}};card.updateTransform=()=>{}}
-const chooser={player:n,custom:{add:{}},getParent:()=>({filterCard:()=>true})};status.event=chooser;n.storage.sst_tianlin_round=undefined;ui.selected.buttons=[{link:'n|red'}];
+const chooser={player:n,custom:{add:{}},getParent:name=>name==='phaseUse'?conversionPhase:({filterCard:()=>true})};status.event=chooser;n.storage.sst_tianlin_round=undefined;ui.selected.buttons=[{link:'n|red'}];
 assert(skills.sst_tianlin_convert.chooseButton.filterOk());assert(red.preview);assert(!black.preview);
 ui.selected.buttons=[{link:'n|black'}];assert(skills.sst_tianlin_convert.chooseButton.filterOk());assert(!red.preview);assert(black.preview);
 ui.selected.buttons=[];assert(!skills.sst_tianlin_convert.chooseButton.filterOk());assert(!red.preview);assert(!black.preview);
 ui.selected.buttons=[{link:'n|red'}];skills.sst_tianlin_convert.chooseButton.filterOk();chooser.custom.add.confirm(false);assert(!red.preview);
 console.log('Color preview: red/black all-material highlights, clearing and cancel cleanup passed.');
+
+const record=skills.sst_tianlin_record;
+const anotherUse={name:'useCard',card:{name:'sha',isCard:true},cards:[{}]};
+otherUser.getHistory=(type,filter)=>[use,anotherUse].filter(filter);
+assert(!record.filter({...targetEvent,card:anotherUse.card,getParent:()=>anotherUse},n),'同回合第二张合格牌不记录');
+conversionPhase.sst_tianlin_used=true;
+assert(!skills.sst_tianlin_convert.hiddenCard(n,'nanman'),'一种颜色发动后另一颜色也不可再发动');
+conversionPhase={name:'phaseUse',player:n};
+assert(skills.sst_tianlin_convert.hiddenCard(n,'nanman'),'新出牌阶段恢复次数');
+console.log('PASS Nicole revised phase quota and first non-converted card recording');
+
+// Only damage prevention is purchased; dismantle/steal effects cannot be blocked.
+const threatBody=source.match(/function xuanjiThreatened\(player, target\) \{([\s\S]*?)\n\}/)[1];
+const threatened=new Function('memories','get',`return function(player,target){${threatBody}}`)(p=>p.exp,{tag:c=>c.damage,effect:()=>-5});
+const threatOwner={exp:[{name:'guohe'}],canUse:()=>true};
+assert.equal(threatened(threatOwner,{}),false,'拆牌不属于可防止的伤害');
+threatOwner.exp=[{name:'sha',damage:1}];
+assert.equal(threatened(threatOwner,{}),true);
+threatOwner.canUse=()=>false;
+assert.equal(threatened(threatOwner,{}),false,'不合法的伤害目标不购买保护');
+let shown=[];
+const viewer={storage:{},getStorage:()=>[],getExpansions:()=>[c],isUnderControl:()=>true};
+skills.sst_tianlin.intro.mark({addText(){},addAuto:cards=>shown.push(...cards)},null,viewer);
+assert.deepEqual(shown,[c],'自己可查看忆的实际牌');
+shown=[];viewer.isUnderControl=()=>false;
+skills.sst_tianlin.intro.mark({addText(){},addAuto:cards=>shown.push(...cards)},null,viewer);
+assert.equal(shown.length,0,'不额外向其他玩家开放标记牌面');
+console.log('PASS Nicole memory viewer and damage-only protection threat evaluation');

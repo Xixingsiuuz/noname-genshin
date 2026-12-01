@@ -1,3 +1,4 @@
+import { initializeBalance, installBalanceMenu, refreshBalanceMenu, legacyNefer, neferLatestText, neferLegacyText } from "./character/balance.js";
 import { installFischlReplay } from "./character/skills/fischl.js";
 import { installZibaiCanvasEyes } from "./ui/zibai-eyes.js";
 import { installCrownPath } from "./ui/crown-path.js";
@@ -62,23 +63,48 @@ function hideNativeMenuBar() {
 export const type = "extension";
 
 export default function () {
+  initializeBalance();
   const inConnectMode = () => _status.connectMode || game.online || lib.config.mode === "connect";
   const updater = createUpdateChecker(game);
   const extension = {
     name: "原神",
     content() {
+      // 原生 logSkill 负责实际发动节点；限定技公共展示不受普通技能弹字设置影响。
+      if (!lib.element.player.trySkillAnimate.fanLimitedPublic) {
+        const nativeAnimate = lib.element.player.trySkillAnimate;
+        const animate = function (name, ...args) {
+          const info = lib.skill[name];
+          if (name?.startsWith("sst_") && info?.limited && info.skillAnimation &&
+              (game.online || lib.config.skill_animation_type === "off")) {
+            this.$skill(info.animationStr || lib.translate[name], info.skillAnimation, info.animationColor, "main");
+            return;
+          }
+          return nativeAnimate.call(this, name, ...args);
+        };
+        animate.fanLimitedPublic = true;
+        lib.element.player.trySkillAnimate = animate;
+      }
       if (typeof document !== "undefined" && !document.getElementById("sst-kirara-glyph")) {
         const style = document.createElement("style"); style.id = "sst-kirara-glyph";
         style.textContent = ["xinwei", "huangcao", "shousha"].map(name => `@font-face{font-family:"${name}";src:url("${lib.assetURL}extension/原神/font/kirara-bo.ttf?v=20261128-xinwei");unicode-range:U+72DB;}`).join("\n");
         document.head.appendChild(style);
       }
+      installBalanceMenu();
+      (lib.dynamicTranslate || (lib.dynamicTranslate = {})).sst_huanwu = () => legacyNefer() ? neferLegacyText : neferLatestText;
+      // 详情页没有 player 参数，不读取 dynamicTranslate。静态入口也按同一版本解析。
+      Object.defineProperty(lib.translate, "sst_huanwu_info", {
+        configurable: true, enumerable: true,
+        get: () => legacyNefer() ? neferLegacyText : neferLatestText,
+        // content 之后引擎还会合并技能包翻译，不能让该静态值覆盖版本选择。
+        set() {},
+      });
       installCharacterCategories(lib);
       installCrownPath(lib, game, ui, get, _status);
       installWandererDeathAudio(game, lib, get);
       updater.start();
       installSharedZhinang(get, () => _status);
       (lib.dynamicTranslate || (lib.dynamicTranslate = {})).sst_tianlin = player => player.storage.sst_duanyu_failed
-        ? "锁定技，每轮开始时，你选择一个本局游戏未选择过的基本牌或普通锦囊牌的牌名，那之后，当其他角色使用牌名被【天霖】选择过，且非转化的手牌指定目标时，你于此牌结算后将其置于你的武将牌上，称为“忆”，然后你摸一张牌。"
+        ? "锁定技，每轮开始时，你选择一个本局游戏未选择过的基本牌或普通锦囊牌的牌名，那之后，当其他角色本回合首次使用牌名被【天霖】选择过，且非转化的牌指定目标时，你于此牌结算后将其置于你的武将牌上，称为“忆”，然后你摸一张牌。"
         : lib.translate.sst_tianlin_info;
       if (!lib.hooks.checkEnd.some(fn => fn.fanTianlinAuto)) {
         const submit = (event, { ok }) => {
@@ -166,6 +192,23 @@ export default function () {
       Object.assign(lib.characterIntro, characterIntros);
     },
     config: {
+      balance_adjustment: {
+        name: "平衡性调整", init: true, restart: true,
+        intro: "默认开启，联机强制开启。使用最新版武将。关闭后，可逐项启用其他可能更强版本的角色。修改后重启生效。",
+        onclick(value) {
+          if (inConnectMode() && !value) return false;
+          game.saveExtensionConfig("原神", "balance_adjustment", value);
+          refreshBalanceMenu();
+        },
+      },
+      balance_nefer: {
+        name: '<span class="sst-balance-child">奈芙尔</span>', init: false, restart: true,
+        intro: "开启后，使用旧版【幻舞】：出牌阶段接出牌阶段。",
+        onclick(value) {
+          if (inConnectMode()) return false;
+          game.saveExtensionConfig("原神", "balance_nefer", value);
+        },
+      },
       hide_native_menu_bar: {
         name: "隐藏白色菜单栏",
         intro: "适用于桌面客户端。开启立即隐藏，关闭后重启游戏生效。",
@@ -222,7 +265,33 @@ export default function () {
       character: ["font/kirara-bo.ttf",...collectedPortraitFiles],
       card: ["image/card/sst_zhongquanchujiya-framed.png", ...cynoPackArt, "image/card/sst_pengrenshenji-mechanism.png", "image/card/sst_zhuxing-mechanism.png",
         "image/card/sst_guizhongji-mechanism.png", "image/card/sst_chengehu-mechanism.png"],
-      skill: [], audio: ["audio/kirara/die/sst_kirara1.mp3","audio/kirara/die/sst_kirara2.mp3","audio/kirara/die/sst_kirara3.mp3","audio/kirara/originals/sst_bohe_draw_voice1.mp3","audio/kirara/originals/sst_bohe_draw_voice2.mp3","audio/kirara/originals/sst_bohe_draw_voice3.mp3","audio/kirara/originals/sst_bohe_give_voice1.mp3","audio/kirara/originals/sst_bohe_give_voice2.mp3","audio/kirara/originals/sst_bohe_give_voice3.mp3","audio/kirara/originals/sst_kirara1.mp3","audio/kirara/originals/sst_kirara2.mp3","audio/kirara/originals/sst_kirara3.mp3","audio/kirara/originals/不——趴——！.wav","audio/kirara/originals/我才不要做那么丢人的事呢！这也太奇怪了吧？.wav","audio/kirara/skill/sst_bohe_draw_voice1.mp3","audio/kirara/skill/sst_bohe_draw_voice2.mp3","audio/kirara/skill/sst_bohe_draw_voice3.mp3","audio/kirara/skill/sst_bohe_give_voice1.mp3","audio/kirara/skill/sst_bohe_give_voice2.mp3","audio/kirara/skill/sst_bohe_give_voice3.mp3","audio/kirara/skill/sst_bupa2.wav","audio/kirara/skill/sst_bupa_voice1.wav","audio/kirara/skill/sst_bupa_voice2.wav","audio/diona/skill/sst_tetiao_choice_voice1.mp3","audio/diona/skill/sst_tetiao_choice_voice2.mp3","audio/diona/skill/sst_tetiao_choice_voice3.mp3",
+      skill: [], audio: [
+"audio/yunjin/skill/sst_zhuanqu_voice1.wav",
+"audio/yunjin/skill/sst_zhuanqu_voice2.wav",
+"audio/yunjin/skill/sst_zhuanqu_voice3.wav",
+"audio/yunjin/skill/sst_zhuanqu_voice4.wav",
+"audio/yunjin/skill/sst_zhuanqu_voice5.wav",
+"audio/yunjin/skill/sst_zhuanqu_voice6.wav",
+"audio/yunjin/skill/sst_zhuanqu_voice7.wav",
+"audio/yunjin/skill/sst_zhuanqu_voice8.wav",
+"audio/yunjin/skill/sst_yanyi_use_voice1.wav",
+"audio/yunjin/skill/sst_yanyi_use_voice2.wav",
+"audio/yunjin/skill/sst_yanyi_use_voice3.wav",
+"audio/yunjin/skill/sst_yanyi_use_voice4.wav",
+"audio/yunjin/skill/sst_yanyi_use_voice5.wav",
+"audio/yunjin/skill/sst_yanyi_draw_voice1.wav",
+"audio/yunjin/skill/sst_yanyi_draw_voice2.wav",
+"audio/yunjin/skill/sst_yanyi_draw_voice3.wav",
+"audio/yunjin/skill/sst_yanyi_draw_voice4.wav",
+"audio/yunjin/skill/sst_yanyi_draw_voice5.wav",
+"audio/yunjin/skill/sst_yanyi_draw_voice6.wav",
+"audio/yunjin/die/sst_yunjin1.ogg",
+"audio/yunjin/die/sst_yunjin2.ogg",
+"audio/yunjin/die/sst_yunjin3.ogg",
+
+"audio/gorou/skill/sst_quanzhen_jizhi_voice1.mp3","audio/gorou/skill/sst_quanzhen_jizhi_voice2.mp3","audio/gorou/skill/sst_quanzhen1.wav","audio/gorou/skill/sst_quanzhen2.wav","audio/gorou/skill/sst_quanzhen_shanjia_voice1.ogg","audio/gorou/skill/sst_quanzhen_shanjia_voice2.ogg","audio/gorou/skill/sst_quanzhen_jixi_voice1.ogg","audio/gorou/skill/sst_quanzhen_jixi_voice2.ogg","audio/gorou/skill/sst_quanzhen_jixi_voice3.ogg","audio/gorou/die/sst_gorou1.ogg","audio/gorou/die/sst_gorou2.ogg","audio/gorou/die/sst_gorou3.ogg","audio/thoma/skill/sst_jiachen1.ogg","audio/thoma/skill/sst_jiachen2.ogg","audio/thoma/skill/sst_jiachen3.ogg","audio/thoma/skill/sst_yindu1.ogg","audio/thoma/skill/sst_yindu2.ogg","audio/thoma/skill/sst_yindu3.ogg","audio/thoma/skill/sst_yindu4.ogg","audio/thoma/die/sst_thoma1.ogg","audio/thoma/die/sst_thoma2.ogg","audio/thoma/die/sst_thoma3.ogg",
+"audio/sara/skill/sst_yanzhen_full_voice1.wav","audio/sara/skill/sst_yanzhen_overflow_voice1.wav",
+"audio/sara/skill/sst_yanzhen1.ogg","audio/sara/skill/sst_yanzhen2.ogg","audio/sara/skill/sst_yanzhen3.ogg","audio/sara/skill/sst_yanzhen_other_voice1.ogg","audio/sara/skill/sst_yanzhen_other_voice2.ogg","audio/sara/skill/sst_yanzhen_other_voice3.ogg","audio/sara/skill/sst_yanzhen_self_voice1.ogg","audio/sara/skill/sst_yanzhen_self_voice2.ogg","audio/sara/skill/sst_yanzhen_self_voice3.ogg","audio/sara/skill/sst_yanzhen_place_voice1.ogg","audio/sara/skill/sst_yanzhen_place_voice2.ogg","audio/sara/skill/sst_yanzhen_place_voice3.ogg","audio/sara/skill/sst_wojie_discard_voice1.ogg","audio/sara/skill/sst_wojie_discard_voice2.ogg","audio/sara/skill/sst_wojie_discard_voice3.ogg","audio/sara/die/sst_sara1.ogg","audio/sara/die/sst_sara2.ogg","audio/sara/die/sst_sara3.ogg","audio/kirara/die/sst_kirara1.mp3","audio/kirara/die/sst_kirara2.mp3","audio/kirara/die/sst_kirara3.mp3","audio/kirara/originals/sst_bohe_draw_voice1.mp3","audio/kirara/originals/sst_bohe_draw_voice2.mp3","audio/kirara/originals/sst_bohe_draw_voice3.mp3","audio/kirara/originals/sst_bohe_give_voice1.mp3","audio/kirara/originals/sst_bohe_give_voice2.mp3","audio/kirara/originals/sst_bohe_give_voice3.mp3","audio/kirara/originals/sst_kirara1.mp3","audio/kirara/originals/sst_kirara2.mp3","audio/kirara/originals/sst_kirara3.mp3","audio/kirara/originals/不——趴——！.wav","audio/kirara/originals/我才不要做那么丢人的事呢！这也太奇怪了吧？.wav","audio/kirara/skill/sst_bohe_draw_voice1.mp3","audio/kirara/skill/sst_bohe_draw_voice2.mp3","audio/kirara/skill/sst_bohe_draw_voice3.mp3","audio/kirara/skill/sst_bohe_give_voice1.mp3","audio/kirara/skill/sst_bohe_give_voice2.mp3","audio/kirara/skill/sst_bohe_give_voice3.mp3","audio/kirara/skill/sst_bupa2.wav","audio/kirara/skill/sst_bupa_voice1.wav","audio/kirara/skill/sst_bupa_voice2.wav","audio/diona/skill/sst_tetiao_choice_voice1.mp3","audio/diona/skill/sst_tetiao_choice_voice2.mp3","audio/diona/skill/sst_tetiao_choice_voice3.mp3",
 "audio/diona/skill/sst_tetiao_extra_voice1.mp3","audio/diona/skill/sst_tetiao_extra_voice2.mp3","audio/diona/skill/sst_tetiao_extra_voice3.mp3","audio/diona/skill/sst_tetiao_extra_voice4.mp3","audio/diona/skill/sst_tetiao_extra_voice5.mp3","audio/diona/skill/sst_tetiao_extra_voice6.mp3","audio/diona/skill/sst_zuixiang1.mp3","audio/diona/skill/sst_zuixiang2.mp3","audio/diona/skill/sst_zuixiang3.mp3","audio/diona/die/sst_diona1.mp3","audio/diona/die/sst_diona2.mp3","audio/diona/die/sst_diona3.mp3",
 "audio/fischl/skill/sst_ruzhen_voice4.ogg","audio/fischl/skill/sst_ruzhen_voice5.ogg",
 "audio/fischl/skill/sst_sihuan_draw_voice1.ogg","audio/fischl/skill/sst_sihuan_draw_voice2.ogg","audio/fischl/skill/sst_sihuan_draw_voice3.ogg","audio/fischl/skill/sst_sihuan_success_voice1.ogg","audio/fischl/skill/sst_sihuan_success_voice2.ogg","audio/fischl/skill/sst_sihuan_failure_voice1.ogg","audio/fischl/skill/sst_sihuan_failure_voice2.ogg","audio/fischl/skill/sst_ruzhen_voice1.ogg","audio/fischl/skill/sst_ruzhen_voice3.ogg","audio/fischl/die/sst_fischl1.ogg","audio/fischl/die/sst_fischl2.ogg","audio/fischl/die/sst_fischl3.ogg","audio/fischl/skill/sst_yexun_voice1.ogg","audio/fischl/skill/sst_ruzhen_voice2.ogg","audio/fischl/skill/sst_yexun_voice3.ogg","audio/fischl/skill/sst_yexun_voice4.ogg","audio/fischl/skill/sst_yexun_voice2.ogg",

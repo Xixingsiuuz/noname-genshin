@@ -1,5 +1,9 @@
 import collectedPortraits from "../ui/collected-portrait-map.js";
 const characters = {
+ sst_gorou:["male","shu",4,["sst_quanzhen"],["ext:原神/image/character/arena/sst_gorou.png","skinPath:ext:原神/image/skin/sst_gorou/arena/","die:ext:原神/audio/gorou/die:3:ogg"]],
+ sst_thoma:["male","shu",4,["sst_yindu","sst_jiachen"],["ext:原神/image/character/arena/sst_thoma.png","skinPath:ext:原神/image/skin/sst_thoma/arena/","die:ext:原神/audio/thoma/die:3:ogg"]],
+ sst_sara:["female","wei",4,["sst_yanzhen","sst_wojie"],["ext:原神/image/character/arena/sst_sara.png","skinPath:ext:原神/image/skin/sst_sara/arena/","die:ext:原神/audio/sara/die:3:ogg"]],
+ sst_yanfei:["female","shu","3/3/1",["sst_danhuo","sst_fashou"],["die:ext:原神/audio/yanfei/die:3:ogg","ext:原神/image/character/arena/sst_yanfei.png","skinPath:ext:原神/image/skin/sst_yanfei/arena/"]],
  sst_xinyan:["female","shu",4,["sst_yaobai","sst_gaoge"],["ext:原神/image/character/arena/sst_xinyan.png","skinPath:ext:原神/image/skin/sst_xinyan/arena/","die:ext:原神/audio/xinyan/die:3:ogg"]],
  sst_rosaria:["female","wei",4,["sst_dunying"],["ext:原神/image/character/arena/sst_rosaria.png","skinPath:ext:原神/image/skin/sst_rosaria/arena/","die:ext:原神/audio/rosaria/die:3:ogg"]],
  sst_diona:["female","wei","3/3/1",["sst_tetiao","sst_zuixiang"],["ext:原神/image/character/arena/sst_diona.png","skinPath:ext:原神/image/skin/sst_diona/arena/","die:ext:原神/audio/diona/die:3:mp3"]],
@@ -1228,6 +1232,7 @@ for (const [id, art] of Object.entries(collectedPortraits)) {
 }
 characters.sst_ningguang = ["female","shu","3/3/1",["sst_yizhi","sst_tianquan"],["die:ext:原神/audio/ningguang/die:3:ogg","ext:原神/image/character/arena/sst_ningguang.png","skinPath:ext:原神/image/skin/sst_ningguang/arena/"]];
 characters.sst_razor = ["male","qun",4,["sst_gangji","sst_jie"],["ext:原神/image/character/arena/sst_razor.png","die:ext:原神/audio/razor/die:3:ogg","skinPath:ext:原神/image/skin/sst_razor/arena/"]];
+characters.sst_yunjin = ["female","shu","4/4/1",["sst_zhuanqu","sst_yanyi"],["ext:原神/image/character/arena/sst_yunjin.png","die:ext:原神/audio/yunjin/die:3:ogg","skinPath:ext:原神/image/skin/sst_yunjin/arena/"]];
 export const originalPortraits = {};
 for (const [id, definition] of Object.entries(characters)) {
   definition[4] = definition[4].map(tag => {

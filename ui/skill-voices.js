@@ -1,5 +1,10 @@
 // 详情页汇总台词及顺序试听；对局 trySkillAudio 显式传入 args，保留分支播放池。
 export const skillVoiceGroups = {
+ sst_zhuanqu:["sst_zhuanqu_voice"],sst_yanyi:["sst_yanyi_use_voice","sst_yanyi_draw_voice"],
+ sst_quanzhen:["sst_quanzhen","sst_quanzhen_jizhi_voice","sst_quanzhen_shanjia_voice","sst_quanzhen_jixi_voice","repojun"],
+ sst_yindu:["sst_yindu"],sst_jiachen:["sst_jiachen"],
+ sst_yanzhen:["sst_yanzhen_place_voice","sst_yanzhen","sst_yanzhen_other_voice","sst_yanzhen_self_voice","sst_yanzhen_full_voice","sst_yanzhen_overflow_voice"],sst_wojie:["sst_wojie_discard_voice"],
+ sst_danhuo:["sst_danhuo_cover_voice","sst_danhuo_burn_voice"],sst_fashou:["sst_fashou_voice"],
  sst_yaobai:["sst_yaobai"],sst_gaoge:["sst_gaoge_voice"],
  sst_dunying:["sst_dunying_discard_voice","sst_dunying_swap_voice"],
  sst_bohe: ["sst_bohe_give_voice", "sst_bohe_draw_voice"], sst_bupa: ["sst_bupa_voice"],

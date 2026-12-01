@@ -66,6 +66,7 @@ export default {
     },
   },
   sst_huanyan: {
+    locked: false,
     marktext: "宴",
     audio: "ext:原神/audio/furina/skill:3",
     trigger: { player: "phaseUseBegin" },
@@ -76,7 +77,7 @@ export default {
     async content(event, trigger, player) {
       const result = await player.chooseTarget(
         get.prompt("sst_huanyan"),
-        "选择任意名其他角色，增加等量体力上限；直到你的下个准备阶段，这些角色共享【闪耀】摸牌，且其使用牌指定目标后，若你体力大于上限一半，你失去1点体力",
+        "选择任意名其他角色，增加等量体力上限；直到你的下个回合开始，这些角色共享【闪耀】摸牌，且其使用牌指定目标后，若你体力大于上限一半，你失去1点体力",
         [1, Infinity],
         (card, player, target) => target !== player
       ).set("ai", target => get.attitude(player, target)).forResult();
@@ -112,6 +113,7 @@ export default {
     },
     subSkill: {
       cost: {
+        locked: false,
         trigger: { global: "useCard2" },
         forced: true,
         silent: true,
@@ -128,7 +130,8 @@ export default {
         },
       },
       expire: {
-        trigger: { player: ["phaseZhunbeiBegin", "dieBegin"] },
+        trigger: { player: ["phaseBegin", "dieBegin"] },
+        locked: false,
         forced: true,
         silent: true,
         popup: false,

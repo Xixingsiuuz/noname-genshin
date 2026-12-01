@@ -1,3 +1,4 @@
+import { legacyNefer } from "../balance.js";
 import { game, get, _status } from "../../../../noname.js";
 
 const tag = "visible_sst_huanwu";
@@ -82,6 +83,21 @@ export default {
           await player.draw();
         },
         mod: {
+          aiOrder(player, card, order) {
+            if (order <= 0 || !player.isPhaseUsing()) return;
+            const phase = _status.event.getParent("phaseUse", true);
+            const turn = phase?.getParent("phase");
+            if (phase?.player !== player || (legacyNefer() && !phase.sst_huanwu) || turn?.name !== "phase"
+              || turn.sst_huanwu_awarded
+              || player.hasHistory("sourceDamage", damage => !legacyNefer() || phaseOf(damage) === phase)) return;
+            const count = legacyNefer() ? usedIn(player, phase).length : player.getHistory("useCard").length;
+            // 旧版按本阶段计数；新版按整回合计数，留待结束阶段获得额外阶段。
+            // 只改变AI优先级，不限制玩家、响应牌或实际用牌资格。
+            if (count === 3) return 0;
+            if (count < 3 && !get.tag(card, "damage") && player.getUseValue(card) > 0) {
+              return order + 6;
+            }
+          },
           cardUsable(card, player) {
             const phase = _status.event.getParent("phaseUse", true);
             if (phase?.player === player && phase.sst_huanwu
@@ -90,21 +106,31 @@ export default {
         },
       },
       end: {
-        trigger: { player: "phaseUseEnd" },
+        trigger: { player: ["phaseUseEnd", "phaseJieshuBegin"] },
         forced: true,
         locked: false,
         popup: false,
         filter(event, player) {
           const turn = event.getParent("phase");
-          return event.sst_huanwu && turn?.name === "phase" && !turn.sst_huanwu_awarded
-            && usedIn(player, event).length === 3
-            && !player.hasHistory("sourceDamage", damage => phaseOf(damage) === event);
+          if (turn?.name !== "phase" || turn.sst_huanwu_awarded) return false;
+          if (legacyNefer()) {
+            return event.name === "phaseUse" && event.sst_huanwu
+              && usedIn(player, event).length === 3
+              && !player.hasHistory("sourceDamage", damage => phaseOf(damage) === event);
+          }
+          return event.name === "phaseJieshu" && player.getHistory("useCard").length === 3
+            && !player.hasHistory("sourceDamage", () => true);
         },
         async content(event, trigger, player) {
           const turn = trigger.getParent("phase");
           // 获得时即占用次数，额外阶段再次满足条件也不能递归获得。
           turn.sst_huanwu_awarded = true;
-          if (player.isIn()) await player.phaseUse();
+          if (!player.isIn()) return;
+          if (legacyNefer()) await player.phaseUse();
+          else {
+            // 与本地十周年界郭淮【精策】一致：插在当前结束阶段之后。
+            turn.phaseList.splice(turn.num + 1, 0, "phaseUse|sst_huanwu");
+          }
         },
       },
     },

@@ -141,14 +141,42 @@ export default {
       // 查看并不取走武将牌；抽样后不重抽，不因无合格技能改变随机分布。
       const options = [...new Set(names.flatMap(name => availableSkills(name, target)))];
       const dialog = ["铸魂：选择一个技能", [names, "character"]];
-      if (!options.length) { await player.chooseButton(dialog, true).set("selectButton", 0); return; }
+      if (!options.length) {
+        const id = lib.status.videoId++;
+        game.broadcastAll((names, id) => {
+          const view = ui.create.dialog("铸魂：没有可获得的技能", [names, "character"]);
+          view.videoId = id;
+        }, names, id);
+        try { await game.delay(2); }
+        finally { game.broadcastAll("closeDialog", id); }
+        return;
+      }
       const rows = options.map(skill => [skill, `<div class="popup text"><div class="skill">${get.translation(skill)}</div><div>${get.translation(skill + "_info")}</div></div>`]);
       dialog.push([rows, "textbutton"]);
-      const choice = await player.chooseButton(dialog, true)
+      const id = lib.status.videoId++;
+      game.broadcastAll((chooser, names, id) => {
+        if (game.me === chooser) return;
+        const view = ui.create.dialog(get.translation(chooser) + "发动【铸魂】：正在选择技能", [names, "character"]);
+        view.videoId = id;
+      }, player, names, id);
+      let choice;
+      try {
+        if (!player.isMine() && !player.isOnline()) await game.delay(2);
+        choice = await player.chooseButton(dialog, true)
         .set("filterButton", button => options.includes(button.link))
         .set("ai", button => rank(button.link, target)).forResult();
+      } finally {
+        game.broadcastAll("closeDialog", id);
+      }
       const skill = choice.links?.[0];
       if (!target.isIn() || !options.includes(skill) || !names.some(name => availableSkills(name, target).includes(skill))) return;
+      const sources = names.filter(name => availableSkills(name, target).includes(skill));
+      game.broadcastAll((chooser, names, skill, id) => {
+        const view = ui.create.dialog(get.translation(chooser) + "【铸魂】选择：" + get.translation(skill), [names, "character"]);
+        view.videoId = id;
+      }, player, sources, skill, id);
+      try { await game.delay(2); }
+      finally { game.broadcastAll("closeDialog", id); }
       // 参考势小乔音洄：授予前清理该技能旧持有期状态、恢复原生限定标记。
       for (const key of Object.keys(target.storage)) {
         if (key.startsWith(skill)) delete target.storage[key];

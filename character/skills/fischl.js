@@ -341,6 +341,24 @@ export default {
   sst_sihuan: {
     audio: false, locked: false, forced: true, dutySkill: true,
     derivation: "sst_ruzhen",
+    mod: {
+      aiOrder(player, card, order) {
+        if (order <= 0 || !pending(player) || player.getHandcardLimit() !== 0) return;
+        const hand = player.getCards("h");
+        const materials = card.cards?.length ? card.cards : [card];
+        if (!materials.some(item => hand.includes(item))) return;
+        if (get.tag(card, "damage")) {
+          // A last-hand attack can complete the mission immediately. Otherwise
+          // delay damage only while another useful hand card can be consumed.
+          if (hand.every(item => materials.includes(item))) return order + 10;
+          const setup = hand.some(item => !materials.includes(item) && !get.tag(item, "damage")
+            && player.hasUseTarget(item) && player.getUseValue(item) > 0);
+          if (setup) return Math.max(0.1, order * 0.25);
+        } else if (player.hasUseTarget(card) && player.getUseValue(card) > 0) {
+          return order + 10;
+        }
+      },
+    },
     trigger: { player: "phaseDrawBegin2" },
     filter: (event, player) => pending(player),
     async content(event, trigger, player) {

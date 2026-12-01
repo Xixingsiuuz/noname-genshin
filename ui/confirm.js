@@ -178,6 +178,9 @@ export function installSkillButtons(ui, status, lib) {
         if (control.classList.contains("removing")) continue;
         const buttons = Array.from(control.childNodes);
         for (const button of buttons) {
+          // 对局按钮专用名称；规则描述与原生悬停提示仍读取技能本名。
+          const buttonName = lib.translate[`${button.link}_button`];
+          if (buttonName && button.textContent !== buttonName) button.textContent = buttonName;
           current.add(button);
           if (!observed.has(button)) observer?.observe(button);
         }

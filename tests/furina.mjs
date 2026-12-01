@@ -53,3 +53,16 @@ assert.equal(skills.sst_zhongyu.ai.effect.target({damage:2},{},owner),'zeroplaye
 assert.equal(skills.sst_zhongyu.ai.effect.target({damage:1},{},owner),undefined);
 owner.storage.sst_zhongyu_state='success';assert.equal(skills.sst_zhongyu.ai.effect.target({damage:2},{},owner),undefined);
 console.log('PASS: grouped guard, damage thresholds, both resolved states and AI');
+
+const expire=skills.sst_huanyan.subSkill.expire;
+assert.ok(expire.trigger.player.includes('phaseBegin'));
+assert.ok(!expire.trigger.player.includes('phaseZhunbeiBegin'));
+owner.storage.sst_huanyan_targets=[players[0]];
+owner.unmarkSkill=()=>{};owner.dataset={position:'0'};
+game.broadcastAll=()=>{};
+await expire.content({}, {name:'phase'},owner);
+assert.equal(owner.storage.sst_huanyan_targets,undefined);
+draws=[];
+await skills.sst_shanyao.content({}, {name:'recover'},owner);
+assert.deepEqual(draws,[[4,3]],'回合开始清除后，准备阶段回复仅自己摸牌');
+console.log('PASS Furina: Huanyan expires at phaseBegin before preparation and clears shared draw');
