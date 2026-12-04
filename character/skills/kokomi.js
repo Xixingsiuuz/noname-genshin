@@ -1,8 +1,8 @@
 import { game, get, ui } from "../../../../noname.js";
 export default {
-  sst_miaosuan_select_voice: { audio: "ext:原神/audio/kokomi/skill:3" },
-  sst_miaosuan_gain_voice: { audio: "ext:原神/audio/kokomi/skill:2" },
-  sst_miaosuan_draw_voice: { audio: "ext:原神/audio/kokomi/skill:3" },
+  sst_miaosuan_select_voice: { audio: "ext:原神/audio/kokomi/skill:3:ogg" },
+  sst_miaosuan_gain_voice: { audio: "ext:原神/audio/kokomi/skill:2:ogg" },
+  sst_miaosuan_draw_voice: { audio: "ext:原神/audio/kokomi/skill:3:ogg" },
   sst_miaosuan: {
     locked: false,
     trigger: { global: "roundStart" },
@@ -95,7 +95,7 @@ export default {
         },
       },
     },
-    audio: "ext:原神/audio/kokomi/skill:3",
+    audio: "ext:原神/audio/kokomi/skill:3:ogg",
     locked: true, forced: true,
     trigger: { source: "damageBegin2" },
     filter: event => event.num > 0,

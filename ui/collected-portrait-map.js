@@ -1,5 +1,7 @@
 // Organized default and skin crops; original art is external.
 export default {
+ sst_shinobu:{"name": "久岐忍", "skins": {"1.png": {"select": "image/skin/sst_shinobu/select/1.png", "arena": "image/skin/sst_shinobu/arena/1.png", "detail": "image/skin/sst_shinobu/detail/1.png"}, "2.png": {"select": "image/skin/sst_shinobu/select/2.png", "arena": "image/skin/sst_shinobu/arena/2.png", "detail": "image/skin/sst_shinobu/detail/2.png"}, "3.png": {"select": "image/skin/sst_shinobu/select/3.png", "arena": "image/skin/sst_shinobu/arena/3.png", "detail": "image/skin/sst_shinobu/detail/3.png"}}, "select": "image/character/select/sst_shinobu.png", "arena": "image/character/arena/sst_shinobu.png", "detail": "image/character/detail/sst_shinobu.png"},
+ sst_heizou:{"name": "鹿野院平藏", "skins": {"1.png": {"select": "image/skin/sst_heizou/select/1.png", "arena": "image/skin/sst_heizou/arena/1.png", "detail": "image/skin/sst_heizou/detail/1.png"}, "2.png": {"select": "image/skin/sst_heizou/select/2.png", "arena": "image/skin/sst_heizou/arena/2.png", "detail": "image/skin/sst_heizou/detail/2.png"}}, "select": "image/character/select/sst_heizou.png", "arena": "image/character/arena/sst_heizou.png", "detail": "image/character/detail/sst_heizou.png"},
  sst_yunjin:{"name": "云堇", "skins": {"1.png": {"select": "image/skin/sst_yunjin/select/1.png", "arena": "image/skin/sst_yunjin/arena/1.png", "detail": "image/skin/sst_yunjin/detail/1.png"}, "2.png": {"select": "image/skin/sst_yunjin/select/2.png", "arena": "image/skin/sst_yunjin/arena/2.png", "detail": "image/skin/sst_yunjin/detail/2.png"}, "3.png": {"select": "image/skin/sst_yunjin/select/3.png", "arena": "image/skin/sst_yunjin/arena/3.png", "detail": "image/skin/sst_yunjin/detail/3.png"}, "4.png": {"select": "image/skin/sst_yunjin/select/4.png", "arena": "image/skin/sst_yunjin/arena/4.png", "detail": "image/skin/sst_yunjin/detail/4.png"}, "5.png": {"select": "image/skin/sst_yunjin/select/5.png", "arena": "image/skin/sst_yunjin/arena/5.png", "detail": "image/skin/sst_yunjin/detail/5.png"}}, "select": "image/character/select/sst_yunjin.png", "arena": "image/character/arena/sst_yunjin.png", "detail": "image/character/detail/sst_yunjin.png"},
  sst_gorou:{"name": "五郎", "skins": {"1.png": {"select": "image/skin/sst_gorou/select/1.png", "arena": "image/skin/sst_gorou/arena/1.png", "detail": "image/skin/sst_gorou/detail/1.png"}}, "select": "image/character/select/sst_gorou.png", "arena": "image/character/arena/sst_gorou.png", "detail": "image/character/detail/sst_gorou.png"},
  sst_thoma:{"name": "托马", "skins": {"1.png": {"select": "image/skin/sst_thoma/select/1.png", "arena": "image/skin/sst_thoma/arena/1.png", "detail": "image/skin/sst_thoma/detail/1.png"}, "2.png": {"select": "image/skin/sst_thoma/select/2.png", "arena": "image/skin/sst_thoma/arena/2.png", "detail": "image/skin/sst_thoma/detail/2.png"}}, "select": "image/character/select/sst_thoma.png", "arena": "image/character/arena/sst_thoma.png", "detail": "image/character/detail/sst_thoma.png"},
@@ -330,6 +332,11 @@ export default {
   "sst_xiangling": {
     "name": "香菱",
     "skins": {
+      "2.png": {
+        "arena": "image/skin/sst_xiangling/arena/2.png",
+        "select": "image/skin/sst_xiangling/select/2.png",
+        "detail": "image/skin/sst_xiangling/detail/2.png"
+      },
       "1.png": {
         "arena": "image/skin/sst_xiangling/arena/1.png",
         "select": "image/skin/sst_xiangling/select/1.png",
@@ -781,7 +788,13 @@ export default {
   },
   "sst_nicole": {
     "name": "尼可",
-    "skins": {},
+    "skins": {
+      "1.png": {
+            "select": "image/skin/sst_nicole/select/1.png",
+            "arena": "image/skin/sst_nicole/arena/1.png",
+            "detail": "image/skin/sst_nicole/detail/1.png"
+      }
+},
     "select": "image/character/select/sst_nicole.png",
     "arena": "image/character/arena/sst_nicole.png",
     "detail": "image/character/detail/sst_nicole.png",
@@ -1152,6 +1165,24 @@ export default {
         "select": "image/skin/sst_ayaka/select/1.png",
         "detail": "image/skin/sst_ayaka/detail/1.png",
         "legacy": true
+      },
+      "2.png": {
+        "arena": "image/skin/sst_ayaka/arena/2.png",
+        "select": "image/skin/sst_ayaka/select/2.png",
+        "detail": "image/skin/sst_ayaka/detail/2.png",
+        "legacy": true
+      },
+      "3.png": {
+        "arena": "image/skin/sst_ayaka/arena/3.png",
+        "select": "image/skin/sst_ayaka/select/3.png",
+        "detail": "image/skin/sst_ayaka/detail/3.png",
+        "legacy": true
+      },
+      "4.png": {
+        "arena": "image/skin/sst_ayaka/arena/4.png",
+        "select": "image/skin/sst_ayaka/select/4.png",
+        "detail": "image/skin/sst_ayaka/detail/4.png",
+        "legacy": true
       }
     },
     "select": "image/character/select/sst_ayaka.png",
@@ -1191,6 +1222,12 @@ export default {
         "arena": "image/skin/sst_kokomi/arena/1.png",
         "select": "image/skin/sst_kokomi/select/1.png",
         "detail": "image/skin/sst_kokomi/detail/1.png",
+        "legacy": true
+      },
+      "2.png": {
+        "arena": "image/skin/sst_kokomi/arena/2.png",
+        "select": "image/skin/sst_kokomi/select/2.png",
+        "detail": "image/skin/sst_kokomi/detail/2.png",
         "legacy": true
       }
     },
@@ -1343,6 +1380,12 @@ export default {
         "arena": "image/skin/sst_baizhu/arena/1.png",
         "select": "image/skin/sst_baizhu/select/1.png",
         "detail": "image/skin/sst_baizhu/detail/1.png",
+        "legacy": true
+      },
+      "2.png": {
+        "arena": "image/skin/sst_baizhu/arena/2.png",
+        "select": "image/skin/sst_baizhu/select/2.png",
+        "detail": "image/skin/sst_baizhu/detail/2.png",
         "legacy": true
       }
     },
@@ -2635,3 +2678,11 @@ collectedPortraitFiles.push(...["image/character/select/sst_gorou.png", "image/s
 
 
 collectedPortraitFiles.push(...["image/character/select/sst_yunjin.png", "image/character/arena/sst_yunjin.png", "image/character/detail/sst_yunjin.png", "image/skin/sst_yunjin/select/1.png", "image/skin/sst_yunjin/arena/1.png", "image/skin/sst_yunjin/detail/1.png", "image/skin/sst_yunjin/select/2.png", "image/skin/sst_yunjin/arena/2.png", "image/skin/sst_yunjin/detail/2.png", "image/skin/sst_yunjin/select/3.png", "image/skin/sst_yunjin/arena/3.png", "image/skin/sst_yunjin/detail/3.png", "image/skin/sst_yunjin/select/4.png", "image/skin/sst_yunjin/arena/4.png", "image/skin/sst_yunjin/detail/4.png", "image/skin/sst_yunjin/select/5.png", "image/skin/sst_yunjin/arena/5.png", "image/skin/sst_yunjin/detail/5.png"]);
+
+collectedPortraitFiles.push(...["image/character/select/sst_heizou.png", "image/character/arena/sst_heizou.png", "image/character/detail/sst_heizou.png", "image/skin/sst_heizou/select/1.png", "image/skin/sst_heizou/arena/1.png", "image/skin/sst_heizou/detail/1.png", "image/skin/sst_heizou/select/2.png", "image/skin/sst_heizou/arena/2.png", "image/skin/sst_heizou/detail/2.png"]);
+
+collectedPortraitFiles.push(...["image/character/select/sst_shinobu.png", "image/character/arena/sst_shinobu.png", "image/character/detail/sst_shinobu.png", "image/skin/sst_shinobu/select/1.png", "image/skin/sst_shinobu/arena/1.png", "image/skin/sst_shinobu/detail/1.png", "image/skin/sst_shinobu/select/2.png", "image/skin/sst_shinobu/arena/2.png", "image/skin/sst_shinobu/detail/2.png", "image/skin/sst_shinobu/select/3.png", "image/skin/sst_shinobu/arena/3.png", "image/skin/sst_shinobu/detail/3.png"]);
+
+collectedPortraitFiles.push("image/skin/sst_xiangling/select/2.png", "image/skin/sst_xiangling/arena/2.png", "image/skin/sst_xiangling/detail/2.png");
+
+collectedPortraitFiles.push(...["image/skin/sst_nicole/select/1.png", "image/skin/sst_nicole/arena/1.png", "image/skin/sst_nicole/detail/1.png"]);

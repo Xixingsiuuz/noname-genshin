@@ -61,11 +61,11 @@ function fireValue(player, target, count) {
 }
 
 export default {
-  sst_chihun_gain: { audio: "ext:原神/audio/mavuika/skill:3" },
-  sst_chihun_overflow: { audio: "ext:原神/audio/mavuika/skill:2" },
-  sst_chihun_convert: { audio: "ext:原神/audio/mavuika/skill:2" },
-  sst_fentian_charge: { audio: "ext:原神/audio/mavuika/skill:2" },
-  sst_fentian_fire: { audio: "ext:原神/audio/mavuika/skill:3" },
+  sst_chihun_gain: { audio: "ext:原神/audio/mavuika/skill:3:ogg" },
+  sst_chihun_overflow: { audio: "ext:原神/audio/mavuika/skill:2:ogg" },
+  sst_chihun_convert: { audio: "ext:原神/audio/mavuika/skill:2:ogg" },
+  sst_fentian_charge: { audio: "ext:原神/audio/mavuika/skill:2:ogg" },
+  sst_fentian_fire: { audio: "ext:原神/audio/mavuika/skill:3:ogg" },
   sst_chihun: {
     audio: false,
     locked: false,
@@ -232,7 +232,7 @@ export default {
     },
   },
   sst_zailin: {
-    audio: "ext:原神/audio/mavuika/skill:3",
+    audio: "ext:原神/audio/mavuika/skill:3:ogg",
     logAudio: () => false,
     locked: false,
     prompt: "你可以发动【再临】",

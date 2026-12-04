@@ -17,10 +17,10 @@ function clearHuanyanEffects(player) {
 }
 
 export default {
-  sst_shanyao_loss: { audio: "ext:原神/audio/furina/skill:3" },
-  sst_shanyao_loss_success: { audio: ["ext:原神/audio/furina/skill/sst_shanyao_loss1.mp3","ext:原神/audio/furina/skill/sst_shanyao_loss2.mp3","ext:原神/audio/furina/skill/sst_shanyao_loss3.mp3","ext:原神/audio/furina/skill/sst_shanyao_ally1.mp3","ext:原神/audio/furina/skill/sst_shanyao_ally2.mp3"] },
-  sst_shanyao_heal: { audio: "ext:原神/audio/furina/skill:3" },
-  sst_shanyao_heal_success: { audio: ["ext:原神/audio/furina/skill/sst_shanyao_heal1.mp3","ext:原神/audio/furina/skill/sst_shanyao_heal2.mp3","ext:原神/audio/furina/skill/sst_shanyao_heal3.mp3","ext:原神/audio/furina/skill/sst_shanyao_ally1.mp3","ext:原神/audio/furina/skill/sst_shanyao_ally2.mp3"] },
+  sst_shanyao_loss: { audio: "ext:原神/audio/furina/skill:3:ogg" },
+  sst_shanyao_loss_success: { audio: ["ext:原神/audio/furina/skill/sst_shanyao_loss1.ogg","ext:原神/audio/furina/skill/sst_shanyao_loss2.ogg","ext:原神/audio/furina/skill/sst_shanyao_loss3.ogg","ext:原神/audio/furina/skill/sst_shanyao_ally1.ogg","ext:原神/audio/furina/skill/sst_shanyao_ally2.ogg"] },
+  sst_shanyao_heal: { audio: "ext:原神/audio/furina/skill:3:ogg" },
+  sst_shanyao_heal_success: { audio: ["ext:原神/audio/furina/skill/sst_shanyao_heal1.ogg","ext:原神/audio/furina/skill/sst_shanyao_heal2.ogg","ext:原神/audio/furina/skill/sst_shanyao_heal3.ogg","ext:原神/audio/furina/skill/sst_shanyao_ally1.ogg","ext:原神/audio/furina/skill/sst_shanyao_ally2.ogg"] },
 
   sst_shanyao: {
     audio: false,
@@ -68,7 +68,7 @@ export default {
   sst_huanyan: {
     locked: false,
     marktext: "宴",
-    audio: "ext:原神/audio/furina/skill:3",
+    audio: "ext:原神/audio/furina/skill:3:ogg",
     trigger: { player: "phaseUseBegin" },
     direct: true,
     filter(event, player) {
@@ -187,7 +187,7 @@ export default {
     group: ["sst_zhongyu_guard", "sst_zhongyu_success", "sst_zhongyu_failure"],
     subSkill: {
       guard: {
-        audio: "ext:原神/audio/furina/skill:2",
+        audio: "ext:原神/audio/furina/skill:2:ogg",
         trigger: { player: "damageBegin4" },
         forced: true,
         locked: false,
@@ -200,7 +200,7 @@ export default {
       },
       success: {
         locked: false,
-        audio: "ext:原神/audio/furina/skill:true",
+        audio: "ext:原神/audio/furina/skill:true:ogg",
         trigger: { player: "phaseZhunbeiBegin" },
         forced: true,
         skillAnimation: true,
@@ -216,7 +216,7 @@ export default {
       },
       failure: {
         locked: false,
-        audio: "ext:原神/audio/furina/skill:true",
+        audio: "ext:原神/audio/furina/skill:true:ogg",
         trigger: { player: "dying" },
         forced: true,
         filter(event, player) {
@@ -235,7 +235,7 @@ export default {
     },
   },
   sst_duqi: {
-    audio: "ext:原神/audio/furina/skill:2",
+    audio: "ext:原神/audio/furina/skill:2:ogg",
     forced: true,
     locked: true,
     trigger: { player: "damageBegin4" },

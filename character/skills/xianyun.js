@@ -31,7 +31,7 @@ function mechanismValue(player, target, name) {
 
 export default {
   sst_luanyin: {
-    audio: "ext:原神/audio/xianyun/skill:3", locked: false,
+    audio: "ext:原神/audio/xianyun/skill:3:ogg", locked: false,
     trigger: { player: "phaseUseBegin" },
     direct: true,
     async content(event, trigger, player) {
@@ -62,7 +62,7 @@ export default {
     },
   },
   sst_xianzhu: {
-    audio: "ext:原神/audio/xianyun/skill:2", locked: false,
+    audio: "ext:原神/audio/xianyun/skill:2:ogg", locked: false,
     derivation: mechanisms.map(card => card[2]),
     trigger: { player: "phaseZhunbeiBegin" },
     direct: true,

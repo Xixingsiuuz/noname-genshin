@@ -8,7 +8,7 @@ export default {
  },
  sst_gangji_blade: {
   inherit: "chixueqingfeng", equipSkill: false, locked: true,
-  audio: "ext:原神/audio/razor/skill:8:ogg",
+  audio: ["ext:原神/audio/razor/skill/sst_gangji_blade1.ogg", "ext:原神/audio/razor/skill/sst_gangji_blade2.ogg", "ext:原神/audio/razor/skill/sst_gangji_blade3.ogg", "ext:原神/audio/razor/skill/sst_gangji_blade4.ogg", "ext:原神/audio/razor/skill/sst_gangji_blade5.ogg", "ext:原神/audio/razor/skill/sst_gangji_blade6.ogg", "ext:原神/audio/razor/skill/sst_gangji_blade7.ogg", "ext:原神/audio/razor/skill/sst_gangji_blade8.ogg"],
   filter(event, player) { return !player.getEquips(1).length && event.card.name === "sha"; },
   ai: { unequip_ai: true, directHit_ai: true, skillTagFilter(player, tag, arg) { return !player.getEquips(1).length && arg?.card?.name === "sha"; } },
  },
@@ -43,5 +43,5 @@ export default {
   mod: {cardUsable(card, player, num) { const phase = _status.event.getParent("phaseUse"); if(card.name === "sha" && phase?.player === player) return num + (phase.sst_jie_extra || 0); }},
  },
  sst_jie_heal_voice: {audio:"ext:原神/audio/razor/skill:2:ogg"},
- sst_jie_sha_voice: {audio:"ext:原神/audio/razor/skill:2:ogg"},
+ sst_jie_sha_voice: {audio:["ext:原神/audio/razor/skill/sst_jie_sha_voice1.ogg", "ext:原神/audio/razor/skill/sst_jie_sha_voice2.ogg"]},
 };

@@ -3,8 +3,8 @@ function eligible(event, player, target) {
  return target.isIn() && player.getStorage("sst_tetiao_round").includes(target) && !event.targets.includes(target) && lib.filter.targetEnabled2(event.card,player,target);
 }
 export default {
- sst_tetiao_choice_voice:{audio:"ext:原神/audio/diona/skill:3:mp3"},
- sst_tetiao_extra_voice:{audio:"ext:原神/audio/diona/skill:6:mp3"},
+ sst_tetiao_choice_voice:{audio:"ext:原神/audio/diona/skill:3:ogg"},
+ sst_tetiao_extra_voice:{audio:"ext:原神/audio/diona/skill:6:ogg"},
  sst_tetiao:{audio:false,locked:false,forced:true,trigger:{player:"phaseZhunbeiBegin"},
  async content(event,trigger,player){
   const targets=game.filterPlayer(p=>p!==player).sortBySeat(_status.currentPhase||player);
@@ -28,7 +28,7 @@ export default {
   if(!targets.length)return;player.logSkill("sst_tetiao",targets);game.trySkillAudio("sst_tetiao_extra_voice",player,true);trigger.targets.addArray(targets);
  }
  }}},
- sst_zuixiang:{audio:"ext:原神/audio/diona/skill:3:mp3",locked:false,direct:true,trigger:{global:"damageSource"},
+ sst_zuixiang:{audio:"ext:原神/audio/diona/skill:3:ogg",locked:false,direct:true,trigger:{global:"damageSource"},
  filter:(event,player)=>event.num>1&&event.source!==player&&event.source?.isIn(),
  async content(event,trigger,player){const target=trigger.source;
  const result=await player.chooseBool("醉相：令"+get.translation(target)+"失去1点体力？").set("prompt2",false).set("ai",()=>get.effect(target,{name:"losehp"},player,player)>0).forResult();

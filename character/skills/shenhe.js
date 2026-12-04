@@ -67,7 +67,7 @@ function spendLingwei(result, player) {
 
 export default {
   sst_xinzhai: {
-    locked: true, forced: true, audio: ["ext:原神/audio/shenhe/skill/sst_xinzhai.mp3", "ext:原神/audio/shenhe/skill/sst_xinzhai_extra1.mp3", "ext:原神/audio/shenhe/skill/sst_xinzhai_extra2.mp3"],
+    locked: true, forced: true, audio: ["ext:原神/audio/shenhe/skill/sst_xinzhai.ogg", "ext:原神/audio/shenhe/skill/sst_xinzhai_extra1.ogg", "ext:原神/audio/shenhe/skill/sst_xinzhai_extra2.ogg"],
     trigger: { player: "damageBegin4" },
     filter: (event, player) => event.num > 0 && !!event.card && get.color(event.card, event.source) === "black" && xinzhaiActive(player),
     async content(event, trigger) { trigger.num--; },
@@ -81,7 +81,7 @@ export default {
     } } },
   },
   sst_yizhou: {
-    locked: false, forced: true, audio: ["ext:原神/audio/shenhe/skill/sst_yizhou1.mp3", "ext:原神/audio/shenhe/skill/sst_yizhou_start_extra.mp3"],
+    locked: false, forced: true, audio: ["ext:原神/audio/shenhe/skill/sst_yizhou1.ogg", "ext:原神/audio/shenhe/skill/sst_yizhou_start_extra.ogg"],
     trigger: { player: "phaseZhunbeiBegin" },
     filter: (event, player) => !player.storage.sst_yizhou_distributed,
     async content(event, trigger, player) {
@@ -92,7 +92,7 @@ export default {
     group: ["sst_yizhou_move", "sst_yizhou_death"],
   },
   sst_yizhou_move: {
-    locked: false, enable: "phaseUse", usable: 1, audio: ["ext:原神/audio/shenhe/skill/sst_yizhou2.mp3", "ext:原神/audio/shenhe/skill/sst_yizhou_move_extra1.mp3", "ext:原神/audio/shenhe/skill/sst_yizhou_move_extra2.mp3"],
+    locked: false, enable: "phaseUse", usable: 1, audio: ["ext:原神/audio/shenhe/skill/sst_yizhou2.ogg", "ext:原神/audio/shenhe/skill/sst_yizhou_move_extra1.ogg", "ext:原神/audio/shenhe/skill/sst_yizhou_move_extra2.ogg"],
     prompt: "移动一个“咒”", prompt2: false,
     filter: () => fieldCurses() > 0 && game.filterPlayer().length > 1,
     selectTarget: 2, multitarget: true, targetprompt: ["移出", "移入"],
@@ -149,7 +149,7 @@ export default {
     } } },
   },
   sst_lingwei: {
-    locked: false, audio: ["ext:原神/audio/shenhe/skill/sst_lingwei.mp3", "ext:原神/audio/shenhe/skill/sst_lingwei_extra1.mp3", "ext:原神/audio/shenhe/skill/sst_lingwei_extra2.mp3"],
+    locked: false, audio: ["ext:原神/audio/shenhe/skill/sst_lingwei.ogg", "ext:原神/audio/shenhe/skill/sst_lingwei_extra1.ogg", "ext:原神/audio/shenhe/skill/sst_lingwei_extra2.ogg"],
     direct: true,
     onChooseToRespond(event) {
       if (event.skill !== "sst_lingwei_backup" || !event.isMine() || event.sst_lingwei_submitPending) return;

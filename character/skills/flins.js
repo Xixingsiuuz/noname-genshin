@@ -9,7 +9,7 @@ const hasShownCards = player => player.getCards("e").length > 0 || player.hasCar
 
 export default {
   sst_zhangdeng: {
-    audio: "ext:原神/audio/flins/skill:3",
+    audio: "ext:原神/audio/flins/skill:3:ogg",
     enable: "phaseUse",
     usable: 1,
     selectTarget: 1,
@@ -102,8 +102,8 @@ export default {
     },
   },
   sst_moke_voice: {
-    audio: [1, 2, 3, 4].map(i => `ext:原神/audio/flins/skill/sst_moke${i}.mp3`),
+    audio: [1, 2, 3, 4].map(i => `ext:原神/audio/flins/skill/sst_moke${i}.ogg`),
     charlotte: true,
   },
-  sst_zhangdeng_use_voice: { audio: "ext:原神/audio/flins/skill:2", charlotte: true },
+  sst_zhangdeng_use_voice: { audio: "ext:原神/audio/flins/skill:2:ogg", charlotte: true },
 };

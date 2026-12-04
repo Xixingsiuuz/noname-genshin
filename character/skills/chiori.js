@@ -16,9 +16,32 @@ const lostSleeves = (event, player) => {
   return (loss?.ss || []).filter(card => loss.gaintag_map?.[card.cardid]?.includes(tag));
 };
 
+// 只调整 AI，不限制玩家操作。按实体素材计算，转化牌不能绕过留袖判断。
+function spendsLastSuit(player, card) {
+  const hand = player.getCards("h"), used = hand.includes(card) ? [card] : (card.cards || []);
+  const held = sleeves(player).map(item => get.suit(item, false));
+  return used.some(item => hand.includes(item) && !held.includes(get.suit(item, player))
+    && !hand.some(other => !used.includes(other) && get.suit(other, player) === get.suit(item, player)));
+}
+function confidentFinish(player, card, target) {
+  // 不凭高伤害收益猜测斩杀：仅放行无手牌、无护甲的一血敌人，
+  // 且其他角色均无手牌可救援；最终仍由原生伤害收益检查防御技能。
+  return card.name === "sha" && target && target.isIn() && target.hp === 1
+    && !target.hujia && !target.countCards("h") && get.attitude(player, target) < 0
+    && !game.hasPlayer(other => other !== player && other !== target && other.countCards("h") > 0)
+    && get.damageEffect(target, player, player, card.nature) > 0;
+}
+function reserveSleeve(player, card) {
+  if (player.isDying()) return false;
+  if (!spendsLastSuit(player, card)) return false;
+  // 普通低血量不等于濒死：桃、酒也能成为袖，之后合法使用时补牌。
+  if (get.tag(card, "draw") > 0) return false;
+  return true;
+}
+
 export default {
   sst_yuxiu: {
-    audio: "ext:原神/audio/chiori/skill:3",
+    audio: "ext:原神/audio/chiori/skill:3:ogg",
     trigger: { player: "phaseDiscardBegin" },
     popup: false,
     locked: false,
@@ -32,7 +55,10 @@ export default {
         "将花色各不相同的任意张手牌置于武将牌上，称为“袖”",
         (card, player) => !sleeves(player).some(other => get.suit(other, false) === get.suit(card, player))
           && !ui.selected.cards.some(other => get.suit(other, player) === get.suit(card, player))
-      ).set("complexCard", true).set("ai", card => 7 - get.value(card)).forResult();
+      ).set("complexCard", true).set("ai", card => {
+        // 袖仍可如手牌使用；高价值牌不应因此被拒绝，低价值素材同花色优先。
+        return 10 - Math.min(9, Math.max(0, get.value(card, player)));
+      }).forResult();
     },
     async content(event, trigger, player) {
       player.logSkill("sst_yuxiu");
@@ -50,11 +76,26 @@ export default {
       const cards = sleeves(player);
       if (cards.length) player.loseToDiscardpile(cards);
     },
+    mod: {
+      aiOrder(player, card, order) {
+        if (order <= 0) return;
+        if (reserveSleeve(player, card)) {
+          if (!game.hasPlayer(target => confidentFinish(player, card, target) && player.canUse(card, target))) return -1;
+        }
+        const materials = card.cards || [card];
+        if (materials.some(item => sleeves(player).includes(item))) return order + 2;
+      },
+    },
+    ai: {
+      effect: { player_use(card, player, target) {
+        if (reserveSleeve(player, card) && !confidentFinish(player, card, target)) return "zeroplayertarget";
+      } },
+    },
     // 袖位于特殊牌区（s），原版丈八蛇矛的 hs 选牌范围已包含袖。
     group: ["sst_yuxiu_gain", "sst_yuxiu_use"],
     subSkill: {
       use: {
-        audio: "ext:原神/audio/chiori/skill:3",
+        audio: "ext:原神/audio/chiori/skill:3:ogg",
         trigger: { player: ["useCard", "respond"] },
         forced: true,
         locked: false,
@@ -100,7 +141,7 @@ export default {
     },
   },
   sst_feiren: {
-    audio: "ext:原神/audio/chiori/skill:3",
+    audio: "ext:原神/audio/chiori/skill:3:ogg",
     trigger: { global: "phaseZhunbeiBegin" },
     round: 1,
     popup: false,

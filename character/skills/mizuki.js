@@ -9,10 +9,10 @@ function lastCard(target) {
 }
 
 export default {
-  sst_anshen_start_voice: { audio: "ext:原神/audio/mizuki/skill:2" },
-  sst_anshen_give_voice: { audio: "ext:原神/audio/mizuki/skill:2" },
-  sst_anshen_heal_voice: { audio: "ext:原神/audio/mizuki/skill:2" },
-  sst_chanyi_voice: { audio: "ext:原神/audio/mizuki/skill:2" },
+  sst_anshen_start_voice: { audio: "ext:原神/audio/mizuki/skill:2:ogg" },
+  sst_anshen_give_voice: { audio: "ext:原神/audio/mizuki/skill:2:ogg" },
+  sst_anshen_heal_voice: { audio: "ext:原神/audio/mizuki/skill:2:ogg" },
+  sst_chanyi_voice: { audio: "ext:原神/audio/mizuki/skill:2:ogg" },
 
   sst_anshen: {
     audio: false,

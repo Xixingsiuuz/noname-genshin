@@ -10,7 +10,7 @@ function consume(result, player) {
 export default {
   sst_kejuan: {
     locked: false, direct: true,
-    audio: "ext:原神/audio/keqing/skill:2",
+    audio: "ext:原神/audio/keqing/skill:2:ogg",
     trigger: { player: "phaseJieshuBegin" },
     filter: () => candidates().length > 0,
     async content(event, trigger, player) {
@@ -31,7 +31,7 @@ export default {
   },
   sst_leili: {
     locked: false,
-    audio: "ext:原神/audio/keqing/skill:2",
+    audio: "ext:原神/audio/keqing/skill:2:ogg",
     enable: ["chooseToUse", "chooseToRespond"],
     position: "he", selectCard: 1,
     filterCard: (card, player) => available(player) && player.getCards("he").includes(card) && equipment(card, player),
@@ -71,7 +71,7 @@ export default {
   },
   sst_yuheng: {
     locked: true, forced: true,
-    audio: "ext:原神/audio/keqing/skill:2",
+    audio: "ext:原神/audio/keqing/skill:2:ogg",
     trigger: { target: "useCardToTargeted" },
     filter: event => ["shunshou", "guohe"].includes(event.card.name),
     async content(event, trigger, player) { trigger.getParent().excluded.add(player); },

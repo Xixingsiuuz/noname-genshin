@@ -34,7 +34,7 @@ function recordable(event, player) {
 
 export default {
   sst_xiangchou: {
-    audio: "ext:原神/audio/columbina/skill:3",
+    audio: ["ext:原神/audio/columbina/skill/sst_xiangchou1.ogg", "ext:原神/audio/columbina/skill/sst_xiangchou2.ogg", "ext:原神/audio/columbina/skill/sst_xiangchou3.ogg"],
     enable: "phaseUse",
     usable: 1,
     locked: true,
@@ -140,12 +140,12 @@ export default {
       if (target.isIn() && dark.length) await target.addShownCards(dark, "visible_sst_xiayin");
     },
     subSkill: {
-      use: { audio: "ext:原神/audio/columbina/skill:2", charlotte: true },
-      flip: { audio: "ext:原神/audio/columbina/skill:2", charlotte: true },
+      use: { audio: ["ext:原神/audio/columbina/skill/sst_xiayin_use1.ogg", "ext:原神/audio/columbina/skill/sst_xiayin_use2.ogg"], charlotte: true },
+      flip: { audio: ["ext:原神/audio/columbina/skill/sst_xiayin_flip1.ogg", "ext:原神/audio/columbina/skill/sst_xiayin_flip2.ogg"], charlotte: true },
     },
   },
   sst_sulv: {
-    audio: "ext:原神/audio/columbina/skill:2",
+    audio: ["ext:原神/audio/columbina/skill/sst_sulv1.ogg", "ext:原神/audio/columbina/skill/sst_sulv2.ogg"],
     // 限定技发动后原生 awakenSkill 会禁用其 group；记录须独立常驻。
     init(player) { player.addSkill(["sst_sulv_record", "sst_sulv_refresh"]); },
     onremove(player) {

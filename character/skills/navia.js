@@ -20,10 +20,10 @@ function crystalCards(event, player) {
 }
 
 export default {
-  sst_cijue_start: { audio: "ext:原神/audio/navia/skill:5" },
+  sst_cijue_start: { audio: ["ext:原神/audio/navia/skill/sst_cijue_start1.mp3", "ext:原神/audio/navia/skill/sst_cijue_start2.mp3", "ext:原神/audio/navia/skill/sst_cijue_start3.mp3", "ext:原神/audio/navia/skill/sst_cijue_start4.ogg", "ext:原神/audio/navia/skill/sst_cijue_start5.ogg"] },
   sst_cijue_win: { audio: "ext:原神/audio/navia/skill:2" },
-  sst_xianjing_damage: { audio: "ext:原神/audio/navia/skill:3" },
-  sst_xianjing_other: { audio: "ext:原神/audio/navia/skill:3" },
+  sst_xianjing_damage: { audio: ["ext:原神/audio/navia/skill/sst_xianjing_damage1.ogg", "ext:原神/audio/navia/skill/sst_xianjing_damage2.ogg", "ext:原神/audio/navia/skill/sst_xianjing_damage3.ogg"] },
+  sst_xianjing_other: { audio: ["ext:原神/audio/navia/skill/sst_xianjing_other1.ogg", "ext:原神/audio/navia/skill/sst_xianjing_other2.ogg", "ext:原神/audio/navia/skill/sst_xianjing_other3.ogg"] },
   sst_cijue: {
     audio: false,
     trigger: { global: "damageBegin4" },

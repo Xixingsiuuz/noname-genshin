@@ -39,14 +39,14 @@ function canReplace(event, player, target) {
 }
 
 export default {
-  sst_huaqiu_start_voice: { audio: "ext:原神/audio/nahida/skill:2" },
-  sst_huaqiu_guard_voice: { audio: "ext:原神/audio/nahida/skill:2" },
-  sst_huaqiu_end_voice: { audio: "ext:原神/audio/nahida/skill:1" },
-  sst_wenshou_select_voice: { audio: "ext:原神/audio/nahida/skill:2" },
-  sst_wenshou_bless_voice: { audio: "ext:原神/audio/nahida/skill:2" },
-  sst_wenshou_punish_voice: { audio: "ext:原神/audio/nahida/skill:2" },
-  sst_wenshou_gain_voice: { audio: "ext:原神/audio/nahida/skill:2" },
-  sst_huanjing_voice: { audio: "ext:原神/audio/nahida/skill:3" },
+  sst_huaqiu_start_voice: { audio: "ext:原神/audio/nahida/skill:2:ogg" },
+  sst_huaqiu_guard_voice: { audio: "ext:原神/audio/nahida/skill:2:ogg" },
+  sst_huaqiu_end_voice: { audio: "ext:原神/audio/nahida/skill:1:ogg" },
+  sst_wenshou_select_voice: { audio: "ext:原神/audio/nahida/skill:2:ogg" },
+  sst_wenshou_bless_voice: { audio: "ext:原神/audio/nahida/skill:2:ogg" },
+  sst_wenshou_punish_voice: { audio: "ext:原神/audio/nahida/skill:2:ogg" },
+  sst_wenshou_gain_voice: { audio: "ext:原神/audio/nahida/skill:2:ogg" },
+  sst_huanjing_voice: { audio: "ext:原神/audio/nahida/skill:3:ogg" },
   sst_huaqiu: {
     audio: false,
     locked: true,

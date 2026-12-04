@@ -8,7 +8,7 @@ export function getYinyouCount(target) {
 
 export default {
   sst_yinyou: {
-    audio: "ext:原神/audio/venti/skill:3",
+    audio: ["ext:原神/audio/venti/skill/sst_yinyou1.ogg", "ext:原神/audio/venti/skill/sst_yinyou2.ogg", "ext:原神/audio/venti/skill/sst_yinyou3.ogg"],
     locked: false, direct: true,
     trigger: { global: "phaseJieshuBegin" },
     filter(event, player) {
@@ -43,7 +43,7 @@ export default {
     },
   },
   sst_qingzhan: {
-    audio: "ext:原神/audio/venti/skill:2",
+    audio: ["ext:原神/audio/venti/skill/sst_qingzhan1.ogg", "ext:原神/audio/venti/skill/sst_qingzhan2.ogg"],
     locked: false, direct: true,
     trigger: { player: "phaseZhunbeiBegin" },
     derivation: ["reluoying", "sst_jiushi"],
@@ -104,10 +104,10 @@ export default {
       if (!player.storage.sst_qingzhan_rewards.length) player.removeSkill("sst_qingzhan_expire");
     },
   },
-  sst_qingzhan_success: { audio: "ext:原神/audio/venti/skill:2" },
+  sst_qingzhan_success: { audio: ["ext:原神/audio/venti/skill/sst_qingzhan_success1.ogg", "ext:原神/audio/venti/skill/sst_qingzhan_success2.ogg"] },
   // 独立实现觉醒后的酒诗，不写入曹植的 storage.chengzhang，避免污染其他技能来源。
   sst_jiushi: {
-    audio: "ext:原神/audio/venti/skill:2", locked: false,
+    audio: ["ext:原神/audio/venti/skill/sst_jiushi1.ogg", "ext:原神/audio/venti/skill/sst_jiushi2.ogg"], locked: false,
     group: ["sst_jiushi_use", "sst_jiushi_hurt", "sst_jiushi_gain"],
     subfrequent: [],
   },
@@ -159,5 +159,5 @@ export default {
       if (result.bool && target.isIn() && result.targets[0].isIn()) game.swapSeat(target, result.targets[0]);
     },
   },
-  sst_songshi_voice: { audio: "ext:原神/audio/venti/skill:3" },
+  sst_songshi_voice: { audio: ["ext:原神/audio/venti/skill/sst_songshi_voice1.ogg", "ext:原神/audio/venti/skill/sst_songshi_voice2.mp3", "ext:原神/audio/venti/skill/sst_songshi_voice3.mp3"] },
 };

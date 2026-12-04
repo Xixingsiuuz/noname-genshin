@@ -6,9 +6,9 @@ function clubs(player, cards) {
   return (cards || []).filter(card => lost.includes(card) && get.suit(card) === "club");
 }
 export default {
-  sst_jilv_give_voice: { audio: [1,2,3].map(i => `ext:原神/audio/kazuha/skill/sst_jilv_give${i}.mp3`) },
+  sst_jilv_give_voice: { audio: [1,2,3].map(i => `ext:原神/audio/kazuha/skill/sst_jilv_give${i}.ogg`) },
   sst_jilv: {
-    audio: "ext:原神/audio/kazuha/skill:3",
+    audio: "ext:原神/audio/kazuha/skill:3:ogg",
     locked: true, forced: true,
     // loseEnd 已有实际失牌快照，且早于交牌所用的 loseAfter。
     trigger: { player: ["damageEnd", "loseEnd"] },
@@ -46,7 +46,7 @@ export default {
     },
   },
   sst_zhenxiu: {
-    audio: "ext:原神/audio/kazuha/skill:2",
+    audio: "ext:原神/audio/kazuha/skill:2:ogg",
     trigger: { player: "phaseJieshuBegin" }, forced: true, locked: false,
     juexingji: true, skillAnimation: true, derivation: ["sst_huanlei"],
     filter: (event, player) => !player.storage.sst_zhenxiu && player.countMark("sst_jilv") === 3,
@@ -59,7 +59,7 @@ export default {
     },
   },
   sst_huanlei: {
-    audio: "ext:原神/audio/kazuha/skill:3",
+    audio: "ext:原神/audio/kazuha/skill:3:ogg",
     trigger: { global: "damageBegin4" }, locked: false,
     filter: (event, player) => event.num > 0 && player.countMark("sst_jilv") > 0 && !player.getHistory("useSkill", evt => evt.skill === "sst_huanlei").length,
     prompt: "是否发动【焕雷】移除所有“枫”并防止此伤害？", prompt2: false,

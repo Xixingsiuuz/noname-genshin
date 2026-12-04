@@ -51,7 +51,7 @@ export default {
     },
     subSkill: {
       backup: {
-        audio: "ext:原神/audio/skirk/skill:3",
+        audio: "ext:原神/audio/skirk/skill:3:ogg",
         sourceSkill: "sst_jianliu",
         position: "h",
         selectCard: 1,
@@ -66,7 +66,7 @@ export default {
     },
   },
   sst_guiji: {
-    audio: "ext:原神/audio/skirk/skill:2",
+    audio: "ext:原神/audio/skirk/skill:2:ogg",
     trigger: { player: "useCardToPlayered" },
     filter(event, player) {
       return (!player.storage.sst_xingmie || _status.currentPhase === player)
@@ -84,7 +84,19 @@ export default {
         .set("prompt2", false).set("ai", button => {
           const value = get.value(button.link, target);
           // 优先移除敌人的闪、护甲等防御资源；友方则尽量减轻临时扣牌损失。
-          return get.attitude(player, target) < 0 ? value : -value;
+          const hostile = get.attitude(player, target) < 0;
+          const activeArmor = button.link === target.getEquip(2)
+            && !target.hasSkillTag("unequip2")
+            && !player.hasSkillTag("unequip", false, { name: "sha", target, card: trigger.card });
+          if (activeArmor) {
+            const vine = button.link.name === "tengjia";
+            // 保留当前普通杀的命中机会，优先级高于静态牌值。
+            if (vine && !game.hasNature(trigger.card)) return hostile ? 100 + value : -100 - value;
+            // 火杀可利用藤甲增伤；雷杀不受藤甲阻挡，均不追加防具奖励。
+            // 其余有效防具沿用原生破军的加权，仅影响敌方选牌。
+            if (hostile && !vine) return 2 * (value + 3);
+          }
+          return hostile ? value : -value;
         }).forResult();
       const cards = result.cards?.filter(card => target.getCards("hej").includes(card));
       if (!target.isIn() || !cards?.length) return;
@@ -106,15 +118,15 @@ export default {
         if (target.countCards("hej")) return [1, get.attitude(player, target) < 0 ? 0.6 : -0.6];
       } },
     },
-    subSkill: { capture: { audio: "ext:原神/audio/skirk/skill:2" } },
+    subSkill: { capture: { audio: "ext:原神/audio/skirk/skill:2:ogg" } },
   },
   sst_guiji_store: {
     audio: false, charlotte: true, forced: true, popup: false,
     trigger: { player: "damageAfter", global: "phaseAfter" },
     filter(event, player) { return (event.name !== "damage" || event.num > 0) && player.getExpansions("sst_guiji_store").length > 0; },
     async content(event, trigger, player) {
-      // 牌面写的是武将牌上的牌，包含同一角色的其他扩展牌。
-      const cards = player.getExpansions();
+      // 仅处理归寂放置的牌，不操作其他技能的扩展牌。
+      const cards = player.getExpansions("sst_guiji_store");
       if (cards.length) {
         if (trigger.name === "damage" || !player.isIn()) {
           if (trigger.name === "damage") {
@@ -151,7 +163,7 @@ export default {
     intro: { content: "非锁定技失效，直到当前回合结束。" },
   },
   sst_xingmie: {
-    audio: "ext:原神/audio/skirk/skill:3",
+    audio: "ext:原神/audio/skirk/skill:3:ogg",
     trigger: { player: "phaseZhunbeiBegin" },
     limited: true,
     skillAnimation: true,

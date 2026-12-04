@@ -2,7 +2,7 @@ import { game, get, lib, ui } from "../../../../noname.js";
 
 export default {
   sst_tiaoshuang: {
-    audio: "ext:原神/audio/escoffier/skill:3",
+    audio: ["ext:原神/audio/escoffier/skill/sst_tiaoshuang1.ogg", "ext:原神/audio/escoffier/skill/sst_tiaoshuang2.ogg", "ext:原神/audio/escoffier/skill/sst_tiaoshuang3.ogg"],
     trigger: { player: "phaseUseBegin" },
     direct: true,
     filter(event, player) {
@@ -52,7 +52,7 @@ export default {
     },
   },
   sst_xianggao: {
-    audio: "ext:原神/audio/escoffier/skill:3",
+    audio: ["ext:原神/audio/escoffier/skill/sst_xianggao1.ogg", "ext:原神/audio/escoffier/skill/sst_xianggao2.ogg", "ext:原神/audio/escoffier/skill/sst_xianggao3.ogg"],
     trigger: { global: "phaseJieshuBegin" },
     forced: true,
     filter(event, player) {
@@ -70,6 +70,6 @@ export default {
     },
   },
   sst_tiaoshuang_chengshi: {
-    audio: "ext:原神/audio/escoffier/skill:4",
+    audio: ["ext:原神/audio/escoffier/skill/sst_tiaoshuang_chengshi1.ogg", "ext:原神/audio/escoffier/skill/sst_tiaoshuang_chengshi2.ogg", "ext:原神/audio/escoffier/skill/sst_tiaoshuang_chengshi3.ogg", "ext:原神/audio/escoffier/skill/sst_tiaoshuang_chengshi4.mp3"],
   },
 };

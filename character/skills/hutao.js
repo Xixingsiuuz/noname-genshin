@@ -150,7 +150,7 @@ export default {
     async content(event, trigger) { trigger.num++; },
   },
   ...Object.fromEntries(["intro", "sun", "morning", "name", "hilichurl", "ningguang"].map(id =>
-    [`sst_qiyun_${id}`, { audio: voicePath + "true", charlotte: true }])),
-  ...Object.fromEntries([1, 2, 3].map(n => [`sst_wangsheng_customer${n}`, { audio: voicePath + "true", charlotte: true }])),
-  sst_youdie_burst: { audio: voicePath + "3", charlotte: true },
+    [`sst_qiyun_${id}`, { audio: `ext:原神/audio/hutao/skill/sst_qiyun_${id}.${id === "hilichurl" ? "mp3" : "ogg"}`, charlotte: true }])),
+  ...Object.fromEntries([1, 2, 3].map(n => [`sst_wangsheng_customer${n}`, { audio: voicePath + "true:ogg", charlotte: true }])),
+  sst_youdie_burst: { audio: voicePath + "3:ogg", charlotte: true },
 };

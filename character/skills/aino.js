@@ -36,42 +36,67 @@ function preferredCost(player) {
   return count;
 }
 
-function discardedEquips(event) {
-  if (event.position === ui.discardPile && event.es) {
-    return event.es.filter(inDiscardPile);
+// getGlobalHistory reads the current turn, not all previous turns.
+function roundDiscardedEquips(player) {
+  const cards = new Set();
+  for (const move of game.getGlobalHistory("cardMove")) {
+    if (move.name !== "cardsDiscard" && move.position !== ui.discardPile) continue;
+    for (const card of move.cards || move.cards2 || []) {
+      if (inDiscardPile(card) && get.type(card, null, false) === "equip" && player.hasUseTarget(card)) cards.add(card);
+    }
   }
-  if (event.name === "loseAsync") {
-    return game.filterPlayer().flatMap(player => {
-      const loss = event.getl(player);
-      return (loss?.es || []).filter(inDiscardPile);
-    });
-  }
-  return [];
+  return [...cards];
 }
 
 export default {
   sst_miaoxie: {
-    trigger: { global: ["loseAfter", "loseAsyncAfter"] },
-    forced: true,
+    audio: "ext:原神/audio/aino/skill:2:ogg",
+    trigger: { player: "phaseUseEnd" },
+    direct: true,
     locked: false,
-    filter: event => discardedEquips(event).length > 0,
+    filter: (event, player) => roundDiscardedEquips(player).length > 0,
     async content(event, trigger, player) {
-      await player.draw(discardedEquips(trigger).length);
+      const cards = roundDiscardedEquips(player);
+      if (!cards.length) return;
+      const choice = await player.chooseButton(["妙械：使用任意张装备牌", [cards, "card"]], [1, Infinity])
+        .set("manualConfirm", true).set("fanPairedConfirm", true)
+        .set("filterButton", button => inDiscardPile(button.link) && player.hasUseTarget(button.link))
+        .set("ai", button => {
+          if (ui.selected.buttons.some(other => get.subtype(other.link) === get.subtype(button.link))) return 0;
+          return player.getUseValue(button.link);
+        }).forResult();
+      if (!choice.bool || !choice.links?.length) return;
+      player.logSkill("sst_miaoxie");
+      // Native chooseButton preserves click order; never sort this queue by subtype or seat.
+      for (const card of [...new Set(choice.links)]) {
+        if (!player.isIn()) break;
+        if (!cards.includes(card) || !inDiscardPile(card) || !player.hasUseTarget(card)) continue;
+        // Same direct physical-card use as native Yang Hu's rongbei, with no gain/hand step.
+        await player.chooseUseTarget({ card, forced: true, nopopup: true });
+      }
     },
   },
   sst_chongya: {
+    audio: "ext:原神/audio/aino/skill:6:ogg",
     locked: true,
     trigger: { player: "phaseZhunbeiBegin" },
     forced: true,
-    filter: (event, player) => !fieldDuck() && canReceiveDuck(player, { name: duck }, false),
+    filter: (event, player) => !fieldDuck() && canReceiveDuck(player, { name: duck }, true) && player.hasUseTarget({ name: duck }),
     async content(event, trigger, player) {
-      if (!fieldDuck() && canReceiveDuck(player, { name: duck }, false)) {
-        await player.equip(game.createCard(duck, "spade", 5));
+      if (!fieldDuck() && canReceiveDuck(player, { name: duck }, true) && player.hasUseTarget({ name: duck })) {
+        const card = game.createCard(duck, "spade", 5);
+        card.sst_duck_creatingUse = true;
+        try {
+          await player.chooseUseTarget({ card, forced: true, nopopup: true });
+        } finally {
+          delete card.sst_duck_creatingUse;
+        }
       }
     },
     group: "sst_chongya_move",
     subSkill: {
       move: {
+        audio: "sst_chongya",
         locked: true,
         enable: "phaseUse",
         usable: 1,
@@ -82,7 +107,23 @@ export default {
         manualConfirm: true,
         fanPairedConfirm: true,
         complexSelect: true,
-        selectCard: [0, Infinity],
+        selectCard() {
+          const target = ui.selected.targets[0];
+          const event = _status.event;
+          if (!target && event.isMine?.()) {
+            for (const card of ui.selected.cards.splice(0)) {
+              card.classList.remove("selected");
+              card.updateTransform?.();
+            }
+          }
+          const text = target
+            ? "请选择弃置的牌：" + ui.selected.cards.length + "/" + cost(event.player, target)
+            : "冲鸭：请选择一名其他角色";
+          const label = event.skillDialog?.querySelector?.(".fan-chongya-prompt");
+          if (label) label.textContent = text;
+          // The native AI chooses cards before targets; retain its joint selection.
+          return [0, target ? cost(event.player, target) : Infinity];
+        },
         selectTarget: [0, 1],
         filter(event, player) {
           const holder = fieldDuck();
@@ -91,7 +132,7 @@ export default {
         },
         filterCard(card, player) {
           const target = ui.selected.targets[0];
-          return card.name !== duck && canPay(card, player)
+          return (!(_status.event.isMine?.()) || !!target) && card.name !== duck && canPay(card, player)
             && (!target || ui.selected.cards.length < cost(player, target));
         },
         filterTarget(card, player, target) {
@@ -104,7 +145,8 @@ export default {
           return ui.selected.targets.length === 1
             && ui.selected.cards.length === cost(_status.event.player, ui.selected.targets[0]);
         },
-        prompt: "冲鸭：选择转移装备的目标角色并弃置等同于距离的牌",
+        prompt: '<span class="fan-chongya-prompt">冲鸭：请选择一名其他角色</span>',
+        prompt2: false,
         async content(event, trigger, player) {
           const { target, cards } = event;
           const holder = fieldDuck();

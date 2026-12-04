@@ -4,7 +4,7 @@ const converted = card => ["shan", "tao", "jiu"].includes(card.name);
 
 export default {
   sst_chiyi: {
-    audio: "ext:原神/audio/arlecchino/skill:2",
+    audio: "ext:原神/audio/arlecchino/skill:2:ogg",
     logAudio: () => false,
     locked: true,
     forced: true,
@@ -234,14 +234,14 @@ export default {
       },
     },
   },
-  sst_luhuo_start: { audio: "ext:原神/audio/arlecchino/skill:3" },
-  sst_luhuo_draw: { audio: "ext:原神/audio/arlecchino/skill:2" },
-  sst_luhuo_attack: { audio: "ext:原神/audio/arlecchino/skill:2" },
-  sst_ruyue_rise: { audio: "ext:原神/audio/arlecchino/skill:2" },
-  sst_ruyue_fall: { audio: "ext:原神/audio/arlecchino/skill:2" },
+  sst_luhuo_start: { audio: "ext:原神/audio/arlecchino/skill:3:ogg" },
+  sst_luhuo_draw: { audio: "ext:原神/audio/arlecchino/skill:2:ogg" },
+  sst_luhuo_attack: { audio: "ext:原神/audio/arlecchino/skill:2:ogg" },
+  sst_ruyue_rise: { audio: "ext:原神/audio/arlecchino/skill:2:ogg" },
+  sst_ruyue_fall: { audio: "ext:原神/audio/arlecchino/skill:2:ogg" },
   sst_ruyue_convert_voice: {
     charlotte: true, locked: false, forced: true, popup: false,
-    audio: "ext:原神/audio/arlecchino/skill:3",
+    audio: "ext:原神/audio/arlecchino/skill:3:ogg",
     trigger: { player: "useCard" },
     filter(event) {
       return event.card.name === "sha" && get.nature(event.card) === "fire" &&

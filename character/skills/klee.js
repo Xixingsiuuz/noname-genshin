@@ -42,7 +42,7 @@ function redirectValue(trigger, owner, target) {
 }
 
 export default {
-  sst_huohua_blast: { audio: "ext:原神/audio/klee/skill:3" },
+  sst_huohua_blast: { audio: ["ext:原神/audio/klee/skill/sst_huohua_blast1.ogg", "ext:原神/audio/klee/skill/sst_huohua_blast2.ogg", "ext:原神/audio/klee/skill/sst_huohua_blast3.mp3"] },
   sst_huohua: {
     locked: true, forced: true, popup: false, logAudio: () => false,
     audio: "sst_huohua_blast",
@@ -76,7 +76,7 @@ export default {
   },
   sst_taopao: {
     locked: false, direct: true, logAudio: () => false,
-    audio: "ext:原神/audio/klee/skill:3",
+    audio: ["ext:原神/audio/klee/skill/sst_taopao1.ogg", "ext:原神/audio/klee/skill/sst_taopao2.ogg", "ext:原神/audio/klee/skill/sst_taopao3.ogg"],
     trigger: { target: "useCardToTarget" },
     filter(event, player) {
       return event.card.name === "sha" && event.player !== player && player.countDiscardableCards(player, "he") > 0

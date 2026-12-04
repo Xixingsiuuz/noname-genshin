@@ -6,7 +6,7 @@ const phaseOf = () => _status.event.getParent("phaseUse");
 
 export default {
   sst_dianyu: {
-    audio: "ext:原神/audio/wriothesley/skill:2",
+    audio: "ext:原神/audio/wriothesley/skill:2:ogg",
     enable: "phaseUse",
     locked: false,
     filter(event, player) {
@@ -61,8 +61,8 @@ export default {
     },
     ai: { order: 9, result: { target: -1, player(player, target) { return harmed(target, player) ? 0.5 : 0; } } },
     subSkill: {
-      end_voice: { audio: "ext:原神/audio/wriothesley/skill:2" },
-      gain_voice: { audio: "ext:原神/audio/wriothesley/skill:2" },
+      end_voice: { audio: "ext:原神/audio/wriothesley/skill:2:ogg" },
+      gain_voice: { audio: "ext:原神/audio/wriothesley/skill:2:ogg" },
       seal: { inherit: "fengyin", charlotte: true },
       hand: {
         charlotte: true, onremove: true, marktext: "狱",

@@ -1,0 +1,30 @@
+{
+  "anemo": {
+    "source": "https://genshin-impact.fandom.com/wiki/File:Element_Anemo.png",
+    "url": "https://static.wikia.nocookie.net/gensin-impact/images/a/a4/Element_Anemo.png/revision/latest?format=original"
+  },
+  "geo": {
+    "source": "https://genshin-impact.fandom.com/wiki/File:Element_Geo.png",
+    "url": "https://static.wikia.nocookie.net/gensin-impact/images/4/4a/Element_Geo.png/revision/latest?format=original"
+  },
+  "electro": {
+    "source": "https://genshin-impact.fandom.com/wiki/File:Element_Electro.png",
+    "url": "https://static.wikia.nocookie.net/gensin-impact/images/7/73/Element_Electro.png/revision/latest?format=original"
+  },
+  "dendro": {
+    "source": "https://genshin-impact.fandom.com/wiki/File:Element_Dendro.png",
+    "url": "https://static.wikia.nocookie.net/gensin-impact/images/f/f4/Element_Dendro.png/revision/latest?format=original"
+  },
+  "hydro": {
+    "source": "https://genshin-impact.fandom.com/wiki/File:Element_Hydro.png",
+    "url": "https://static.wikia.nocookie.net/gensin-impact/images/3/35/Element_Hydro.png/revision/latest?format=original"
+  },
+  "pyro": {
+    "source": "https://genshin-impact.fandom.com/wiki/File:Element_Pyro.png",
+    "url": "https://static.wikia.nocookie.net/gensin-impact/images/e/e8/Element_Pyro.png/revision/latest?format=original"
+  },
+  "cryo": {
+    "source": "https://genshin-impact.fandom.com/wiki/File:Element_Cryo.png",
+    "url": "https://static.wikia.nocookie.net/gensin-impact/images/8/88/Element_Cryo.png/revision/latest?format=original"
+  }
+}

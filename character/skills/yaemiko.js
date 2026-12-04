@@ -1,11 +1,11 @@
 import { lib, game, get, ui, _status } from "../../../../noname.js";
 
 export default {
-  sst_tianhu_yang_voice: { audio: "ext:原神/audio/yaemiko/skill:2" },
-  sst_tianhu_yin_voice: { audio: "ext:原神/audio/yaemiko/skill:2" },
-  sst_yingxiang_voice: { audio: "ext:原神/audio/yaemiko/skill:3" },
-  sst_mingshen_voice: { audio: "ext:原神/audio/yaemiko/skill:2" },
-  sst_mingshen_easter_voice: { audio: "ext:原神/audio/yaemiko/skill:true" },
+  sst_tianhu_yang_voice: { audio: "ext:原神/audio/yaemiko/skill:2:ogg" },
+  sst_tianhu_yin_voice: { audio: "ext:原神/audio/yaemiko/skill:2:ogg" },
+  sst_yingxiang_voice: { audio: "ext:原神/audio/yaemiko/skill:3:ogg" },
+  sst_mingshen_voice: { audio: "ext:原神/audio/yaemiko/skill:2:ogg" },
+  sst_mingshen_easter_voice: { audio: "ext:原神/audio/yaemiko/skill:true:ogg" },
 
   sst_tianhu: {
     audio: false,

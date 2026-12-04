@@ -40,13 +40,13 @@ async function selectValue(p,i){
  return values[i][r.index];
 }
 export default {
- sst_xigou_number:{audio:"ext:原神/audio/sandrone/skill:true"},
- sst_xigou_suit:{audio:"ext:原神/audio/sandrone/skill:true"},
- sst_xigou_type:{audio:"ext:原神/audio/sandrone/skill:true"},
- sst_xigou_view:{audio:"ext:原神/audio/sandrone/skill:true"},
- sst_wanli_choice:{audio:"ext:原神/audio/sandrone/skill:3"},
- sst_wanli_beishui:{audio:"ext:原神/audio/sandrone/skill:3"},
- sst_yaoyue_voice:{audio:"ext:原神/audio/sandrone/skill:2"},
+ sst_xigou_number:{audio:"ext:原神/audio/sandrone/skill:true:ogg"},
+ sst_xigou_suit:{audio:"ext:原神/audio/sandrone/skill:true:ogg"},
+ sst_xigou_type:{audio:"ext:原神/audio/sandrone/skill:true:ogg"},
+ sst_xigou_view:{audio:"ext:原神/audio/sandrone/skill:true:ogg"},
+ sst_wanli_choice:{audio:"ext:原神/audio/sandrone/skill:3:ogg"},
+ sst_wanli_beishui:{audio:"ext:原神/audio/sandrone/skill:3:ogg"},
+ sst_yaoyue_voice:{audio:"ext:原神/audio/sandrone/skill:2:ogg"},
  sst_xigou:{audio:false,locked:true,forced:true,trigger:{player:["useCard","respond"]},
  filter:e=>!!e.card&&!get.is.virtualCard(e.card)&&!get.is.convertedCard(e.card),
  async content(e,t,p){await record(p,value(t.card,state(p).length));},

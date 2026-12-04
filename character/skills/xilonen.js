@@ -19,7 +19,7 @@ function rank(skill, target) {
 
 export default {
   sst_duanyin: {
-    audio: "ext:原神/audio/xilonen/skill:3",
+    audio: "ext:原神/audio/xilonen/skill:3:ogg",
     logAudio: () => false,
     enable: "phaseUse",
     usable: 1,
@@ -105,8 +105,8 @@ export default {
     },
     ai: { order: 5, check: card => 5 - get.value(card), result: { target: 2 } },
   },
-  sst_duanyin_yin_voice: { audio: "ext:原神/audio/xilonen/skill:2" },
-  sst_duanyin_change_voice: { audio: "ext:原神/audio/xilonen/skill:2" },
+  sst_duanyin_yin_voice: { audio: "ext:原神/audio/xilonen/skill:2:ogg" },
+  sst_duanyin_change_voice: { audio: "ext:原神/audio/xilonen/skill:2:ogg" },
   sst_duanyin_draw: {
     charlotte: true, marktext: "音", intro: { content: "摸牌阶段摸牌数+#" },
     trigger: { player: "phaseDrawBegin2" }, forced: true,
@@ -124,7 +124,7 @@ export default {
     async content(event, trigger, player) { if (player.isIn() && player.hp > 0) await player.recover(player.countMark("sst_duanyin_rescue")); },
   },
   sst_zhuhun: {
-    audio: "ext:原神/audio/xilonen/skill:3",
+    audio: "ext:原神/audio/xilonen/skill:3:ogg",
     limited: true, skillAnimation: true, animationColor: "orange",
     trigger: { player: "dying" }, direct: true, locked: false,
     filter(event, player) { return !player.storage.sst_zhuhun && pool().length > 0; },

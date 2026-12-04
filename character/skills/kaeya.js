@@ -1,5 +1,7 @@
 import { game, get, lib } from "../../../../noname.js";
 
+// Private, per-gain context: never publish the secret on a card, player storage or video.
+const cangfengGains = new WeakMap();
 const ordering = card => get.position(card, true) === "o";
 export function cangfengAttacks() {
   if (!lib.inpile.includes("sha")) return [];
@@ -27,7 +29,7 @@ export function cangfengTakeScore(cards, target, owner) {
 
 export default {
   sst_lengren: {
-    audio: false, locked: false, direct: true,
+    audio: "ext:原神/audio/kaeya/skill:3:ogg", locked: false, direct: true,
     trigger: {source: "damageBegin2"},
     filter(event, player) {
       return event.num > 0 && event.card?.name === "sha" && event.player.isIn()
@@ -48,14 +50,18 @@ export default {
       if (card.name === "sha" && target && target.countDiscardableCards(player, "he")) return [1, 0, 1, -Math.min(2, target.countCards("he"))];
     }} },
   },
+  sst_cangfeng_start_voice: {audio: "ext:原神/audio/kaeya/skill:3:ogg"},
+  sst_cangfeng_sha_voice: {audio: "ext:原神/audio/kaeya/skill:3:ogg"},
   sst_cangfeng: {
     audio: false, locked: false, enable: "phaseUse", usable: 1,
+    group: "sst_cangfeng_trap",
     manualConfirm: true, fanPairedConfirm: true,
     notarget: true,
     prompt: "藏锋：亮出牌堆顶四张牌并秘密选择一张",
     prompt2: false,
     async content(event, trigger, player) {
       if (!player.isIn()) return;
+      game.trySkillAudio("sst_cangfeng_start_voice", player, true);
       const cards = get.cards(4);
       await game.cardsGotoOrdering(cards);
       try {
@@ -98,27 +104,15 @@ export default {
         if (!result.bool || !chosen?.length || new Set(chosen).size !== chosen.length
           || !chosen.every(card => available.includes(card) && ordering(card)) || !target.isIn() || !player.isIn()) return;
         const gain = target.gain(chosen, "gain2");
-        await gain;
-        // Gain triggers may move cards away. The actual gain snapshot determines the hit.
-        const gained = gain.getg(target).filter(card => chosen.includes(card));
-        const hit = gained.includes(secret);
+        cangfengGains.set(gain, {owner: player, target, secret, chosen, handled: false});
+        try {
+          // The grouped gainAfter trigger resolves inside gain, in native seat order.
+          await gain;
+        } finally {
+          cangfengGains.delete(gain);
+        }
         const rest = cards.filter(card => !chosen.includes(card) && ordering(card));
         if (player.isIn() && rest.length) await player.gain(rest, "gain2");
-        if (!hit || !target.isIn()) return;
-        const discard = gained.filter(card => target.getCards("h").includes(card));
-        if (discard.length) await target.discard(discard);
-        if (!player.isIn() || !target.isIn()) return;
-        const attacks = cangfengAttacks();
-        if (!attacks.some(card => player.canUse(card, target, false, false))) return;
-        const answer = await player.chooseButton(["藏锋：选择杀的属性", [attacks.map(card => ["基本", "", "sha", card.nature]), "vcard"]], true)
-          .set("manualConfirm", true)
-          .set("filterButton", button => player.canUse({name: "sha", nature: button.link[3], isCard: true}, target, false, false))
-          .set("ai", button => get.effect(target, {name: "sha", nature: button.link[3], isCard: true}, player, player)).forResult();
-        const nature = answer.links?.[0]?.[3];
-        const attack = attacks.find(card => card.nature === nature);
-        if (answer.bool && attack && player.isIn() && target.isIn() && player.canUse(attack, target, false, false)) {
-          await player.useCard(attack, target, false);
-        }
       } finally {
         const left = cards.filter(ordering);
         if (left.length) await game.cardsDiscard(left);
@@ -128,5 +122,39 @@ export default {
       const attack = cangfengAttacks();
       return attack.length ? Math.min(0, ...attack.map(card => get.effect(target, card, player, target))) * .3 : 0;
     }}},
+  },
+  sst_cangfeng_trap: {
+    audio: false, locked: false, forced: true, popup: false,
+    sourceSkill: "sst_cangfeng",
+    trigger: {global: "gainAfter"},
+    filter(event, player) {
+      const pending = cangfengGains.get(event);
+      return !!pending && pending.owner === player && !pending.handled
+        && pending.target.isIn() && event.getg(pending.target).includes(pending.secret);
+    },
+    async content(event, trigger, player) {
+      const pending = cangfengGains.get(trigger);
+      if (!pending || pending.owner !== player || pending.handled) return;
+      const {target, chosen, secret} = pending;
+      const gained = trigger.getg(target).filter(card => chosen.includes(card));
+      if (!gained.includes(secret)) return;
+      pending.handled = true;
+      if (!target.isIn()) return;
+      const discard = gained.filter(card => target.getCards("h").includes(card));
+      if (discard.length) await target.discard(discard);
+      if (!player.isIn() || !target.isIn()) return;
+      const attacks = cangfengAttacks();
+      if (!attacks.some(card => player.canUse(card, target, false, false))) return;
+      const answer = await player.chooseButton(["藏锋：选择杀的属性", [attacks.map(card => ["基本", "", "sha", card.nature]), "vcard"]], true)
+        .set("manualConfirm", true)
+        .set("filterButton", button => player.canUse({name: "sha", nature: button.link[3], isCard: true}, target, false, false))
+        .set("ai", button => get.effect(target, {name: "sha", nature: button.link[3], isCard: true}, player, player)).forResult();
+      const nature = answer.links?.[0]?.[3];
+      const attack = attacks.find(card => card.nature === nature);
+      if (answer.bool && attack && player.isIn() && target.isIn() && player.canUse(attack, target, false, false)) {
+        game.trySkillAudio("sst_cangfeng_sha_voice", player, true);
+        await player.useCard(attack, target, false);
+      }
+    },
   },
 };

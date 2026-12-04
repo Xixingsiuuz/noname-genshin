@@ -1,44 +1,37 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
-let count=4,shots=[],audio=0,refill=0;
-const p={storage:{},isIn:()=>true,countCharge:max=>max?4-count:count,removeCharge:n=>count-=n,canUse:(card,t,d)=>{assert.equal(d,false);return t.legal;},useCard(card,t,add){assert.equal(card.nature,'fire');assert.equal(add,false);shots.push(t.id);if(refill-->0)count++;return Promise.resolve();}};
+let count=4,audio=[],shots=[],quota=1;
+const p={storage:{},isIn:()=>true,countCharge:max=>max?4-count:count,removeCharge:n=>count-=n,addCharge:n=>count=Math.min(4,count+n),canUse:(card,t,d)=>{assert.equal(d,false);return t.legal;},useCard(card,targets,add){assert.equal(card.nature,'fire');assert.equal(add,false);shots.push([...targets]);return Promise.resolve();}};
 const a={id:'a',legal:true,isIn:()=>true},b={id:'b',legal:false,isIn:()=>true},c={id:'c',legal:true,isIn:()=>true};
-const seats=[p,a,b,c];for(let i=0;i<4;i++){seats[i].next=seats[(i+1)%4];seats[i].previous=seats[(i+3)%4];}
-const context={game:{roundNumber:1,trySkillAudio(){audio++;}},get:{effect:t=>t===a?1:-1},lib:{},ui:{selected:{targets:[]}},_status:{}};vm.createContext(context);
-vm.runInContext(fs.readFileSync('character/skills/xiangling.js','utf8').replace(/^import .*;\r?\n/,'').replace('export function','function').replace('export default','globalThis.skills='),context);
-const skill=context.skills.sst_baiwei_pyronado;
-assert(skill.filter({},p));await skill.chooseButton.backup(['next']).content({},null,p);assert.deepEqual(shots,['a','c','a','c']);assert.equal(count,0);assert.equal(audio,1);
-count=4;shots=[];refill=2;await skill.chooseButton.backup(['previous']).content({},null,p);assert.deepEqual(shots,['c','a','c','a','c','a']);assert.equal(audio,2);
-a.legal=false;c.legal=false;count=4;shots=[];await skill.chooseButton.backup(['next']).content({},null,p);assert.equal(shots.length,0);assert.equal(count,4);
-console.log('Xiangling simulation: wrap, both directions, illegal/self skip, exhaustion, damage-time refill, no legal target and single activation audio passed');
-
-// Native useSkill animates the generated backup ID, not only its source skill.
-const translations={nativeGet:{},lib:{translate:{}}};
-vm.createContext(translations);
-vm.runInContext(fs.readFileSync('character/translate.js','utf8')
-  .replace(/^import .*;\r?\n/,'')
-  .replace('export const characterTranslate','const characterTranslate')
-  .replace('export function createSkillTranslate','function createSkillTranslate')
-  +'\nglobalThis.skillTranslations=createSkillTranslate();',translations);
-for(const [id,name] of [['sst_baiwei_feast','百味①'],['sst_baiwei_pyronado','百味②'],['sst_baiwei_pyronado_backup','百味②']]){
-  assert.equal(translations.skillTranslations[id],name,`native activation popup: ${id}`);
+Array.prototype.sortBySeat=function(){return this.sort((x,y)=>x.id.localeCompare(y.id))};
+const context=vm.createContext({game:{roundNumber:1,hasPlayer(fn){assert.equal(typeof fn,'function');return [a,b,c].some(fn)},trySkillAudio(id){audio.push(id)}},get:{effect:(t,card,owner,viewer)=>t===a?3:-3,value:()=>2,suit:card=>card.suit},lib:{filter:{cardDiscardable:()=>true}},ui:{selected:{targets:[]}},_status:{event:{player:p}}});
+vm.runInContext('Array.prototype.sortBySeat=function(){return this.sort((x,y)=>x.id.localeCompare(y.id))};'+fs.readFileSync('character/skills/xiangling.js','utf8').replace(/^import .*;\r?\n/,'').replace('export default','globalThis.skills='),context);
+const s=context.skills,fire=s.sst_xuanhuo_fire;
+assert.equal(s.sst_xuanhuo.chargeSkill,4);assert.equal(fire.usable,undefined);
+for(const auto of [true,false]){
+ count=3;assert.equal(fire.filter({},p),false);context.ui.selected.targets=[a];assert.equal(fire.filterOk(),false);
+ await fire.content({targets:[a]},null,p);assert.equal(count,3);
+ count=4;assert.equal(fire.filter({},p),true);assert.equal(fire.filterTarget(null,p,p),false);assert.equal(fire.filterTarget(null,p,b),false);
+ context.ui.selected.targets=[];assert.equal(fire.filterOk(),false);context.ui.selected.targets=[c,a];assert.equal(fire.filterOk(),true);
+ await fire.content({targets:[c,a]},null,p);assert.equal(count,0);assert.equal(shots.at(-1).length,2);assert.deepEqual(shots.at(-1).map(t=>t.id),['a','c']);assert.equal(quota,1);
 }
-console.log('Xiangling activation names: both branches and generated backup resolve to Chinese');
+assert.equal(audio.length,2);assert(audio.every(id=>id==='sst_xuanhuo_fire_voice'));
+count=4;await fire.content({targets:[b]},null,p);assert.equal(count,4);
+const charge=s.sst_xuanhuo_charge;let offered;
+p.hasCard=fn=>[{suit:'heart'},{suit:'club'}].some(fn);
+p.chooseToDiscard=(zone,n,prompt,filter)=>{offered=filter;return {set(){return this},async forResult(){return {bool:true,cards:[{suit:'heart'}]}}}};p.logSkill=()=>{};
+count=0;assert(charge.filter({},p));await charge.content({},null,p);assert.equal(count,1);assert.equal(offered({suit:'heart'}),false);assert.equal(offered({suit:'club'}),true);
+context.game.roundNumber++;assert.equal(offered({suit:'heart'}),true);
+const feast=s.sst_dachu;context.ui.selected.targets=[{group:'wei'}];assert.equal(feast.filterTarget(null,p,{group:'wei'}),false);assert.equal(feast.filterTarget(null,p,{group:'shu'}),true);
+assert.equal(s.sst_dachu_voice.audio,'ext:原神/audio/xiangling/skill:4');
+for(const id of ['sst_dachu_voice','sst_xuanhuo_fire_voice','sst_xuanhuo_charge_voice'])for(let i=1;i<=(id==='sst_dachu_voice'?4:3);i++)assert(fs.existsSync('audio/xiangling/skill/'+id+i+'.mp3'));
+console.log('Xiangling simulated: full-charge gates, invalid/cancelled selection, one multi-target Sha, full payment, repeat after refill, suit-per-round, distinct factions and audio resources passed.');
 
-
-// Exercise the installed global hook, including native discard prompts that are not strings.
-context.lib.hooks={checkEnd:[]};
-context.skills.sst_baiwei.init();context.skills.sst_baiwei.init();
-assert.equal(context.lib.hooks.checkEnd.length,1);
-const promptHook=context.lib.hooks.checkEnd[0];
-for(const prompt of [false,true,undefined,null,()=>"火攻",{},42,"火攻"]){
-  const event={name:'chooseToDiscard',prompt,dialog:{animate(){throw Error('unrelated discard dialog animated');}}};
-  assert.doesNotThrow(()=>promptHook(event));
-}
-let animated=0;
-const dialog={animate(){animated++;return {};}};
-promptHook({name:'chooseToDiscard',fanXianglingPrompt:true,prompt:false,dialog});
-assert.equal(animated,1);
-promptHook({skill:'sst_baiwei_feast',dialog:{animate(){animated++;return {};}}});
-assert.equal(animated,2);
-assert.doesNotThrow(()=>promptHook(undefined));
-console.log('Xiangling installed prompt hook: native non-string prompts ignored, own prompts animated, initialization idempotent');
+// Dachu settles in seat order, ignores departed targets, cleans leftover cards.
+let selections=[],discarded=[],gained=[];count=0;
+const pile=[{id:1,pos:'o'},{id:2,pos:'o'},{id:3,pos:'o'}];
+context.get.cards=n=>{assert.equal(n,3);return pile};context.get.position=card=>card.pos;
+context.game.cardsGotoOrdering=async()=>{};context.game.cardsDiscard=async cards=>{discarded=cards;};p.showCards=async()=>{};
+const recipient=(id,accept)=>({id,isIn:()=>true,chooseButton(){selections.push(id);return {set(){return this},async forResult(){return {bool:accept,links:[pile.find(c=>c.pos==='o')]}}}},async gain(card){gained.push(card);card.pos='h'}});
+await feast.content({targets:[recipient('c',false),recipient('a',true),{id:'b',isIn:()=>false}]},null,p);
+assert.deepEqual(selections,['a','c']);assert.equal(gained.length,1);assert.equal(count,1);assert.equal(discarded.length,2);assert.equal(audio.at(-1),'sst_dachu_voice');
+console.log('Dachu seat order, decline, leaving play, cleanup and gain-charge passed (simulation).');

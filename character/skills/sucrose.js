@@ -32,10 +32,10 @@ export default {
    if(!voiced)game.trySkillAudio("sst_huifeng_link_voice",player,true);
   },
  },
- sst_huifeng_link_voice:{audio:"ext:原神/audio/sucrose/skill:3"},
- sst_huifeng_damage_voice:{audio:"ext:原神/audio/sucrose/skill:3"},
+ sst_huifeng_link_voice:{audio:["ext:原神/audio/sucrose/skill/sst_huifeng_link_voice1.ogg", "ext:原神/audio/sucrose/skill/sst_huifeng_link_voice2.ogg", "ext:原神/audio/sucrose/skill/sst_huifeng_link_voice3.ogg"]},
+ sst_huifeng_damage_voice:{audio:["ext:原神/audio/sucrose/skill/sst_huifeng_damage_voice1.ogg", "ext:原神/audio/sucrose/skill/sst_huifeng_damage_voice2.ogg", "ext:原神/audio/sucrose/skill/sst_huifeng_damage_voice3.ogg"]},
  sst_shikong:{
-  audio:"ext:原神/audio/sucrose/skill:5",locked:true,forced:true,group:"sst_shikong_snapshot",
+  audio:["ext:原神/audio/sucrose/skill/sst_shikong1.ogg", "ext:原神/audio/sucrose/skill/sst_shikong2.ogg", "ext:原神/audio/sucrose/skill/sst_shikong3.ogg", "ext:原神/audio/sucrose/skill/sst_shikong4.mp3", "ext:原神/audio/sucrose/skill/sst_shikong5.mp3", "ext:原神/audio/sucrose/skill/sst_shikong6.mp3", "ext:原神/audio/sucrose/skill/sst_shikong7.mp3", "ext:原神/audio/sucrose/skill/sst_shikong8.mp3"],locked:true,forced:true,group:"sst_shikong_snapshot",
   trigger:{global:"damageEnd"},filter(e){return e.num>0&&e.hasNature()&&e.player.isIn()&&e.sst_shikong_linked;},
   async content(event,trigger,player){
    const target=trigger.player,n=sucroseDamageCount();if(!n||!target.isIn())return;

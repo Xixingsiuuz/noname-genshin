@@ -1,3 +1,5 @@
+import shinobuSkills from "./skills/shinobu.js";
+import heizouSkills from "./skills/heizou.js";
 import thomaSkills from "./skills/thoma.js";
 import saraSkills from "./skills/sara.js";
 import yanfeiSkills from "./skills/yanfei.js";
@@ -124,6 +126,8 @@ import sucroseSkills from "./skills/sucrose.js";
 import gorouSkills from "./skills/gorou.js";
 import yunjinSkills from "./skills/yunjin.js";
 export default {
+ ...shinobuSkills,
+ ...heizouSkills,
   ...yunjinSkills,
  ...gorouSkills,
  ...thomaSkills,

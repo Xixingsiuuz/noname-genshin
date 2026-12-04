@@ -134,7 +134,7 @@ async function resolveXiaji(event, trigger, player, count) {
 
 export default {
   sst_xiaji: {
-    audio: "ext:原神/audio/yoimiya/skill:true", locked: false, chargeSkill: 3,
+    audio: "ext:原神/audio/yoimiya/skill:true:ogg", locked: false, chargeSkill: 3,
     init(player) {
       if (!player.storage.sst_xiaji_initialized) { player.storage.sst_xiaji_initialized = true; player.addCharge(1, false); }
     },
@@ -164,7 +164,7 @@ export default {
     ai: { order: 9, result: { player: player => player.countCards("h") ? 1 : 0.2 } },
   },
   sst_xiaji_burst: {
-    audio: "ext:原神/audio/yoimiya/skill:3", locked: false, forced: true, popup: false,
+    audio: "ext:原神/audio/yoimiya/skill:3:ogg", locked: false, forced: true, popup: false,
     trigger: { global: ["useCard", "loseAfter", "loseAsyncAfter"] },
     filter(event, player) {
       return (event.name === "useCard" || event.type === "discard") && lossTraps(event, player).length > 0;
@@ -183,7 +183,7 @@ export default {
     },
   },
   sst_huahuo: {
-    audio: "ext:原神/audio/yoimiya/skill:2", locked: false,
+    audio: "ext:原神/audio/yoimiya/skill:2:ogg", locked: false,
     mod: { targetInRange(card) { if (card.name === "sha") return true; } },
     trigger: { player: "useCardToPlayered" }, direct: true,
     filter: (event, player) => event.card.name === "sha" && event.target.isIn() && groupsFor(player, event.target, event.card).some(cards => cards.length),

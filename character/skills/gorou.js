@@ -41,7 +41,7 @@ async function activate(player, stage) {
   return true;
 }
 export default {
-  sst_quanzhen_jizhi_voice: { audio: "ext:原神/audio/gorou/skill:2:mp3" },
+  sst_quanzhen_jizhi_voice: { audio: ["ext:原神/audio/gorou/skill/sst_quanzhen_jizhi_voice1.ogg", "ext:原神/audio/gorou/skill/sst_quanzhen_jizhi_voice2.ogg"] },
   sst_quanzhen_shanjia_voice: { audio: "ext:原神/audio/gorou/skill:2:ogg" },
   sst_quanzhen_jixi_voice: { audio: "ext:原神/audio/gorou/skill:3:ogg" },
   sst_quanzhen: {

@@ -54,7 +54,7 @@ for (const name of ["skills", "skills2", "skills3"]) {
     return ui[name];
   };
 }
-installSkillButtons(ui);
+installSkillButtons(ui, status, { ...lib, translate: {} });
 const own = ui.create.skills([115, 140, 140]);
 const recast = ui.create.skills2([60]);
 const weapon = ui.create.skills3([120]);
@@ -106,3 +106,21 @@ ui.control = savedControl;
 ui.updatec(); assertGaps();
 delete globalThis.document; delete globalThis.ResizeObserver; delete globalThis.requestAnimationFrame;
 console.log("PASS: real engine control positioning, recast/equipment/confirm gaps, late resize, hide/show and dynamic controls (simulation)");
+
+// Charge-gated option stays visible and cannot invoke the native click handler.
+let charge=0,clicked=0;
+const gatePlayer={name:'sst_xiangling',hasSkill:id=>id==='sst_xuanhuo'};
+const gateStatus={event:{name:'chooseToUse',type:'phase',player:gatePlayer}};
+const gateLib={hooks:{checkEnd:[]},character:{sst_xiangling:{skills:['sst_xuanhuo','sst_dachu']}},skill:{sst_xuanhuo:{group:['sst_xuanhuo_fire']},sst_xuanhuo_fire:{filter:()=>charge===4}},translate:{}};
+const gateUI={click:{skill(){clicked++}},create:{skills(ids){gateUI.skills={style:{},classList:{add(){}},childNodes:ids.map(link=>({link,style:{},classList:{toggle(key,value){this.disabled=value}},setAttribute(key,value){this[key]=value}}))}}}};
+globalThis.document={getElementById:()=>true};
+installSkillButtons(gateUI,gateStatus,gateLib);
+for(const amount of [0,4,1]){
+ charge=amount;gateUI.create.skills(['sst_dachu']);const node=gateUI.skills.childNodes.find(n=>n.link==='sst_xuanhuo_fire');assert(node);assert.equal(node['aria-disabled'],String(amount!==4));assert.equal(node.style.pointerEvents,amount===4?'':'none');
+ const before=clicked;gateUI.click.skill('sst_xuanhuo_fire');assert.equal(clicked,before+(amount===4?1:0));
+}
+console.log('Xuanhuo visible disabled option, full-charge activation and depletion passed (simulation).');
+
+delete gateUI.skills;gateStatus.event.isMine=()=>true;
+gateLib.hooks.checkEnd[0](gateStatus.event);assert(gateUI.skills.childNodes.some(n=>n.link==='sst_xuanhuo_fire'));
+console.log('Xuanhuo button remains present when native ownedSkills is empty.');

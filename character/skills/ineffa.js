@@ -6,7 +6,7 @@ const options = (event, player) => get.zhinangs().filter(name =>
   (event._backup?.filterCard || event.filterCard)({ name }, player, event));
 export default {
   sst_wentai: {
-    audio: "ext:原神/audio/ineffa/skill:2",
+    audio: "ext:原神/audio/ineffa/skill:2:ogg",
     trigger: { player: "phaseJieshuBegin" },
     direct: true,
     async content(event, trigger, player) {
@@ -119,7 +119,7 @@ export default {
     group: "sst_miyuan_charge",
     subSkill: {
       charge: {
-        audio: "ext:原神/audio/ineffa/skill:3",
+        audio: "ext:原神/audio/ineffa/skill:3:ogg",
         trigger: { player: "phaseZhunbeiBegin" },
         forced: true,
         locked: false,
@@ -131,9 +131,9 @@ export default {
   },
   sst_miyuan_used: { charlotte: true },
   sst_miyuan_use_audio: {
-    audio: ["ext:原神/audio/ineffa/skill/sst_miyuan_use1.mp3", "ext:原神/audio/ineffa/skill/sst_miyuan_use2.mp3"],
+    audio: ["ext:原神/audio/ineffa/skill/sst_miyuan_use1.ogg", "ext:原神/audio/ineffa/skill/sst_miyuan_use2.ogg"],
   },
   sst_miyuan_guohe_audio: {
-    audio: ["ext:原神/audio/ineffa/skill/sst_miyuan_use1.mp3", "ext:原神/audio/ineffa/skill/sst_miyuan_use2.mp3", "ext:原神/audio/ineffa/skill/sst_miyuan_guohe.mp3"],
+    audio: ["ext:原神/audio/ineffa/skill/sst_miyuan_use1.ogg", "ext:原神/audio/ineffa/skill/sst_miyuan_use2.ogg", "ext:原神/audio/ineffa/skill/sst_miyuan_guohe.ogg"],
   },
 };

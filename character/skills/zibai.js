@@ -111,7 +111,7 @@ function giftCards(event, player) {
 
 export default {
   sst_nichi: {
-    audio: voicePath + "3",
+    audio: voicePath + "3:ogg",
     forceDie: true,
     trigger: { global: "damageBegin4" },
     usable: 1,
@@ -242,7 +242,7 @@ export default {
     },
     subSkill: {
       form: { audio: voicePath + "2", charlotte: true },
-      full: { audio: voicePath + "4", charlotte: true },
+      full: { audio: [1,2,3,4].map(i => `ext:原神/audio/zibai/skill/sst_yunjian_full${i}.${i === 1 ? "ogg" : "mp3"}`), charlotte: true },
       record: {
         trigger: { player: "useCard1" },
         locked: true,
@@ -288,7 +288,7 @@ export default {
     ai: { order: 8, result: { target: -1 }, tag: { damage: 1, fireDamage: 1, natureDamage: 1 } },
     subSkill: {
       damage: { audio: voicePath + "2", charlotte: true },
-      full_damage: { audio: voicePath + "3", charlotte: true },
+      full_damage: { audio: [1,2,3].map(i => `ext:原神/audio/zibai/skill/sst_yanjian_full_damage${i}.${i <= 2 ? "ogg" : "mp3"}`), charlotte: true },
       control_voice: { audio: voicePath + "2", charlotte: true },
       full_control_voice: { audio: voicePath + "true", charlotte: true },
       control: {

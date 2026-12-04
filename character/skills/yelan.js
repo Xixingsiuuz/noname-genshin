@@ -44,11 +44,11 @@ function useBenefit(event, actor) {
 }
 
 export default {
-  sst_kuanghuo_tax_audio: { audio: "ext:原神/audio/yelan/skill:2" },
-  sst_kuanghuo_number_audio: { audio: "ext:原神/audio/yelan/skill:2" },
+  sst_kuanghuo_tax_audio: { audio: ["ext:原神/audio/yelan/skill/sst_kuanghuo_tax_audio1.ogg", "ext:原神/audio/yelan/skill/sst_kuanghuo_tax_audio2.ogg"] },
+  sst_kuanghuo_number_audio: { audio: ["ext:原神/audio/yelan/skill/sst_kuanghuo_number_audio1.ogg", "ext:原神/audio/yelan/skill/sst_kuanghuo_number_audio2.ogg"] },
   sst_kuanghuo: {
-    audio: ["ext:原神/audio/yelan/skill/sst_kuanghuo1.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo2.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo3.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo_tax_audio1.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo_tax_audio2.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo_number_audio1.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo_number_audio2.mp3"],
-    logAudio() { return ["ext:原神/audio/yelan/skill/sst_kuanghuo1.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo2.mp3", "ext:原神/audio/yelan/skill/sst_kuanghuo3.mp3"]; },
+    audio: ["ext:原神/audio/yelan/skill/sst_kuanghuo1.ogg", "ext:原神/audio/yelan/skill/sst_kuanghuo2.ogg", "ext:原神/audio/yelan/skill/sst_kuanghuo3.ogg", "ext:原神/audio/yelan/skill/sst_kuanghuo_tax_audio1.ogg", "ext:原神/audio/yelan/skill/sst_kuanghuo_tax_audio2.ogg", "ext:原神/audio/yelan/skill/sst_kuanghuo_number_audio1.ogg", "ext:原神/audio/yelan/skill/sst_kuanghuo_number_audio2.ogg"],
+    logAudio() { return ["ext:原神/audio/yelan/skill/sst_kuanghuo1.ogg", "ext:原神/audio/yelan/skill/sst_kuanghuo2.ogg", "ext:原神/audio/yelan/skill/sst_kuanghuo3.ogg"]; },
     enable: "phaseUse", usable: 1, locked: false,
     position: "he", selectCard: [0, 1], discard: false, lose: false, delay: false,
     filter(event, player) { return player.countCards("he") > 0; },
@@ -213,7 +213,7 @@ export default {
     },
   },
   sst_yuantu: {
-    audio: "ext:原神/audio/yelan/skill:2",
+    audio: ["ext:原神/audio/yelan/skill/sst_yuantu1.ogg", "ext:原神/audio/yelan/skill/sst_yuantu2.ogg"],
     trigger: { global: "phaseJieshuBegin" }, direct: true, locked: false,
     filter(event, player) { return event.player !== player && event.player.isIn() && huos(event.player).length >= 3; },
     async content(event, trigger, player) {

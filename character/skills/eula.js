@@ -118,10 +118,10 @@ export default {
           game.trySkillAudio("sst_langhua_high", player, true);
         },
       },
-      start: { audio: "ext:原神/audio/eula/skill:true" },
-      low: { audio: "ext:原神/audio/eula/skill:2" },
-      mid: { audio: "ext:原神/audio/eula/skill:2" },
-      high: { audio: "ext:原神/audio/eula/skill:2" },
+      start: { audio: "ext:原神/audio/eula/skill:true:ogg" },
+      low: { audio: "ext:原神/audio/eula/skill:2:ogg" },
+      mid: { audio: "ext:原神/audio/eula/skill:2:ogg" },
+      high: { audio: "ext:原神/audio/eula/skill:2:ogg" },
     },
   },
 };

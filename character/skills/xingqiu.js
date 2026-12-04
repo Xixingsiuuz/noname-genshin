@@ -1,6 +1,6 @@
 import {get} from "../../../../noname.js";
 export default {
- sst_kaikang:{audio:"ext:原神/audio/xingqiu/skill:3:ogg",locked:false,trigger:{global:"useCardToPlayered"},
+ sst_kaikang:{audio:"ext:原神/audio/xingqiu/skill:3:ogg",locked:false,trigger:{global:"useCardToPlayer"},
  filter(e,p){return e.card.name==="sha"&&e.player.isIn()&&get.distance(p,e.player)<=1;},
  prompt:"你可以发动【慨慷】",prompt2:false,logTarget:"player",
  check(e,p){return get.attitude(p,e.player)>0&&(e.player===p||p.countCards("he")>0);},

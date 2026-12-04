@@ -12,7 +12,7 @@ const dixinSafe = player => player.hp > 1 || (player.hp === 1 && player.getCards
 const inherited = {
   sst_re_dixin: { audio: false, group: ["sst_re_dixin_give", "sst_re_dixin_remove"], locked: false },
   sst_re_dixin_give: {
-    audio: "ext:原神/audio/zhongli_rework/skill:3", logAudio: (...args) => args.length ? false : "ext:原神/audio/zhongli_rework/skill:3",
+    audio: ["ext:原神/audio/zhongli_rework/skill/sst_re_dixin_give1.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_dixin_give2.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_dixin_give3.ogg"], logAudio: (...args) => args.length ? false : ["ext:原神/audio/zhongli_rework/skill/sst_re_dixin_give1.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_dixin_give2.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_dixin_give3.ogg"],
     enable: "phaseUse", usable: 2, locked: false,
     filter: (event, player) => canUseDixin(player),
     prompt: "地心：失去1点体力，选择一名角色获得护甲", prompt2: false,
@@ -47,7 +47,7 @@ const inherited = {
     },
   },
   sst_re_dixin_remove: {
-    audio: "ext:原神/audio/zhongli_rework/skill:3", logAudio: (...args) => args.length ? false : "ext:原神/audio/zhongli_rework/skill:3",
+    audio: ["ext:原神/audio/zhongli_rework/skill/sst_re_dixin_remove1.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_dixin_remove2.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_dixin_remove3.ogg"], logAudio: (...args) => args.length ? false : ["ext:原神/audio/zhongli_rework/skill/sst_re_dixin_remove1.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_dixin_remove2.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_dixin_remove3.ogg"],
     enable: "phaseUse", usable: 2, locked: false,
     prompt: "地心：移除一名其他角色的护甲", prompt2: false,
     filter: (event, player) => canUseDixin(player)
@@ -64,8 +64,8 @@ const inherited = {
     ai: { order: 7, result: { target: -1 } },
   },
   sst_re_xianyou: {
-    audio: "ext:原神/audio/zhongli_rework/skill:3",
-    logAudio: (...args) => args.length ? false : "ext:原神/audio/zhongli_rework/skill:3",
+    audio: ["ext:原神/audio/zhongli_rework/skill/sst_re_xianyou1.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_xianyou2.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_xianyou3.mp3"],
+    logAudio: (...args) => args.length ? false : ["ext:原神/audio/zhongli_rework/skill/sst_re_xianyou1.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_xianyou2.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_xianyou3.mp3"],
     zhuSkill: true, locked: false, enable: "phaseUse", usable: 1,
     prompt: "闲游：弃置其他蜀势力角色区域内的一张牌", prompt2: false,
     filter: (event, player) => player.hasZhuSkill("sst_re_xianyou") && game.hasPlayer(target =>
@@ -91,7 +91,7 @@ export default {
   sst_re_dixin: inherited.sst_re_dixin,
   sst_re_dixin_give: inherited.sst_re_dixin_give,
   sst_re_dixin_remove: inherited.sst_re_dixin_remove,
-  sst_re_xianyou: { ...inherited.sst_re_xianyou, audio: "ext:原神/audio/zhongli_rework/skill:2", logAudio: (...args) => args.length ? false : "ext:原神/audio/zhongli_rework/skill:2" },
+  sst_re_xianyou: { ...inherited.sst_re_xianyou, audio: ["ext:原神/audio/zhongli_rework/skill/sst_re_xianyou1.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_xianyou2.ogg"], logAudio: (...args) => args.length ? false : ["ext:原神/audio/zhongli_rework/skill/sst_re_xianyou1.ogg", "ext:原神/audio/zhongli_rework/skill/sst_re_xianyou2.ogg"] },
   sst_dingqi: {
     audio: false, locked: false, direct: true,
     trigger: { player: "phaseZhunbeiBegin" },
@@ -159,7 +159,7 @@ export default {
       if (get.tag(card, "damage") && target.getExpansions(tag).length) return [0, 0];
     } } },
   },
-  sst_dingqi_start: {audio: "ext:原神/audio/zhongli_rework/skill:3"},
-  sst_dingqi_draw: {audio: "ext:原神/audio/zhongli_rework/skill:3"},
-  sst_dingqi_prevent: {audio: "ext:原神/audio/zhongli_rework/skill:3"},
+  sst_dingqi_start: {audio: ["ext:原神/audio/zhongli_rework/skill/sst_dingqi_start1.ogg", "ext:原神/audio/zhongli_rework/skill/sst_dingqi_start2.ogg", "ext:原神/audio/zhongli_rework/skill/sst_dingqi_start3.mp3"]},
+  sst_dingqi_draw: {audio: ["ext:原神/audio/zhongli_rework/skill/sst_dingqi_draw1.ogg", "ext:原神/audio/zhongli_rework/skill/sst_dingqi_draw2.ogg", "ext:原神/audio/zhongli_rework/skill/sst_dingqi_draw3.ogg"]},
+  sst_dingqi_prevent: {audio: ["ext:原神/audio/zhongli_rework/skill/sst_dingqi_prevent1.ogg", "ext:原神/audio/zhongli_rework/skill/sst_dingqi_prevent2.ogg", "ext:原神/audio/zhongli_rework/skill/sst_dingqi_prevent3.ogg"]},
 };

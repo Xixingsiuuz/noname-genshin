@@ -29,8 +29,8 @@ function required(card, user) {
   } finally { checking = false; }
 }
 export default {
-  sst_bohe_give_voice: { audio: "ext:原神/audio/kirara/skill:3:mp3" },
-  sst_bohe_draw_voice: { audio: "ext:原神/audio/kirara/skill:3:mp3" },
+  sst_bohe_give_voice: { audio: "ext:原神/audio/kirara/skill:3:ogg" },
+  sst_bohe_draw_voice: { audio: "ext:原神/audio/kirara/skill:3:ogg" },
   sst_bupa_voice: { audio: "ext:原神/audio/kirara/skill:2:wav" },
   sst_bohe: {
     audio: false, locked: false, enable: "phaseUse", usable: 1,

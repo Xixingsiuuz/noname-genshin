@@ -1,18 +1,20 @@
 import collectedPortraits from "../ui/collected-portrait-map.js";
 const characters = {
+ sst_shinobu:["female","qun","3/3/1",["sst_tongcai","sst_geshe"],["ext:原神/image/character/arena/sst_shinobu.png","skinPath:ext:原神/image/skin/sst_shinobu/arena/","die:ext:原神/audio/shinobu/die:3:ogg"]],
+ sst_heizou:["male","wu","3/3/1",["sst_kanpo","sst_luxin"],["ext:原神/image/character/arena/sst_heizou.png","skinPath:ext:原神/image/skin/sst_heizou/arena/","die:ext:原神/audio/heizou/die:3:ogg"]],
  sst_gorou:["male","shu",4,["sst_quanzhen"],["ext:原神/image/character/arena/sst_gorou.png","skinPath:ext:原神/image/skin/sst_gorou/arena/","die:ext:原神/audio/gorou/die:3:ogg"]],
  sst_thoma:["male","shu",4,["sst_yindu","sst_jiachen"],["ext:原神/image/character/arena/sst_thoma.png","skinPath:ext:原神/image/skin/sst_thoma/arena/","die:ext:原神/audio/thoma/die:3:ogg"]],
  sst_sara:["female","wei",4,["sst_yanzhen","sst_wojie"],["ext:原神/image/character/arena/sst_sara.png","skinPath:ext:原神/image/skin/sst_sara/arena/","die:ext:原神/audio/sara/die:3:ogg"]],
  sst_yanfei:["female","shu","3/3/1",["sst_danhuo","sst_fashou"],["die:ext:原神/audio/yanfei/die:3:ogg","ext:原神/image/character/arena/sst_yanfei.png","skinPath:ext:原神/image/skin/sst_yanfei/arena/"]],
  sst_xinyan:["female","shu",4,["sst_yaobai","sst_gaoge"],["ext:原神/image/character/arena/sst_xinyan.png","skinPath:ext:原神/image/skin/sst_xinyan/arena/","die:ext:原神/audio/xinyan/die:3:ogg"]],
  sst_rosaria:["female","wei",4,["sst_dunying"],["ext:原神/image/character/arena/sst_rosaria.png","skinPath:ext:原神/image/skin/sst_rosaria/arena/","die:ext:原神/audio/rosaria/die:3:ogg"]],
- sst_diona:["female","wei","3/3/1",["sst_tetiao","sst_zuixiang"],["ext:原神/image/character/arena/sst_diona.png","skinPath:ext:原神/image/skin/sst_diona/arena/","die:ext:原神/audio/diona/die:3:mp3"]],
+ sst_diona:["female","wei","3/3/1",["sst_tetiao","sst_zuixiang"],["ext:原神/image/character/arena/sst_diona.png","skinPath:ext:原神/image/skin/sst_diona/arena/","die:ext:原神/audio/diona/die:3:ogg"]],
  sst_fischl:["female","qun",4,["sst_yexun","sst_sihuan"],["die:ext:原神/audio/fischl/die:3:ogg","ext:原神/image/character/arena/sst_fischl.png","skinPath:ext:原神/image/skin/sst_fischl/arena/"]],
- sst_beidou:["female","shu",4,["sst_talang"],["ext:原神/image/character/arena/sst_beidou.png","skinPath:ext:原神/image/skin/sst_beidou/arena/","die:ext:原神/audio/beidou/die:3:mp3"]],
+ sst_beidou:["female","shu",4,["sst_talang"],["ext:原神/image/character/arena/sst_beidou.png","skinPath:ext:原神/image/skin/sst_beidou/arena/","die:ext:原神/audio/beidou/die:3:ogg"]],
  sst_barbara:["female","wu","3/3/1",["sst_yanchang","sst_anke"],["ext:原神/image/character/arena/sst_barbara.png","skinPath:ext:原神/image/skin/sst_barbara/arena/","die:ext:原神/audio/barbara/die:3:mp3"]],
  sst_noelle:["female","qun","4/4/1",["sst_saochu","sst_nvpu"],["ext:原神/image/character/arena/sst_noelle.png","skinPath:ext:原神/image/skin/sst_noelle/arena/","die:ext:原神/audio/noelle/die:3:ogg"]],
  sst_chongyun:["male","qun",4,["sst_xingluo","sst_quxie"],["ext:原神/image/character/arena/sst_chongyun.png","die:ext:原神/audio/chongyun/die:3:ogg"]],
- sst_sucrose:["female","wu","3/3/1",["sst_huifeng","sst_shikong"],["ext:原神/image/character/arena/sst_sucrose.png","skinPath:ext:原神/image/skin/sst_sucrose/arena/","die:ext:原神/audio/sucrose/die:3"]],
+ sst_sucrose:["female","wu","3/3/1",["sst_huifeng","sst_shikong"],["ext:原神/image/character/arena/sst_sucrose.png","skinPath:ext:原神/image/skin/sst_sucrose/arena/","die:ext:原神/audio/sucrose/die:3:ogg"]],
  sst_xingqiu:["male","wei","3/3/1",["sst_kaikang","sst_yulian"],["ext:原神/image/character/arena/sst_xingqiu.png","skinPath:ext:原神/image/skin/sst_xingqiu/arena/","die:ext:原神/audio/xingqiu/die:3:ogg"]],
  sst_bennett:["male","shu",4,["sst_kaituo","sst_recheng"],["ext:原神/image/character/arena/sst_bennett.png","skinPath:ext:原神/image/skin/sst_bennett/arena/","die:ext:原神/audio/bennett/die:3"]],
   "sst_kaeya": [
@@ -25,7 +27,8 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_kaeya.png",
-      "skinPath:ext:原神/image/skin/sst_kaeya/arena/"
+      "skinPath:ext:原神/image/skin/sst_kaeya/arena/",
+      "die:ext:原神/audio/kaeya/die:3:ogg"
     ]
   ],
   "sst_amber": [
@@ -65,7 +68,7 @@ const characters = {
     [
       "ext:原神/image/character/arena/sst_kirara.png",
       "skinPath:ext:原神/image/skin/sst_kirara/arena/",
-      "die:ext:原神/audio/kirara/die/sst_kirara:3"
+      "die:ext:原神/audio/kirara/die:3:ogg"
     ]
   ],
   "sst_freminet": [
@@ -77,7 +80,8 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_freminet.png",
-      "skinPath:ext:原神/image/skin/sst_freminet/arena/"
+      "skinPath:ext:原神/image/skin/sst_freminet/arena/",
+      "die:ext:原神/audio/freminet/die:3:ogg"
     ]
   ],
   "sst_gaming": [
@@ -113,6 +117,7 @@ const characters = {
       "sst_guixian"
     ],
     [
+      "die:ext:原神/audio/sethos/die:3:ogg",
       "ext:原神/image/character/arena/sst_sethos.png",
       "skinPath:ext:原神/image/skin/sst_sethos/arena/"
     ]
@@ -198,11 +203,12 @@ const characters = {
     "3/3/1",
     [
       "sst_yinling",
-      "sst_zhenxie"
+      "sst_pixie"
     ],
     [
       "ext:原神/image/character/arena/sst_lanyan.png",
-      "skinPath:ext:原神/image/skin/sst_lanyan/arena/"
+      "skinPath:ext:原神/image/skin/sst_lanyan/arena/",
+      "die:ext:原神/audio/lanyan/die:3:ogg"
     ]
   ],
   "sst_prune": [
@@ -214,7 +220,7 @@ const characters = {
       "sst_rumo"
     ],
     [
-      "ext:原神/image/character/arena/sst_prune.png"
+      "ext:原神/image/character/arena/sst_prune.png", "die:ext:原神/audio/prune/die:3:ogg"
     ]
   ],
   "sst_illuga": [
@@ -226,7 +232,7 @@ const characters = {
       "sst_tuoshen"
     ],
     [
-      "ext:原神/image/character/arena/sst_illuga.png"
+      "ext:原神/image/character/arena/sst_illuga.png", "die:ext:原神/audio/illuga/die:3:ogg"
     ]
   ],
   "sst_jahoda": [
@@ -263,6 +269,7 @@ const characters = {
       "sst_chongya"
     ],
     [
+      "die:ext:原神/audio/aino/die:3:ogg",
       "ext:原神/image/character/arena/sst_aino.png"
     ]
   ],
@@ -306,7 +313,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_dehya.png",
-      "die:ext:原神/audio/dehya/die:3",
+      "die:ext:原神/audio/dehya/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_dehya/arena/"
     ]
   ],
@@ -321,7 +328,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_wanderer.png",
-      "die:ext:原神/audio/wanderer/die:3",
+      "die:ext:原神/audio/wanderer/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_wanderer/arena/"
     ]
   ],
@@ -336,7 +343,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_sandrone.png",
-      "die:ext:原神/audio/sandrone/die:3"
+      "die:ext:原神/audio/sandrone/die:3:ogg"
     ]
   ],
   "sst_durin": [
@@ -350,7 +357,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_durin.png",
-      "die:ext:原神/audio/durin/die:3",
+      "die:ext:原神/audio/durin/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_durin/arena/"
     ]
   ],
@@ -364,7 +371,8 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_nicole.png",
-      "die:ext:原神/audio/nicole/die:3"
+      "die:ext:原神/audio/nicole/die:3:ogg",
+      "skinPath:ext:原神/image/skin/sst_nicole/arena/"
     ]
   ],
   "sst_linnea": [
@@ -392,7 +400,9 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_citlali.png",
-      "die:ext:原神/audio/citlali/die:3",
+      "die:ext:原神/audio/citlali/die/sst_citlali1.ogg",
+      "die:ext:原神/audio/citlali/die/sst_citlali2.ogg",
+      "die:ext:原神/audio/citlali/die/sst_citlali3.ogg",
       "skinPath:ext:原神/image/skin/sst_citlali/arena/"
     ]
   ],
@@ -406,7 +416,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_tighnari.png",
-      "die:ext:原神/audio/tighnari/die:3"
+      "die:ext:原神/audio/tighnari/die:3:ogg"
     ]
   ],
   "sst_mona": [
@@ -475,7 +485,7 @@ const characters = {
     [
       "ext:原神/image/character/arena/sst_hutao.png",
       "skinPath:ext:原神/image/skin/sst_hutao/arena/",
-      "die:ext:原神/audio/hutao/die:3"
+      "die:ext:原神/audio/hutao/die:3:ogg"
     ]
   ],
   "sst_ganyu": [
@@ -489,7 +499,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_ganyu.png",
-      "die:ext:原神/audio/ganyu/die:3",
+      "die:ext:原神/audio/ganyu/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_ganyu/arena/"
     ]
   ],
@@ -530,7 +540,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_klee.png",
-      "die:ext:原神/audio/klee/die:true",
+      "die:ext:原神/audio/klee/die:true:ogg",
       "skinPath:ext:原神/image/skin/sst_klee/arena/"
     ]
   ],
@@ -543,7 +553,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_eula.png",
-      "die:ext:原神/audio/eula/die:true",
+      "die:ext:原神/audio/eula/die:true:ogg",
       "skinPath:ext:原神/image/skin/sst_eula/arena/"
     ]
   ],
@@ -558,7 +568,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_keqing.png",
-      "die:ext:原神/audio/keqing/die:true",
+      "die:ext:原神/audio/keqing/die:true:ogg",
       "skinPath:ext:原神/image/skin/sst_keqing/arena/"
     ]
   ],
@@ -586,9 +596,9 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_shenhe.png",
-      "die:ext:原神/audio/shenhe/die:true",
-      "die:ext:原神/audio/shenhe/die/sst_shenhe_extra1.mp3",
-      "die:ext:原神/audio/shenhe/die/sst_shenhe_extra2.mp3",
+      "die:ext:原神/audio/shenhe/die:true:ogg",
+      "die:ext:原神/audio/shenhe/die/sst_shenhe_extra1.ogg",
+      "die:ext:原神/audio/shenhe/die/sst_shenhe_extra2.ogg",
       "skinPath:ext:原神/image/skin/sst_shenhe/arena/"
     ]
   ],
@@ -602,7 +612,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_yelan.png",
-      "die:ext:原神/audio/yelan/die:3",
+      "die:ext:原神/audio/yelan/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_yelan/arena/"
     ]
   ],
@@ -630,7 +640,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_yoimiya.png",
-      "die:ext:原神/audio/yoimiya/die:true",
+      "die:ext:原神/audio/yoimiya/die:true:ogg",
       "skinPath:ext:原神/image/skin/sst_yoimiya/arena/"
     ]
   ],
@@ -645,9 +655,9 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_ayaka.png",
-      "die:ext:原神/audio/ayaka/die:true",
-      "die:ext:原神/audio/ayaka/die/sst_ayaka_extra1.mp3",
-      "die:ext:原神/audio/ayaka/die/sst_ayaka_extra2.mp3",
+      "die:ext:原神/audio/ayaka/die:true:ogg",
+      "die:ext:原神/audio/ayaka/die/sst_ayaka_extra1.ogg",
+      "die:ext:原神/audio/ayaka/die/sst_ayaka_extra2.ogg",
       "skinPath:ext:原神/image/skin/sst_ayaka/arena/"
     ]
   ],
@@ -661,7 +671,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_itto.png",
-      "die:ext:原神/audio/itto/die:true",
+      "die:ext:原神/audio/itto/die:true:ogg",
       "skinPath:ext:原神/image/skin/sst_itto/arena/"
     ]
   ],
@@ -675,7 +685,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_kokomi.png",
-      "die:ext:原神/audio/kokomi/die:3",
+      "die:ext:原神/audio/kokomi/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_kokomi/arena/"
     ]
   ],
@@ -689,7 +699,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_kazuha.png",
-      "die:ext:原神/audio/kazuha/die:3",
+      "die:ext:原神/audio/kazuha/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_kazuha/arena/"
     ]
   ],
@@ -704,7 +714,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_yaemiko.png",
-      "die:ext:原神/audio/yaemiko/die:3",
+      "die:ext:原神/audio/yaemiko/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_yaemiko/arena/"
     ]
   ],
@@ -719,7 +729,7 @@ const characters = {
     [
       "zhu",
       "ext:原神/image/character/arena/sst_raiden.png",
-      "die:ext:原神/audio/raiden/die/sst_raiden.mp3",
+      "die:ext:原神/audio/raiden/die/sst_raiden.ogg",
       "skinPath:ext:原神/image/skin/sst_raiden/arena/"
     ]
   ],
@@ -735,7 +745,7 @@ const characters = {
     [
       "zhu",
       "ext:原神/image/character/arena/sst_re_zhongli.png",
-      "die:ext:原神/audio/zhongli_rework/die:3",
+      "die:ext:原神/audio/zhongli_rework/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_re_zhongli/arena/"
     ]
   ],
@@ -752,7 +762,7 @@ const characters = {
       "unseen",
       "zhu",
       "ext:原神/image/character/arena/sst_zhongli.png",
-      "die:ext:原神/audio/zhongli/die:true"
+      "die:ext:原神/audio/zhongli/die:true:ogg"
     ]
   ],
   "sst_venti": [
@@ -767,7 +777,7 @@ const characters = {
     [
       "zhu",
       "ext:原神/image/character/arena/sst_venti.png",
-      "die:ext:原神/audio/venti/die:3",
+      "die:ext:原神/audio/venti/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_venti/arena/"
     ]
   ],
@@ -781,9 +791,9 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_nilou.png",
-      "die:ext:原神/audio/nilou/die:true",
-      "die:ext:原神/audio/nilou/die/sst_nilou_extra2.mp3",
-      "die:ext:原神/audio/nilou/die/sst_nilou_extra3.mp3",
+      "die:ext:原神/audio/nilou/die:true:ogg",
+      "die:ext:原神/audio/nilou/die/sst_nilou_extra2.ogg",
+      "die:ext:原神/audio/nilou/die/sst_nilou_extra3.ogg",
       "skinPath:ext:原神/image/skin/sst_nilou/arena/"
     ]
   ],
@@ -844,7 +854,7 @@ const characters = {
     [
       "zhu",
       "ext:原神/image/character/arena/sst_columbina.png",
-      "die:ext:原神/audio/columbina/die:true",
+      "die:ext:原神/audio/columbina/die:true:ogg",
       "skinPath:ext:原神/image/skin/sst_columbina/arena/"
     ]
   ],
@@ -858,7 +868,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_nefer.png",
-      "die:ext:原神/audio/nefer/die:3",
+      "die:ext:原神/audio/nefer/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_nefer/arena/"
     ]
   ],
@@ -872,7 +882,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_flins.png",
-      "die:ext:原神/audio/flins/die:3",
+      "die:ext:原神/audio/flins/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_flins/arena/"
     ]
   ],
@@ -886,7 +896,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_lauma.png",
-      "die:ext:原神/audio/lauma/die:3",
+      "die:ext:原神/audio/lauma/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_lauma/arena/"
     ]
   ],
@@ -900,7 +910,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_ineffa.png",
-      "die:ext:原神/audio/ineffa/die:3",
+      "die:ext:原神/audio/ineffa/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_ineffa/arena/"
     ]
   ],
@@ -916,7 +926,7 @@ const characters = {
     [
       "zhu",
       "ext:原神/image/character/arena/sst_navia.png",
-      "die:ext:原神/audio/navia/die:3",
+      "die:ext:原神/audio/navia/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_navia/arena/"
     ]
   ],
@@ -933,7 +943,7 @@ const characters = {
     [
       "zhu",
       "ext:原神/image/character/arena/sst_nahida.png",
-      "die:ext:原神/audio/nahida/die:3",
+      "die:ext:原神/audio/nahida/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_nahida/arena/"
     ]
   ],
@@ -947,7 +957,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_mizuki.png",
-      "die:ext:原神/audio/mizuki/die:3",
+      "die:ext:原神/audio/mizuki/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_mizuki/arena/"
     ]
   ],
@@ -960,7 +970,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_wriothesley.png",
-      "die:ext:原神/audio/wriothesley/die:3",
+      "die:ext:原神/audio/wriothesley/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_wriothesley/arena/"
     ]
   ],
@@ -975,9 +985,9 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_neuvillette.png",
-      "die:ext:原神/audio/neuvillette/die/sst_neuvillette1.mp3",
-      "die:ext:原神/audio/neuvillette/die/sst_neuvillette2.mp3",
-      "die:ext:原神/audio/neuvillette/die/sst_neuvillette3.mp3",
+      "die:ext:原神/audio/neuvillette/die/sst_neuvillette1.ogg",
+      "die:ext:原神/audio/neuvillette/die/sst_neuvillette2.ogg",
+      "die:ext:原神/audio/neuvillette/die/sst_neuvillette3.ogg",
       "skinPath:ext:原神/image/skin/sst_neuvillette/arena/"
     ]
   ],
@@ -1006,7 +1016,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_arlecchino.png",
-      "die:ext:原神/audio/arlecchino/die:3",
+      "die:ext:原神/audio/arlecchino/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_arlecchino/arena/"
     ]
   ],
@@ -1021,7 +1031,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_skirk.png",
-      "die:ext:原神/audio/skirk/die:3"
+      "die:ext:原神/audio/skirk/die:3:ogg"
     ]
   ],
   "sst_escoffier": [
@@ -1034,7 +1044,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_escoffier.png",
-      "die:ext:原神/audio/escoffier/die:3",
+      "die:ext:原神/audio/escoffier/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_escoffier/arena/"
     ]
   ],
@@ -1048,7 +1058,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_varesa.png",
-      "die:ext:原神/audio/varesa/die:3",
+      "die:ext:原神/audio/varesa/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_varesa/arena/"
     ]
   ],
@@ -1064,7 +1074,7 @@ const characters = {
     [
       "zhu",
       "ext:原神/image/character/arena/sst_mavuika.png",
-      "die:ext:原神/audio/mavuika/die:3",
+      "die:ext:原神/audio/mavuika/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_mavuika/arena/"
     ]
   ],
@@ -1078,7 +1088,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_chasca.png",
-      "die:ext:原神/audio/chasca/die:2",
+      "die:ext:原神/audio/chasca/die:2:ogg",
       "skinPath:ext:原神/image/skin/sst_chasca/arena/"
     ]
   ],
@@ -1092,7 +1102,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_xilonen.png",
-      "die:ext:原神/audio/xilonen/die:3",
+      "die:ext:原神/audio/xilonen/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_xilonen/arena/"
     ]
   ],
@@ -1106,7 +1116,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_kinich.png",
-      "die:ext:原神/audio/kinich/die:2",
+      "die:ext:原神/audio/kinich/die:2:ogg",
       "skinPath:ext:原神/image/skin/sst_kinich/arena/"
     ]
   ],
@@ -1119,7 +1129,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_mualani.png",
-      "die:ext:原神/audio/mualani/die:3",
+      "die:ext:原神/audio/mualani/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_mualani/arena/"
     ]
   ],
@@ -1133,7 +1143,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_emilie.png",
-      "die:ext:原神/audio/emilie/die:3",
+      "die:ext:原神/audio/emilie/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_emilie/arena/"
     ]
   ],
@@ -1147,7 +1157,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_sigewinne.png",
-      "die:ext:原神/audio/sigewinne/die:3",
+      "die:ext:原神/audio/sigewinne/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_sigewinne/arena/"
     ]
   ],
@@ -1161,7 +1171,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_clorinde.png",
-      "die:ext:原神/audio/clorinde/die:3"
+      "die:ext:原神/audio/clorinde/die:3:ogg"
     ]
   ],
   "sst_chiori": [
@@ -1174,7 +1184,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_chiori.png",
-      "die:ext:原神/audio/chiori/die:3",
+      "die:ext:原神/audio/chiori/die:3:ogg",
       "skinPath:ext:原神/image/skin/sst_chiori/arena/"
     ]
   ],
@@ -1188,7 +1198,7 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_xianyun.png",
-      "die:ext:原神/audio/xianyun/die:true",
+      "die:ext:原神/audio/xianyun/die:true:ogg",
       "skinPath:ext:原神/image/skin/sst_xianyun/arena/"
     ]
   ],
@@ -1215,12 +1225,12 @@ const characters = {
     ],
     [
       "ext:原神/image/character/arena/sst_furina.png",
-      "die:ext:原神/audio/furina/die:true",
+      "die:ext:原神/audio/furina/die:true:ogg",
       "skinPath:ext:原神/image/skin/sst_furina/arena/"
     ]
   ]
 };
-characters.sst_xiangling = ["female","shu",4,["sst_baiwei","sst_tianjiao"],["ext:原神/image/character/arena/sst_xiangling.png","die:ext:原神/audio/xiangling/die:true"]];
+characters.sst_xiangling = ["female","shu",4,["sst_xuanhuo","sst_dachu"],["ext:原神/image/character/arena/sst_xiangling.png","die:ext:原神/audio/xiangling/die:3:ogg"]];
 // Change image bindings only. Existing illustrations stay available as native skins.
 for (const [id, art] of Object.entries(collectedPortraits)) {
   const definition = characters[id];

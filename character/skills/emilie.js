@@ -184,7 +184,7 @@ export default {
       result: { player: 1 },
     },
   },
-  sst_xiecui_voice: { audio: "ext:原神/audio/emilie/skill:3" },
-  sst_yuxun_record_voice: { audio: "ext:原神/audio/emilie/skill:2" },
-  sst_yuxun_convert_voice: { audio: "ext:原神/audio/emilie/skill:3" },
+  sst_xiecui_voice: { audio: "ext:原神/audio/emilie/skill:3:ogg" },
+  sst_yuxun_record_voice: { audio: "ext:原神/audio/emilie/skill:2:ogg" },
+  sst_yuxun_convert_voice: { audio: "ext:原神/audio/emilie/skill:3:ogg" },
 };

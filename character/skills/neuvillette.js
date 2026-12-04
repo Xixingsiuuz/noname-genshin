@@ -2,8 +2,8 @@ import { game, get, ui } from "../../../../noname.js";
 
 const mark = "sst_yilong";
 export default {
-  sst_yilong_voice: { audio: "ext:原神/audio/neuvillette/skill:3" },
-  sst_shenpan_voice: { audio: "ext:原神/audio/neuvillette/skill:3" },
+  sst_yilong_voice: { audio: "ext:原神/audio/neuvillette/skill:3:ogg" },
+  sst_shenpan_voice: { audio: "ext:原神/audio/neuvillette/skill:3:ogg" },
   sst_yilong: {
     audio: false,
     locked: true,
@@ -90,7 +90,7 @@ export default {
     ai: { order: 8, result: { player: 1 } },
   },
   sst_leiyu: {
-    audio: "ext:原神/audio/neuvillette/skill:2",
+    audio: "ext:原神/audio/neuvillette/skill:2:ogg",
     trigger: { player: "phaseJieshuBegin" },
     direct: true,
     filter(event, player) {

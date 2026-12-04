@@ -25,7 +25,7 @@ function tiaotingValue(trigger, player) {
 
 export default {
   sst_tiaoting: {
-    audio: "ext:原神/audio/chasca/skill:5",
+    audio: ["ext:原神/audio/chasca/skill/sst_tiaoting1.ogg", "ext:原神/audio/chasca/skill/sst_tiaoting2.ogg", "ext:原神/audio/chasca/skill/sst_tiaoting3.mp3", "ext:原神/audio/chasca/skill/sst_tiaoting4.mp3", "ext:原神/audio/chasca/skill/sst_tiaoting5.mp3"],
     locked: false,
     trigger: { global: "useCardToTarget" },
     direct: true,
@@ -73,7 +73,7 @@ export default {
     },
   },
   sst_xixin: {
-    audio: "ext:原神/audio/chasca/skill:3",
+    audio: ["ext:原神/audio/chasca/skill/sst_xixin1.ogg", "ext:原神/audio/chasca/skill/sst_xixin2.ogg", "ext:原神/audio/chasca/skill/sst_xixin3.ogg"],
     locked: false,
     trigger: { source: "damageBegin4" },
     direct: true,

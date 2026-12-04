@@ -3,9 +3,12 @@ const suits = ["spade", "heart", "club", "diamond"];
 export function usedSuits(player) {
   return [...new Set(player.getHistory("useCard").map(evt => get.suit(evt.card, player)).filter(suit => suits.includes(suit)))];
 }
+export function normalTurnSuits(event) {
+  return event.skill ? (event.player.storage.sst_yinlu_normal_suits || []).slice() : usedSuits(event.player);
+}
 export function freeCard(card, player) {
   const phase = _status.event?.getParent("phase");
-  return _status.currentPhase === player && _status.event?.getParent("phaseUse")?.player === player
+  return _status.currentPhase === player && phase?.player === player
     && phase?.sst_yinlu_suits?.includes(get.suit(card, player));
 }
 export function returnedUse(event) {
@@ -18,15 +21,16 @@ export function returnCards(event, use) {
 }
 export default {
   sst_yinlu: {
-    audio: false, locked: false, direct: true,
+    audio: "ext:原神/audio/sethos/skill:2:ogg", locked: false, direct: true,
+    group: "sst_yinlu_normal_record",
     trigger: { global: "phaseAfter" },
     filter(event, player) {
-      const x = 4 - usedSuits(event.player).length;
+      const x = 4 - normalTurnSuits(event).length;
       return event.player.isIn() && player.storage.sst_yinlu_round !== game.roundNumber
         && player.countDiscardableCards(player, "he") >= x;
     },
     async content(event, trigger, player) {
-      const target = trigger.player, used = usedSuits(target), x = 4 - used.length;
+      const target = trigger.player, used = normalTurnSuits(trigger), x = 4 - used.length;
       if (!target.isIn() || player.storage.sst_yinlu_round === game.roundNumber) return;
       const value = get.attitude(player, target) * (2.5 + Math.min(4, target.countCards("h")) * .5);
       let result;
@@ -41,6 +45,14 @@ export default {
       target.addSkill("sst_yinlu_effect");
       const extra = target.insertPhase("sst_yinlu");
       extra.sst_yinlu_suits = suits.filter(suit => !used.includes(suit));
+    },
+  },
+  sst_yinlu_normal_record: {
+    charlotte: true, forced: true, popup: false, firstDo: true, priority: 100,
+    trigger: { global: "phaseAfter" },
+    filter: event => !event.skill,
+    async content(event, trigger) {
+      trigger.player.storage.sst_yinlu_normal_suits = usedSuits(trigger.player);
     },
   },
   sst_yinlu_effect: {
@@ -85,7 +97,7 @@ export default {
     },
   },
   sst_guixian: {
-    audio: false, locked: false, direct: true,
+    audio: "ext:原神/audio/sethos/skill:3:ogg", locked: false, direct: true,
     trigger: { global: "cardsDiscardAfter" },
     filter(event, player) {
       const use = returnedUse(event);

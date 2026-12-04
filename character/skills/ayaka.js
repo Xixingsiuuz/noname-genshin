@@ -29,7 +29,7 @@ function binghuaValue(player, target) {
 
 export default {
   sst_bailu: {
-    audio: ["ext:原神/audio/ayaka/skill/sst_bailu.mp3", "ext:原神/audio/ayaka/skill/sst_bailu_party.mp3"],
+    audio: ["ext:原神/audio/ayaka/skill/sst_bailu.ogg", "ext:原神/audio/ayaka/skill/sst_bailu_party.ogg"],
     locked: true,
     trigger: { target: "useCardToTarget" }, forced: true,
     usable: 1,
@@ -54,7 +54,7 @@ export default {
     },
   },
   sst_moran: {
-    audio: "ext:原神/audio/ayaka/skill:2",
+    audio: ["ext:原神/audio/ayaka/skill/sst_moran1.ogg", "ext:原神/audio/ayaka/skill/sst_moran2.ogg"],
     locked: true,
     trigger: { player: "phaseUseEnd" },
     forced: true,
@@ -110,7 +110,7 @@ export default {
     },
   },
   sst_binghua: {
-    audio: "ext:原神/audio/ayaka/skill/sst_binghua_intro.mp3",
+    audio: "ext:原神/audio/ayaka/skill/sst_binghua_intro.ogg",
     locked: false, chargeSkill: 4,
     init(player) { if (!player.storage.sst_binghua_initialized) { player.storage.sst_binghua_initialized = true; player.addCharge(1, false); } },
     enable: "phaseUse", usable: 1,
@@ -138,7 +138,7 @@ export default {
         game.broadcastAll(function (speaker) {
           const play = () => game.trySkillAudio("sst_binghua_choice", speaker, true, true);
           const intro = typeof document === "undefined" ? null : Array.from(document.querySelectorAll("audio"))
-            .find(audio => (audio.currentSrc || audio.src || "").includes("sst_binghua_intro.mp3") && !audio.ended && !audio.error);
+            .find(audio => (audio.currentSrc || audio.src || "").includes("sst_binghua_intro.ogg") && !audio.ended && !audio.error);
           if (!intro) { play(); return; }
           let finished = false;
           const finish = () => {
@@ -181,7 +181,7 @@ export default {
   },
   sst_binghua_choice: {
     charlotte: true,
-    audio: "ext:原神/audio/ayaka/skill:true",
+    audio: ["ext:原神/audio/ayaka/skill/sst_binghua_choice.ogg"],
   },
   sst_binghua_distance: {
     charlotte: true,
@@ -192,7 +192,7 @@ export default {
     },
   },
   sst_binghua_take: {
-    audio: ["ext:原神/audio/ayaka/skill/sst_binghua_take.mp3", "ext:原神/audio/ayaka/skill/sst_binghua_take_extra1.mp3", "ext:原神/audio/ayaka/skill/sst_binghua_take_extra2.mp3"],
+    audio: ["ext:原神/audio/ayaka/skill/sst_binghua_take.ogg", "ext:原神/audio/ayaka/skill/sst_binghua_take_extra1.ogg", "ext:原神/audio/ayaka/skill/sst_binghua_take_extra2.ogg"],
     charlotte: true, direct: true,
     trigger: { global: "useCardToPlayer" },
     filter(event, player) {

@@ -12,7 +12,7 @@ const options = (event, player) => get.inpileVCardList(([, , name, nature]) =>
 
 export default {
   sst_bowu: {
-    audio: ["ext:原神/audio/tighnari/skill/sst_bowu_knowledge.mp3", "ext:原神/audio/tighnari/skill/sst_bowu_mistakes.ogg"], direct: true, locked: false, group: "sst_bowu_draw",
+    audio: ["ext:原神/audio/tighnari/skill/sst_bowu_knowledge.ogg", "ext:原神/audio/tighnari/skill/sst_bowu_mistakes.ogg"], direct: true, locked: false, group: "sst_bowu_draw",
     trigger: { player: "phaseUseBegin" },
     filter: (event, player) => game.hasPlayer(target => targetable(player, target)),
     async content(event, trigger, player) {
@@ -36,7 +36,7 @@ export default {
     },
     subSkill: {
       draw: {
-        audio: "ext:原神/audio/tighnari/skill:2", logAudio: () => false,
+        audio: "ext:原神/audio/tighnari/skill:2:ogg", logAudio: () => false,
         locked: false, forced: true, popup: false,
         trigger: { player: "useCard" },
         intro: { content: types => (types || []).map(type => get.translation(type)).join("、") },
@@ -49,8 +49,8 @@ export default {
       },
     },
   },
-  sst_xunlin_skill: { audio: "ext:原神/audio/tighnari/skill:3" },
-  sst_xunlin_burst: { audio: "ext:原神/audio/tighnari/skill:3" },
+  sst_xunlin_skill: { audio: "ext:原神/audio/tighnari/skill:3:ogg" },
+  sst_xunlin_burst: { audio: "ext:原神/audio/tighnari/skill:3:ogg" },
   sst_xunlin: {
     audio: false, locked: false, direct: true,
     enable: ["chooseToUse", "chooseToRespond"],

@@ -22,7 +22,7 @@ function usedFromHand(use, player) {
 
 export default {
   sst_zhuying: {
-    audio: "ext:原神/audio/clorinde/skill:2",
+    audio: "ext:原神/audio/clorinde/skill:2:ogg",
     logAudio: () => false,
     locked: true, forced: true,
     trigger: { player: "useCardToPlayered" },
@@ -45,7 +45,7 @@ export default {
     intro: { content: "mark" },
     group: "sst_zhuying_draw",
     subSkill: {
-      gain_voice: { audio: "ext:原神/audio/clorinde/skill:2" },
+      gain_voice: { audio: "ext:原神/audio/clorinde/skill:2:ogg" },
       draw: {
         audio: false, locked: true, forced: true, popup: false,
         trigger: { player: "useCardAfter" },
@@ -66,7 +66,7 @@ export default {
     },
   },
   sst_canguang: {
-    audio: "ext:原神/audio/clorinde/skill:2",
+    audio: "ext:原神/audio/clorinde/skill:2:ogg",
     logAudio: () => false,
     locked: true, forced: true, priority: 1,
     trigger: { player: "useCard1" },

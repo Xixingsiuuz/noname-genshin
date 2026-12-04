@@ -5,8 +5,8 @@ const evaluatingSharedHand = new WeakSet();
 const voiceCounts = { sst_yingxin_start: 1, sst_yingxin_draw: 2, sst_zhuyao_lose: 2, sst_zhuyao_draw: 2, sst_zhuyao_chengshi: 1, sst_citlali_lianying: 2, sst_miyan_use: 2, sst_miyan_turn: 2 };
 const voices = {};
 for (const [name, count] of Object.entries(voiceCounts)) {
-  if (count === 1) voices[name] = { audio: `ext:原神/audio/citlali/skill/${name}.mp3` };
-  else for (let i = 1; i <= count; i++) voices[name + i] = { audio: `ext:原神/audio/citlali/skill/${name}${i}.mp3` };
+  if (count === 1) voices[name] = { audio: `ext:原神/audio/citlali/skill/${name}.ogg` };
+  else for (let i = 1; i <= count; i++) voices[name + i] = { audio: `ext:原神/audio/citlali/skill/${name}${i}.ogg` };
 }
 function speak(name, player) { game.trySkillAudio(voiceCounts[name] === 1 ? name : name + [1, 2].randomGet(), player); }
 function partners(player) {
@@ -290,7 +290,7 @@ export default {
       if (red && player.isIn()) {
         const targets = [player, player.storage.sst_yingxin_target].filter(t => t?.isIn()).sortBySeat(_status.currentPhase || player);
         speak("sst_zhuyao_draw", player);
-        for (const target of targets) if (target.isIn()) await target.draw();
+        for (const target of targets) if (target.isIn()) await target.draw(1, "nodelay");
       }
       if (black && red && player.isIn()) {
         speak("sst_zhuyao_chengshi", player);

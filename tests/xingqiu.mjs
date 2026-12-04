@@ -8,7 +8,7 @@ const target={isIn:()=>true,draw:async()=>draws++,getCards:()=>cards,chooseUseTa
 const player={isIn:()=>true,countCards:()=>1,getCards:()=>[card],chooseCard:()=>({set(){return this},forResult:async()=>({cards:[card]})}),showCards:async()=>shows++,give:async(c,t)=>{cards.push(c);gives++}};
 assert(skills.sst_kaikang.filter({card:{name:'sha'},player:target},player));target.distance=2;assert(!skills.sst_kaikang.filter({card:{name:'sha'},player:target},player));target.distance=1;
 await skills.sst_kaikang.content({}, {player:target},player);assert.deepEqual([draws,gives,shows,uses],[1,1,1,1]);
-assert.equal(skills.sst_kaikang.trigger.global,'useCardToPlayered');
+assert.equal(skills.sst_kaikang.trigger.global,'useCardToPlayer');
 for(const n of [0,3,4,6])assert.equal(skills.sst_yulian.filter({}, {countCards:()=>n}),n<4);
 let fill;await skills.sst_yulian.content({}, {},{drawTo:async n=>fill=n});assert.equal(fill,4);
 console.log('Xingqiu range, give/reveal/equip and refill simulation passed');
@@ -34,3 +34,17 @@ assert.equal(skills.sst_kaikang.filter({card:{name:'sha'},player:attacker},owner
 assert.equal(skills.sst_kaikang.check({player:{att:-1}},player),false);
 assert.equal(skills.sst_kaikang.check({player:{att:1}},player),true);
 console.log('Directed distance and ally/enemy decisions passed');
+
+// Verify native stage order and dispatch only the skill's mounted stage.
+const native=readFileSync('../../noname/library/element/content.js','utf8');
+assert(native.indexOf('event._triggerTo("useCardToPlayer",')<native.indexOf('event._triggerTo("useCardToPlayered",'));
+let activations=0;
+get.distance=()=>1;
+for(const stage of ['useCardToPlayer','useCardToPlayered']) {
+ if(skills.sst_kaikang.trigger.global===stage&&skills.sst_kaikang.filter({card:{name:'sha'},player:target},player))activations++;
+}
+assert.equal(activations,1);
+// Multiple target dispatches each qualify; no unique-target restriction.
+for(const recipient of [{},{}])assert(skills.sst_kaikang.filter({card:{name:'sha'},player:target,target:recipient},player));
+assert.equal(skills.sst_yulian.trigger.global,'phaseEnd');
+console.log('Native stage ordering and per-target eligibility passed (simulation).');

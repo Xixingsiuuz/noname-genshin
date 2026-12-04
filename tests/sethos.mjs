@@ -6,7 +6,7 @@ const src=readFileSync(new URL('../character/skills/sethos.js',import.meta.url),
 const skills=new Function('game','get','_status',src)(game,get,status);
 const phase={sst_yinlu_suits:['heart']};let stat={sha:2};
 const player={storage:{},getStat:()=>stat,getHistory:()=>[{card:{suit:'spade'}}],countDiscardableCards:()=>3,hasHistory:(type,f)=>damage.some(f)};
-let damage=[];status.currentPhase=player; status.event={getParent:name=>name==='phase'?phase:{player}};
+let damage=[];phase.player=player;status.currentPhase=player; status.event={getParent:name=>name==='phase'?phase:{player}};
 assert.equal(skills.sst_yinlu_effect.mod.cardUsable({suit:'heart'},player),Infinity);
 assert.equal(skills.sst_yinlu_effect.mod.cardUsable({suit:'spade'},player),undefined);
 const use={addCount:true,card:{name:'sha',suit:'heart'}};
@@ -45,3 +45,21 @@ assert.equal(marks,1);assert.equal(unmarks,1);
 assert.deepEqual(marked.storage.sst_yinlu_effect,[]);
 assert(effect.subSkill.clear.filter({sst_yinlu_suits:[]}));
 console.log('sethos: no 路 marker for empty exemption suits passed');
+
+// The last normal turn survives intervening extra turns, including an empty normal turn.
+const normalPlayer={storage:{},getHistory:()=>[{card:{suit:'club'}}]};
+assert(skills.sst_yinlu_normal_record.filter({player:normalPlayer}));
+assert(!skills.sst_yinlu_normal_record.filter({player:normalPlayer,skill:'other_extra'}));
+await skills.sst_yinlu_normal_record.content({}, {player:normalPlayer});
+assert.deepEqual(normalPlayer.storage.sst_yinlu_normal_suits,['club']);
+normalPlayer.getHistory=()=>[{card:{suit:'heart'}}];
+const candidate={...normalPlayer,isIn:()=>true};
+const payer={storage:{},countDiscardableCards:()=>3};
+assert(skills.sst_yinlu.filter({player:candidate,skill:'other_extra'},payer));
+normalPlayer.getHistory=()=>[];
+await skills.sst_yinlu_normal_record.content({}, {player:normalPlayer});
+assert.deepEqual(normalPlayer.storage.sst_yinlu_normal_suits,[]);
+// Exemption covers non-play phases inside the granted turn, but not another player's turn.
+status.currentPhase=player;status.event={getParent:name=>name==='phase'?phase:null};
+assert.equal(skills.sst_yinlu_effect.mod.cardUsable({suit:'heart'},player),Infinity);
+console.log('Normal-turn snapshot and whole-extra-turn exemption passed.');

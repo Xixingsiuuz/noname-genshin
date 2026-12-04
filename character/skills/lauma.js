@@ -36,7 +36,7 @@ export async function revealShengyong(player, onChoose) {
 
 export default {
   sst_shengyong: {
-    audio: "ext:原神/audio/lauma/skill:3",
+    audio: "ext:原神/audio/lauma/skill:3:ogg",
     trigger: { player: "phaseUseBegin" },
     direct: true,
     filter: (event, player) => player.hasCard(card => !shown(card), "h"),
@@ -69,7 +69,7 @@ export default {
         },
       },
       draw: {
-        audio: "ext:原神/audio/lauma/skill:3",
+        audio: "ext:原神/audio/lauma/skill:3:ogg",
         trigger: { global: "useCard" },
         forced: true,
         filter(event, player) {
@@ -94,7 +94,7 @@ export default {
     },
   },
   sst_daoge: {
-    audio: "ext:原神/audio/lauma/skill:3",
+    audio: "ext:原神/audio/lauma/skill:3:ogg",
     trigger: {
       player: "loseAfter",
       global: ["gainAfter", "equipAfter", "addJudgeAfter", "loseAsyncAfter", "addToExpansionAfter"],

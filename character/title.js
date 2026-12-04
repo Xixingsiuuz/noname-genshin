@@ -1,6 +1,8 @@
 // 武将详情页称号使用 lib.characterTitle，与姓名前缀的 _prefix 翻译独立。
 // 后续武将按武将牌原文在此补充，未确认的称号不自行推测。
 export default {
+ sst_shinobu:"烦恼刈除",
+ sst_heizou:"心朝乂安",
  sst_yunjin:"红毹婵娟",
  sst_gorou:"戎犬锵锵",
  sst_thoma:"渡来介者",
@@ -77,14 +79,14 @@ export default {
   sst_zhongli: "尘世闲游",
   sst_venti: "高天的歌者",
   sst_nilou: "莲光落舞筵",
-  sst_baizhu: "缵生合和",
+  sst_baizhu: "遵生合和",
   sst_zibai: "驹隙隐泉",
   sst_varka: "北风骑士",
   sst_columbina: "空月归魂",
-  sst_nefer: "堙沙的秘闻",
+  sst_nefer: "湮沙的秘闻",
   sst_flins: "诡灯陌影",
   sst_lauma: "永月的祀歌",
-  sst_ineffa: "轰隆雷鸣侠",
+  sst_ineffa: "轰隆雷鸣波",
   sst_navia: "明花蔓舵",
   sst_nahida: "白草净华",
   sst_lyney: "惑光幻戏",

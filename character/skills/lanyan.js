@@ -1,81 +1,125 @@
 import { lib, game, get, ui, _status } from "../../../../noname.js";
-// Object references retain provenance even when native gain tags are cleared on movement.
+
 export function lingRecords(player) { return player.storage.sst_yinling_records || []; }
 export function usesLing(event, player) {
-  return lingRecords(player).some(r => r.target === event.player && event.cards?.some(c => r.cards.includes(c)));
+  return lingRecords(player).some(r => event.cards?.some(c => r.cards.includes(c)));
+}
+export function yinlingPool() {
+  const cards = new Set();
+  for (const move of game.getGlobalHistory("cardMove")) {
+    if (move.name === "cardsDiscard" || move.name === "lose" && move.position === ui.discardPile) {
+      for (const card of move.cards || []) if (get.position(card, true) === "d") cards.add(card);
+    }
+  }
+  return [...cards];
+}
+const sameSuit = cards => cards.length === 2 && cards[0] !== cards[1] && get.suit(cards[0], false) === get.suit(cards[1], false);
+const hasPair = cards => cards.some((card, i) => cards.slice(i + 1).some(other => get.suit(card, false) === get.suit(other, false)));
+export function lingDiscardable(owner, target) {
+  const marked = new Set(lingRecords(owner).flatMap(r => r.cards));
+  return target.getCards("hej").filter(card => marked.has(card) && lib.filter.cardDiscardable(card, target, "sst_pixie"));
+}
+function clearLing(player) {
+  const cards = new Set(lingRecords(player).flatMap(r => r.cards));
+  delete player.storage.sst_yinling_records;
+  for (const target of [...game.players, ...game.dead]) {
+    const removable = [...cards].filter(card => !game.players.some(other => other !== player && lingRecords(other).some(r => r.cards.includes(card))));
+    target.removeGaintag("sst_yinling", removable);
+  }
 }
 export default {
   sst_yinling: {
-    audio: false, locked: false, enable: "phaseUse", usable: 1,
-    position: "he", discard: false, lose: false, delay: false,
-    selectCard: [0, 2], complexCard: true, manualConfirm: true,
-    filter(event, player) { const cards = player.getCards("he"); return cards.some((c,i) => cards.slice(i+1).some(d => get.suit(c,player) === get.suit(d,player))); },
-    filterCard(card, player) { return !ui.selected.cards.length || get.suit(card,player) === get.suit(ui.selected.cards[0],player); },
-    filterTarget: (card, player, target) => target !== player,
-    filterOk: () => ui.selected.cards.length === 2 && ui.selected.targets.length === 1,
-    prompt: "银翎：展示两张同花色牌并交给其他角色", prompt2: false,
-    check: card => 7-get.value(card),
+    audio: false, locked: false, direct: true,
+    trigger: { player: "phaseEnd" },
+    filter() { return hasPair(yinlingPool()); },
     async content(event, trigger, player) {
-      const {cards, target} = event;
-      if (!target.isIn() || cards.length !== 2 || cards.some(c => !player.getCards("he").includes(c)) || get.suit(cards[0],player) !== get.suit(cards[1],player)) return;
-      await player.showCards(cards, "银翎");
-      if (!target.isIn() || cards.some(c => !player.getCards("he").includes(c))) return;
-      (player.storage.sst_yinling_records ||= []).push({target,cards:cards.slice()});
-      await player.give(cards,target);
-      target.addGaintag(cards.filter(c=>target.getCards("he").includes(c)),"sst_yinling");
+      const pool = yinlingPool();
+      if (!hasPair(pool)) return;
+      const validCards = () => ui.selected.buttons.map(button => button.link);
+      const result = await player.chooseButtonTarget({
+        createDialog: ["银翎：选择两张同花色牌与一名角色", pool],
+        prompt2: false, forced: false, canHidden: false,
+        selectButton: [0, 2], selectTarget: [0, 1], complexSelect: true,
+        manualConfirm: true, fanPairedConfirm: true,
+        filterButton(button) {
+          return get.position(button.link, true) === "d"
+            && (!ui.selected.buttons.length || get.suit(button.link, false) === get.suit(ui.selected.buttons[0].link, false));
+        },
+        filterTarget: (card, owner, target) => target.isIn(),
+        filterOk: () => sameSuit(validCards()) && validCards().every(c => get.position(c, true) === "d")
+          && ui.selected.targets.length === 1 && ui.selected.targets[0].isIn(),
+        ai1(button) {
+          const selected = validCards();
+          if (!selected.length && !pool.some(c => c !== button.link && get.position(c, true) === "d" && get.suit(c, false) === get.suit(button.link, false))) return 0;
+          const recipients = ui.selected.targets.length ? ui.selected.targets : game.filterPlayer();
+          return Math.max(0, ...recipients.map(target => get.attitude(player, target) * (get.value(button.link, target) + 2)));
+        },
+        ai2(target) {
+          const value = validCards().reduce((sum, card) => sum + get.value(card, target), 0);
+          return get.attitude(player, target) * (value + 4) / (1 + target.countCards("h") / 5);
+        },
+      }).forResult();
+      const cards = result.links, target = result.targets?.[0];
+      if (!result.bool || !target?.isIn() || !cards || !sameSuit(cards)
+        || cards.some(card => !pool.includes(card) || get.position(card, true) !== "d")) return;
+      player.logSkill("sst_yinling", target);
+      game.trySkillAudio("sst_yinling_give_voice", player, true);
+      (player.storage.sst_yinling_records ||= []).push({ cards: cards.slice() });
+      await target.gain(cards, "gain2");
+      const held = cards.filter(card => target.getCards("he").includes(card));
+      if (held.length) target.addGaintag(held, "sst_yinling");
     },
-    ai: {order: 6, result: {target: (player,target) => get.attitude(player,target)>0 ? 2 : 0}},
-    group: ["sst_yinling_draw", "sst_yinling_return", "sst_yinling_mark"],
+    onremove: clearLing,
+    group: ["sst_yinling_draw", "sst_yinling_expire", "sst_yinling_mark"],
     subSkill: {
+      give_voice: { audio: "ext:原神/audio/lanyan/skill:4:ogg" },
+      use_voice: { audio: "ext:原神/audio/lanyan/skill:3:ogg" },
       mark: {
-        audio:false, forced:true, locked:false, popup:false,
-        trigger:{global:["gainAfter","loseAfter","loseAsyncAfter","equipAfter","addJudgeAfter"]},
-        filter:(event,player)=>lingRecords(player).length>0,
-        async content(event,trigger,player) {
-          const marked=new Set(lingRecords(player).flatMap(r=>r.cards));
-          for(const target of game.players) {
-            const cards=target.getCards("he").filter(c=>marked.has(c));
-            if(cards.length) target.addGaintag(cards,"sst_yinling");
+        audio: false, forced: true, locked: false, popup: false,
+        trigger: { global: ["gainAfter", "loseAfter", "loseAsyncAfter", "equipAfter", "addJudgeAfter"] },
+        filter: (event, player) => lingRecords(player).length > 0,
+        async content(event, trigger, player) {
+          const marked = new Set(lingRecords(player).flatMap(r => r.cards));
+          for (const target of game.players) {
+            const cards = target.getCards("he").filter(c => marked.has(c));
+            if (cards.length) target.addGaintag(cards, "sst_yinling");
           }
-        }
+        },
       },
       draw: {
-        audio:false, forced:true, locked:false, popup:false,
-        trigger:{global:["useCard","respond"]}, filter:usesLing,
-        async content(event,trigger,player) {
-          for (const target of [player,trigger.player].sortBySeat(_status.currentPhase || player)) if(target.isIn()) await target.draw();
-        }
+        audio: false, forced: true, locked: false, popup: false,
+        trigger: { global: ["useCard", "respond"] }, filter: usesLing,
+        async content(event, trigger, player) {
+          game.trySkillAudio("sst_yinling_use_voice", player, true);
+          for (const target of [player, trigger.player].sortBySeat(_status.currentPhase || player)) if (target.isIn()) await target.draw(1, "nodelay");
+        },
       },
-      return: {
-        audio:false, forced:true, locked:false, popup:false,
-        trigger:{global:"phaseAfter"},
-        filter:(event,player)=>lingRecords(player).some(r=>r.target===event.player && r.cards.some(c=>event.player.getCards("hej").includes(c))),
-        async content(event,trigger,player) {
-          const cards=[...new Set(lingRecords(player).filter(r=>r.target===trigger.player).flatMap(r=>r.cards))].filter(c=>trigger.player.getCards("hej").includes(c));
-          if(player.isIn() && trigger.player.isIn() && cards.length) await player.gain(cards,trigger.player,"give");
-        }
-      }
-    }
+      expire: {
+        audio: false, charlotte: true, forced: true, popup: false, firstDo: true, priority: 100,
+        trigger: { player: "phaseBegin" },
+        filter: (event, player) => lingRecords(player).length > 0,
+        async content(event, trigger, player) { clearLing(player); },
+      },
+    },
   },
-  sst_zhenxie: {
-    audio:false, locked:false, direct:true, trigger:{global:"damageBegin4"},
-    filter:(event,player)=>event.num>0 && !!event.nature && event.player.isIn() && event.player.countDiscardableCards(player,"hej")>0,
-    async content(event,trigger,player) {
-      const target=trigger.player;
-      const result=await player.discardPlayerCard(target,"hej","镇邪：你可以弃置其区域内的一张牌")
-        .set("prompt2",false).set("ai",button=>{
-          const card=button.link, known=target===player || get.position(card)!=="h" || !button.classList?.contains("blank");
-          const prevent=known ? get.color(card,target)==="black" : 0.5;
-          const damage=get.damageEffect(target,trigger.source,player,trigger.nature);
-          // buttonValue describes the owner's card value, not our benefit from removing it.
-          // Keep the sign for harmful judgement/equipment cards as well.
-          const attitude=target===player ? 1 : Math.sign(get.attitude(player,target));
-          const discard=-attitude*get.buttonValue(button);
-          return discard - damage*prevent;
-        }).forResult();
-      if(!result.bool) return;
-      player.logSkill("sst_zhenxie",target);
-      if(result.cards?.some(c=>get.color(c,target)==="black")) trigger.cancel();
-    }
-  }
+  sst_pixie: {
+    audio: false, locked: true, forced: true,
+    trigger: { global: "damageBegin4" },
+    filter: (event, player) => event.num > 0 && game.hasNature(event) && event.player.isIn() && lingDiscardable(player, event.player).length > 0,
+    async content(event, trigger, player) {
+      const target = trigger.player;
+      if (!target.isIn() || !lingDiscardable(player, target).length) return;
+      const result = await target.chooseCard("hej", true, "辟邪：弃置一张“翎”")
+        .set("prompt2", false)
+        .set("filterCard", card => lingDiscardable(player, target).includes(card))
+        .set("ai", card => 10 - get.value(card, target)).forResult();
+      const card = result.cards?.[0];
+      if (!result.bool || !target.isIn() || !lingDiscardable(player, target).includes(card)) return;
+      await target.discard(card);
+      if (target.getCards("hej").includes(card)) return;
+      trigger.cancel();
+      game.trySkillAudio("sst_pixie_voice", player, true);
+    },
+    subSkill: { voice: { audio: "ext:原神/audio/lanyan/skill:3:ogg" } },
+  },
 };

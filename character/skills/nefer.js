@@ -9,7 +9,7 @@ const usedIn = (player, phase) => player.getHistory("useCard", event => phaseOf(
 
 export default {
   sst_huanwu: {
-    audio: "ext:原神/audio/nefer/skill:3",
+    audio: ["ext:原神/audio/nefer/skill/sst_huanwu1.ogg", "ext:原神/audio/nefer/skill/sst_huanwu2.ogg", "ext:原神/audio/nefer/skill/sst_huanwu3.ogg"],
     trigger: { player: "phaseUseBegin" },
     filter: (event, player) => player.countCards("h") > 0,
     prompt: "是否发动【幻舞】，明置所有手牌？",
@@ -136,7 +136,7 @@ export default {
     },
   },
   sst_miwen: {
-    audio: "ext:原神/audio/nefer/skill:3",
+    audio: ["ext:原神/audio/nefer/skill/sst_miwen1.ogg", "ext:原神/audio/nefer/skill/sst_miwen2.ogg", "ext:原神/audio/nefer/skill/sst_miwen3.ogg"],
     trigger: { source: "damageBegin2" },
     usable: 1,
     filter: (event, player) => event.player !== player && event.player.isIn(),

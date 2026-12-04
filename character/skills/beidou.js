@@ -1,8 +1,8 @@
 import { game, get } from "../../../../noname.js";
 export default {
- sst_talang_gain_voice:{audio:"ext:原神/audio/beidou/skill:2:mp3"},
- sst_talang_response_voice:{audio:"ext:原神/audio/beidou/skill:3:mp3"},
- sst_talang_release_voice:{audio:"ext:原神/audio/beidou/skill:3:mp3"},
+ sst_talang_gain_voice:{audio:"ext:原神/audio/beidou/skill:2:ogg"},
+ sst_talang_response_voice:{audio:"ext:原神/audio/beidou/skill:3:ogg"},
+ sst_talang_release_voice:{audio:"ext:原神/audio/beidou/skill:3:ogg"},
  // 主动入口只选择伤害目标；与获得蓄力后的询问共用资源，不设置阶段次数。
  sst_talang_release:{
   audio:false,locked:false,enable:"phaseUse",

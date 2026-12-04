@@ -15,8 +15,8 @@ export function getShanlieCounts() {
 }
 
 export default {
-  sst_shanlie_damage_voice: { audio: "ext:原神/audio/varesa/skill:3" },
-  sst_shanlie_recover_voice: { audio: "ext:原神/audio/varesa/skill:2" },
+  sst_shanlie_damage_voice: { audio: "ext:原神/audio/varesa/skill:3:ogg" },
+  sst_shanlie_recover_voice: { audio: "ext:原神/audio/varesa/skill:2:ogg" },
   sst_shanlie: {
     audio: false,
     trigger: { player: "phaseJieshuBegin" },
@@ -81,7 +81,7 @@ export default {
     },
   },
   sst_haoyan: {
-    audio: "ext:原神/audio/varesa/skill:2",
+    audio: "ext:原神/audio/varesa/skill:2:ogg",
     trigger: { player: "phaseDrawBegin2" },
     forced: true,
     filter: (event, player) => !event.numFixed && player.hp > 0,

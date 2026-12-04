@@ -28,7 +28,7 @@ const dixinSafe = player => player.hp > 1 || (player.hp === 1 && player.getCards
 export default {
   sst_dixin: { audio: false, group: ["sst_dixin_give", "sst_dixin_remove"], locked: false },
   sst_dixin_give: {
-    audio: "ext:原神/audio/zhongli/skill:2",
+    audio: "ext:原神/audio/zhongli/skill:2:ogg",
     enable: "phaseUse", usable: 2, locked: false,
     filter: (event, player) => canUseDixin(player),
     prompt: "地心：失去1点体力，选择一名角色获得护甲", prompt2: false,
@@ -61,7 +61,7 @@ export default {
     },
   },
   sst_dixin_remove: {
-    audio: "ext:原神/audio/zhongli/skill:true",
+    audio: "ext:原神/audio/zhongli/skill:true:ogg",
     enable: "phaseUse", usable: 2, locked: false,
     prompt: "地心：移除一名其他角色的护甲", prompt2: false,
     filter: (event, player) => canUseDixin(player)
@@ -106,7 +106,7 @@ export default {
     },
   },
   sst_qianyan_armor: {
-    audio: "ext:原神/audio/zhongli/skill:true",
+    audio: "ext:原神/audio/zhongli/skill:true:ogg",
     logAudio: () => false,
     locked: true, forced: true,
     trigger: { player: "damageAfter" },
@@ -117,7 +117,7 @@ export default {
     },
   },
   sst_xianyou: {
-    audio: "ext:原神/audio/zhongli/skill:true",
+    audio: "ext:原神/audio/zhongli/skill:true:ogg",
     logAudio: () => false,
     zhuSkill: true, locked: false, enable: "phaseUse", usable: 1,
     prompt: "闲游：弃置其他蜀势力角色区域内的一张牌", prompt2: false,

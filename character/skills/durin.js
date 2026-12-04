@@ -1,7 +1,7 @@
 import { game, get, lib } from "../../../../noname.js";
 
 const unfinished = "sst_hundun_weijing";
-const audio = "ext:原神/audio/durin/skill:3";
+const audio = "ext:原神/audio/durin/skill:3:ogg";
 const silent = ["tao", "wuzhong", "taoyuan", "wugu"];
 const ordering = card => get.position(card, true) === "o";
 

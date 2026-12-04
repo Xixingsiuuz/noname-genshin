@@ -17,6 +17,12 @@ const context = {
 };
 vm.runInNewContext(source, context);
 const skills = context.skills;
+// Keep the local engine's required-tag behavior: getExpansions() is not all cards.
+const nativePlayer = readFileSync(new URL("../../../noname/library/element/player.js", import.meta.url), "utf8");
+const nativeCard = readFileSync(new URL("../../../noname/library/element/card.js", import.meta.url), "utf8");
+const getExpansions = new Function(`return ({${nativePlayer.match(/  getExpansions\(tag\) \{[\s\S]*?\n  \}/)[0]}}).getExpansions;`)();
+const hasGaintag = new Function(`return ({${nativeCard.match(/  hasGaintag\(tag\) \{[\s\S]*?\n  \}/)[0]}}).hasGaintag;`)();
+const card = id => ({id, gaintag:[], hasGaintag});
 const ancestor = (parent, predicate) => {
   while (parent) {
     if (typeof predicate === "function" ? predicate(parent) : parent.name === predicate) return parent;
@@ -113,24 +119,38 @@ assert.equal(skills.sst_xingmie_buff.filter({ card: { name: "juedou" } }), false
 let expansions = [], sealed = [];
 const target = {
   storage: {},
-  isIn: () => true, countCards: () => 2, getCards: () => hand,
+  isIn: () => true, countCards: () => 2,
+  getCards(position, filter) {
+    const cards = position === "x" ? expansions : hand;
+    return filter ? cards.filter(filter) : cards.slice();
+  },
   addSkill(skill) { assert.equal(skill, "sst_guiji_store"); },
   addTempSkill(skill, expiry) {
     assert.equal(skill, "sst_guiji_silenced");
     assert.equal(expiry.global, "phaseAfter");
   },
-  getExpansions: tag => tag ? expansions.filter(c => sealed.includes(c)) : expansions,
+  getExpansions,
   async addToExpansion(params) {
     assert.equal(params.visible, false);
     assert.equal(params.gaintag[0], "sst_guiji_store");
+    for (const card of params.cards) card.gaintag.push(...params.gaintag);
     sealed.push(...params.cards); expansions.push(...params.cards);
     hand = hand.filter(c => !params.cards.includes(c));
   },
-  async gain(cards) { calls.push("return"); hand.push(...cards); expansions = []; sealed = []; },
-  async loseToDiscardpile(cards) { calls.push("discard"); assert.equal(cards.length, expansions.length); expansions=[];sealed=[]; },
+  async gain(cards) {
+    calls.push("return"); hand.push(...cards);
+    expansions = expansions.filter(c => !cards.includes(c));
+    sealed = sealed.filter(c => !cards.includes(c));
+  },
+  async loseToDiscardpile(cards) {
+    calls.push("discard");
+    assert.ok(cards.every(c => c.hasGaintag("sst_guiji_store")), "不能弃置其他技能放置的牌");
+    expansions = expansions.filter(c => !cards.includes(c));
+    sealed = sealed.filter(c => !cards.includes(c));
+  },
   removeSkill() {},
 };
-let hand = [{id:1},{id:2}];
+let hand = [card(1),card(2)];
 const owner = { ...player, storage:{}, choosePlayerCard(t, position, forced) {
   assert.equal(t,target);assert.equal(position,"hej");assert.equal(forced,true);
   return {set(){return this},async forResult(){return {cards:[hand[0]]}}};
@@ -146,22 +166,43 @@ await skills.sst_guiji.content({},designated,owner);
 await skills.sst_guiji.content({},designated,owner);
 assert.equal(voiceCalls.length,0,"盖牌不播音");
 assert.equal(expansions.length,2,"每次指定目标立即扣一张牌");
+assert.equal(target.getExpansions().length,0,"原生 getExpansions 不传标签不会返回全部扩展牌");
+assert.equal(target.getExpansions("sst_guiji_store").length,2);
 const store=skills.sst_guiji_store;
 assert.equal(store.filter({name:"damage",num:0},target),false);
 assert.equal(store.filter({name:"damage",num:1},target),true);
+const otherDamaged = card("other-expansion-damaged");
+expansions.push(otherDamaged);
 await store.content({}, {name:"damage",num:1},target);
 assert.equal(voiceCalls.length,1);
 assert.equal(voiceCalls[0][0],"sst_guiji_capture");
 assert.equal(voiceCalls[0][1],owner);
 assert.equal(calls.pop(),"discard","任何来源伤害弃置扣牌");
+assert.deepEqual(expansions,[otherDamaged],"受到伤害后保留其他技能的扩展牌");
 assert.equal(store.filter({name:"phase"},target),false,"已弃置的牌不能返还");
-hand=[{id:3}];
+hand=[card(3)];
 await skills.sst_guiji.content({},designated,owner);
-expansions.push({id:"other-expansion"});
+const otherReturned = card("other-expansion");
+expansions.push(otherReturned);
 await store.content({}, {name:"phase"},target);
 assert.equal(calls.pop(),"return");
 assert.equal(voiceCalls.length,1,"回合结束返还不播音");
-assert.equal(hand.length,2,"回合结束取得武将牌上的牌");
+assert.equal(hand.length,1,"回合结束只取得归寂放置的牌");
+assert.deepEqual(expansions,[otherDamaged,otherReturned],"返还后其他技能的扩展牌仍原样保留");
+hand=[card(4),card(5)];
+await skills.sst_guiji.content({},designated,owner);
+await skills.sst_guiji.content({},designated,owner);
+const movedAway = target.getExpansions("sst_guiji_store")[0];
+expansions = expansions.filter(c => c !== movedAway);
+await store.content({}, {name:"phase"},target);
+assert.equal(hand.length,1,"只返还结算时仍在武将牌上的牌");
+assert.ok(!hand.includes(movedAway),"已被其他效果移走的扣牌不会重新拿回");
+assert.equal(store.filter({name:"phase"},target),false,"返还后不重复结算");
+assert.deepEqual(expansions,[otherDamaged,otherReturned],"牌被移走时仍不影响其他技能的扩展牌");
+hand=[card(6)];
+await skills.sst_guiji.content({},designated,owner);
+store.onremove(target);
+assert.deepEqual(expansions,[otherDamaged,otherReturned],"移除归寂扣牌标记也只清理归寂放置的牌");
 owner.storage.sst_xingmie=true;status.currentPhase={};
 assert.equal(skills.sst_guiji.filter(designated,owner),false);
 status.currentPhase=owner;
@@ -177,3 +218,51 @@ assert.equal(skills.sst_guiji_silenced.skillBlocker("locked", blockedTarget), fa
 skills.sst_guiji_silenced.onremove(blockedTarget, "sst_guiji_silenced");
 assert.deepEqual(blockerCalls, [["add", "sst_guiji_silenced"], ["remove", "sst_guiji_silenced"]]);
 console.log("丝柯克：首次获牌、指定目标封印、逐次扣牌、伤后弃牌、回合结束返还、封印到期清理及星灭顺序检查通过。");
+
+// 实际发动路径取出选牌 AI，覆盖藤甲、属性、敌友和防具失效。
+const armor = { name: "tengjia", value: 4 }, valuable = { name: "shan", value: 9 };
+let attitude = -1, ignored = false, invalid = false, equipped = true, rank;
+context.get.value = c => c.value;
+context.get.attitude = () => attitude;
+context.game.hasNature = c => !!c.nature;
+const aiTarget = {
+  isIn: () => true, addTempSkill() {}, countCards: () => 2,
+  getCards: () => equipped ? [armor] : [], getEquip: () => equipped ? armor : null, hasSkillTag: () => invalid,
+};
+const aiPlayer = {
+  hasSkillTag: () => ignored,
+  choosePlayerCard() { return {
+    set(key, value) { if (key === "ai") rank = value; return this; },
+    forResult: async () => ({ cards: [] }),
+  }; },
+};
+const aiTrigger = { target: aiTarget, card: { name: "sha" } };
+await skills.sst_guiji.content({}, aiTrigger, aiPlayer);
+const score = c => rank({ link: c });
+assert(score(armor) > score(valuable), "普通杀优先盖敌方藤甲");
+aiTrigger.card.nature = "fire";
+assert(score(armor) < score(valuable), "火杀不盲目移除增伤藤甲");
+aiTrigger.card.nature = "thunder";
+assert(score(armor) < score(valuable), "雷杀沿用正常估值");
+delete aiTrigger.card.nature;
+attitude = 1;
+assert(score(armor) < score(valuable), "友方保留阻挡普通杀的藤甲");
+attitude = -1;
+for (const state of ["ignored", "invalid", "hand"]) {
+  ignored = state === "ignored"; invalid = state === "invalid"; equipped = state !== "hand";
+  assert(score(armor) < score(valuable), "不奖励无效防具或手中的藤甲");
+}
+
+ignored = invalid = false; equipped = true;
+armor.name = "bagua";
+assert(score(armor) > score(valuable), "有效防具沿用破军加权");
+attitude = 1;
+assert.equal(score(armor), -4, "友方不追加破军防具奖励");
+attitude = -1;
+ignored = true;
+assert.equal(score(armor), 4, "无视防具时恢复静态估值");
+ignored = false; invalid = true;
+assert.equal(score(armor), 4, "防具失效时恢复静态估值");
+invalid = false; equipped = false;
+assert.equal(score(armor), 4, "手中防具不获得装备奖励");
+console.log("归寂 AI：破军防具加权与藤甲情境判断检查通过。");

@@ -53,7 +53,7 @@ export default {
       if (both && removed < 3) await player.loseHp(3 - removed);
     },
   },
-  sst_polang_gain_voice: { audio: "ext:原神/audio/mualani/skill:6", charlotte: true },
-  sst_polang_release_voice: { audio: "ext:原神/audio/mualani/skill:3", charlotte: true },
+  sst_polang_gain_voice: { audio: ["ext:原神/audio/mualani/skill/sst_polang_gain_voice1.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice2.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice3.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice4.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice5.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice6.ogg"], charlotte: true },
+  sst_polang_release_voice: { audio: ["ext:原神/audio/mualani/skill/sst_polang_release_voice1.ogg", "ext:原神/audio/mualani/skill/sst_polang_release_voice2.ogg", "ext:原神/audio/mualani/skill/sst_polang_release_voice3.ogg"], charlotte: true },
   sst_polang_heavy_voice: { audio: "ext:原神/audio/mualani/skill:3", charlotte: true },
 };

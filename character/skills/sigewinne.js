@@ -4,7 +4,7 @@ const care = "sst_jingyang_hehu";
 
 export default {
   sst_jingyang: {
-    audio: "ext:原神/audio/sigewinne/skill:3",
+    audio: "ext:原神/audio/sigewinne/skill:3:ogg",
     enable: "phaseUse",
     usable: 1,
     position: "h",
@@ -27,7 +27,7 @@ export default {
   },
   // 标记效果归持有者所有，不依赖施加标记的希格雯仍在场或仍有静养。
   sst_jingyang_hehu: {
-    audio: "ext:原神/audio/sigewinne/skill:3",
+    audio: "ext:原神/audio/sigewinne/skill:3:ogg",
     charlotte: true,
     marktext: "护",
     intro: { content: "准备阶段回复1点体力；此标记不可叠加。" },
@@ -40,7 +40,7 @@ export default {
     },
   },
   sst_jiyu: {
-    audio: "ext:原神/audio/sigewinne/skill:3",
+    audio: "ext:原神/audio/sigewinne/skill:3:ogg",
     trigger: { global: "damageEnd" },
     direct: true,
     filter(event, player) {

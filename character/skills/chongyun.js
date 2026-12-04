@@ -53,7 +53,7 @@ export function xingluoDiscardAI(player,target,button) {
 }
 
 export default {
- sst_xingluo_hurt:{audio:"ext:原神/audio/chongyun/skill:3"},
+ sst_xingluo_hurt:{audio:"ext:原神/audio/chongyun/skill:3:ogg"},
  sst_xingluo:{audio:"ext:原神/audio/chongyun/skill:3:ogg",chargeSkill:4,locked:false,direct:true,trigger:{player:"phaseUseBegin"},
  filter(e,p){return p.countCharge()>=3&&game.hasPlayer(t=>t!==p&&t.isIn());},
  async content(e,t,p){

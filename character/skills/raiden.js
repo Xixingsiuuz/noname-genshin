@@ -70,14 +70,14 @@ function spendWuxiangSha(result, player) {
 }
 
 export default {
-  sst_wuxiang_ready_voice: { audio: "ext:原神/audio/raiden/skill:true" },
-  sst_wuxiang_hurt_voice: { audio: "ext:原神/audio/raiden/skill:true" },
-  sst_wuxiang_sha_voice: { audio: "ext:原神/audio/raiden/skill:true" },
-  sst_wuxiang_duel_voice: { audio: "ext:原神/audio/raiden/skill:true" },
-  sst_wuxiang_thunder_voice: { audio: "ext:原神/audio/raiden/skill:3" },
-  sst_suoguo_voice: { audio: "ext:原神/audio/raiden/skill:3" },
-  sst_yushen_awaken_voice: { audio: "ext:原神/audio/raiden/skill:true" },
-  sst_yushen_voice: { audio: ["ext:原神/audio/raiden/skill/sst_yushen_voice.mp3", "ext:原神/audio/raiden/skill/sst_yushen_voice_hm.mp3", "ext:原神/audio/raiden/skill/sst_yushen_voice_cooking.mp3"] },
+  sst_wuxiang_ready_voice: { audio: "ext:原神/audio/raiden/skill:true:ogg" },
+  sst_wuxiang_hurt_voice: { audio: "ext:原神/audio/raiden/skill:true:ogg" },
+  sst_wuxiang_sha_voice: { audio: "ext:原神/audio/raiden/skill:true:ogg" },
+  sst_wuxiang_duel_voice: { audio: "ext:原神/audio/raiden/skill:true:ogg" },
+  sst_wuxiang_thunder_voice: { audio: "ext:原神/audio/raiden/skill:3:ogg" },
+  sst_suoguo_voice: { audio: "ext:原神/audio/raiden/skill:3:ogg" },
+  sst_yushen_awaken_voice: { audio: "ext:原神/audio/raiden/skill:true:ogg" },
+  sst_yushen_voice: { audio: ["ext:原神/audio/raiden/skill/sst_yushen_voice.ogg", "ext:原神/audio/raiden/skill/sst_yushen_voice_hm.ogg", "ext:原神/audio/raiden/skill/sst_yushen_voice_cooking.ogg"] },
 
   sst_wuxiang: {
     resolveCharge: gainResolve,

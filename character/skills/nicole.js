@@ -40,13 +40,13 @@ function xuanjiThreatened(player, target) {
     && get.effect(target, card, player, target) < 0);
 }
 export default {
-  sst_tianlin_before: { audio: "ext:原神/audio/nicole/skill:2" },
-  sst_tianlin_after: { audio: "ext:原神/audio/nicole/skill:5" },
-  sst_duanyu_guard: { audio: "ext:原神/audio/nicole/skill:3" },
-  sst_tianlin_draw_voice: { audio: "ext:原神/audio/nicole/skill:3" },
-  sst_xuanji_story: { audio: "ext:原神/audio/nicole/skill:5" },
-  sst_duanyu_success: { audio: "ext:原神/audio/nicole/skill/sst_duanyu_success.mp3" },
-  sst_duanyu_failure: { audio: "ext:原神/audio/nicole/skill/sst_duanyu_failure.mp3" },
+  sst_tianlin_before: { audio: "ext:原神/audio/nicole/skill:2:ogg" },
+  sst_tianlin_after: { audio: "ext:原神/audio/nicole/skill:5:ogg" },
+  sst_duanyu_guard: { audio: "ext:原神/audio/nicole/skill:3:ogg" },
+  sst_tianlin_draw_voice: { audio: "ext:原神/audio/nicole/skill:3:ogg" },
+  sst_xuanji_story: { audio: "ext:原神/audio/nicole/skill:5:ogg" },
+  sst_duanyu_success: { audio: "ext:原神/audio/nicole/skill/sst_duanyu_success.ogg" },
+  sst_duanyu_failure: { audio: "ext:原神/audio/nicole/skill/sst_duanyu_failure.ogg" },
 
   sst_tianlin: {
     audio: false,

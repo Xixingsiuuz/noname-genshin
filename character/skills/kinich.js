@@ -93,8 +93,8 @@ export default {
       },
     },
   },
-  sst_xuanlie_sha_voice: { audio: "ext:原神/audio/kinich/skill:2" },
-  sst_xuanlie_gain_voice: { audio: "ext:原神/audio/kinich/skill:2" },
-  sst_shouxing_yang_voice: { audio: "ext:原神/audio/kinich/skill:2" },
-  sst_shouxing_yin_voice: { audio: "ext:原神/audio/kinich/skill:2" },
+  sst_xuanlie_sha_voice: { audio: "ext:原神/audio/kinich/skill:2:ogg" },
+  sst_xuanlie_gain_voice: { audio: "ext:原神/audio/kinich/skill:2:ogg" },
+  sst_shouxing_yang_voice: { audio: "ext:原神/audio/kinich/skill:2:ogg" },
+  sst_shouxing_yin_voice: { audio: "ext:原神/audio/kinich/skill:2:ogg" },
 };

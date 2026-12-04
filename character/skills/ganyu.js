@@ -20,7 +20,7 @@ function attackValue(player) {
 
 export default {
   sst_liutian: {
-    audio: "ext:原神/audio/ganyu/skill:4", logAudio: () => false,
+    audio: ["ext:原神/audio/ganyu/skill/sst_liutian1.ogg", "ext:原神/audio/ganyu/skill/sst_liutian2.ogg", "ext:原神/audio/ganyu/skill/sst_liutian3.ogg", "ext:原神/audio/ganyu/skill/sst_liutian4.ogg"], logAudio: () => false,
     locked: false, chargeSkill: 2, group: "sst_liutian_sha",
     init(player) {
       if (!player.storage.sst_liutian_initialized) {
@@ -64,7 +64,7 @@ export default {
     } } },
   },
   sst_linji: {
-    audio: "ext:原神/audio/ganyu/skill:3", logAudio: () => false,
+    audio: ["ext:原神/audio/ganyu/skill/sst_linji1.ogg", "ext:原神/audio/ganyu/skill/sst_linji2.ogg", "ext:原神/audio/ganyu/skill/sst_linji3.ogg"], logAudio: () => false,
     locked: false, direct: true, trigger: { global: "phaseZhunbeiBegin" },
     filter(event, player) { return event.player !== player && event.player.isIn() && uses(player) < 1; },
     async content(event, trigger, player) {
@@ -111,7 +111,7 @@ export default {
     },
   },
   sst_xingzuo: {
-    audio: "ext:原神/audio/ganyu/skill:4", logAudio: () => false,
+    audio: ["ext:原神/audio/ganyu/skill/sst_xingzuo1.ogg", "ext:原神/audio/ganyu/skill/sst_xingzuo2.ogg", "ext:原神/audio/ganyu/skill/sst_xingzuo3.ogg", "ext:原神/audio/ganyu/skill/sst_xingzuo4.ogg"], logAudio: () => false,
     locked: false, direct: true, trigger: { global: "phaseDiscardEnd" },
     filter(event, player) { return eligible(event, player) && discarded(event).length > 0; },
     async content(event, trigger, player) {

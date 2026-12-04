@@ -3,15 +3,22 @@ import { game, get, _status } from "../../../../noname.js";
 export const damagedBy = use => game.players.concat(game.dead).some(target =>
   target.getAllHistory("damage", evt => evt.num > 0 && evt.getParent("useCard") === use).length);
 export default {
+  sst_liemo_start_voice: { audio: "ext:原神/audio/prune/skill:3:ogg" },
+  sst_liemo_damage_voice: { audio: "ext:原神/audio/prune/skill:6:ogg" },
+  sst_liemo_gain_voice: { audio: "ext:原神/audio/prune/skill:3:ogg" },
+  sst_rumo_discard_voice: { audio: "ext:原神/audio/prune/skill:3:ogg" },
+  sst_rumo_draw_voice: { audio: "ext:原神/audio/prune/skill:4:ogg" },
+
   sst_liemo: {
     audio: false, locked: false, enable: "phaseUse", selectTarget: 1,
     filterTarget(card, player, target) {
-      return !player.getHistory("useSkill", evt => evt.skill === "sst_liemo" && evt.targets?.includes(target)).length
+      return target !== player && !player.getHistory("useSkill", evt => evt.skill === "sst_liemo" && evt.targets?.includes(target)).length
         && player.canUse({ name: "huogong", isCard: true }, target);
     },
     async content(event, trigger, player) {
       const target = event.target;
-      if (!target.isIn() || !player.canUse({ name: "huogong", isCard: true }, target)) return;
+      if (target === player || !target.isIn() || !player.canUse({ name: "huogong", isCard: true }, target)) return;
+      game.trySkillAudio("sst_liemo_start_voice", player, true);
       const use = player.useCard({ name: "huogong", isCard: true }, target);
       use.sst_liemo = true;
       await use;
@@ -22,11 +29,23 @@ export default {
         .set("prompt2", false).set("ai", () => get.attitude(target, player) > 0).forResult();
       if (result.bool && player.isIn() && target.isIn()) {
         const available = cards.filter(card => target.getCards("h").includes(card));
-        if (available.length) await target.give(available, player);
+        if (available.length) {
+          await target.give(available, player);
+          if (available.some(card => player.getCards("h").includes(card))) game.trySkillAudio("sst_liemo_gain_voice", player, true);
+        }
       }
     },
-    group: "sst_liemo_record",
+    group: ["sst_liemo_record", "sst_liemo_damage"],
     subSkill: {
+      damage: {
+        audio: false, locked: false, forced: true, popup: false,
+        trigger: { source: "damageEnd" },
+        filter(event, player) {
+          const use = event.getParent("useCard");
+          return event.num > 0 && use?.sst_liemo && use.player === player && event.card === use.card;
+        },
+        content(event, trigger, player) { game.trySkillAudio("sst_liemo_damage_voice", player, true); },
+      },
       record: {
         trigger: { global: "showCardsAfter" }, forced: true, popup: false, locked: false,
         filter(event, player) {
@@ -39,29 +58,31 @@ export default {
       },
     },
     ai: { order: 8, result: { target(player, target) {
-      return get.effect(target, { name: "huogong" }, player, target) / 5;
+      const attack = get.effect(target, { name: "huogong" }, player, target) / 5;
+      // A friend may voluntarily trade the shown card; a hostile target need not give it.
+      const gift = get.attitude(player, target) > 0 && target.countCards("h") > 1 ? 0.5 : 0;
+      return attack + gift;
     } } },
   },
   sst_rumo: {
-    audio: false, locked: false, direct: true, trigger: { player: "phaseJieshuBegin" },
+    audio: false, locked: true, forced: true, trigger: { player: "phaseJieshuBegin" },
     async content(event, trigger, player) {
       const victims = [...new Set(player.getHistory("sourceDamage", evt => evt.num > 0 && evt.player !== player).map(evt => evt.player))];
       if (victims.length) {
-        if (!(await player.chooseBool("入魔：是否弃置受伤角色各一张牌？").set("prompt2", false)
-          .set("ai", () => victims.reduce((sum, target) => sum + (target.isIn() && target.countDiscardableCards(player, "he") ? get.effect(target, { name: "guohe" }, player, player) : 0), 0) > 0).forResult()).bool) return;
-        player.logSkill("sst_rumo");
+        let voiced = false;
         victims.sortBySeat(_status.currentPhase || player);
         for (const target of victims) {
-          if (player.isIn() && target.isIn() && target.countDiscardableCards(player, "he")) await player.discardPlayerCard(target, "he", true);
+          if (player.isIn() && target.isIn() && target.countDiscardableCards(player, "he")) {
+            if (!voiced) { game.trySkillAudio("sst_rumo_discard_voice", player, true); voiced = true; }
+            await player.discardPlayerCard(target, "he", true);
+          }
         }
       } else {
-        const result = await player.chooseTarget([0, Infinity], "入魔：选择本回合失去过牌的角色", (card, actor, target) =>
-          target.getHistory("lose", evt => evt.cards?.length).length > 0)
-          .set("prompt2", false).set("ai", target => get.attitude(player, target)).forResult();
-        if (!result.bool) return;
-        player.logSkill("sst_rumo", result.targets);
-        const targets = [...new Set([player, ...(result.targets || [])])].sortBySeat(_status.currentPhase || player);
-        for (const target of targets) if (target.isIn()) await target.draw();
+        // The unconditional draw and the lost-card draw are separate entitlements.
+        const targets = [player, ...game.players.filter(target => target.getHistory("lose", evt => evt.cards?.length).length > 0)]
+          .sortBySeat(_status.currentPhase || player);
+        game.trySkillAudio("sst_rumo_draw_voice", player, true);
+        for (const target of targets) if (target.isIn()) await target.draw(1, "nodelay");
       }
     },
   },

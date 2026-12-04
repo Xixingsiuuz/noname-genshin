@@ -1,12 +1,12 @@
 import { game, get, lib, _status } from "../../../../noname.js";
 
 export default {
-  sst_guiwang_damage: { audio: "ext:原神/audio/itto/skill:true" },
-  sst_guiwang_hurt: { audio: "ext:原神/audio/itto/skill:2" },
+  sst_guiwang_damage: { audio: "ext:原神/audio/itto/skill:true:ogg" },
+  sst_guiwang_hurt: { audio: "ext:原神/audio/itto/skill:2:ogg" },
   sst_guiwang_move: { audio: ["ext:原神/audio/itto/skill/sst_guiwang_move1.ogg", "ext:原神/audio/itto/skill/sst_guiwang_move2.ogg"] },
-  sst_yongyi_lose: { audio: "ext:原神/audio/itto/skill:3" },
+  sst_yongyi_lose: { audio: "ext:原神/audio/itto/skill:3:ogg" },
   sst_guiwang: {
-    audio: "ext:原神/audio/itto/skill:2",
+    audio: "ext:原神/audio/itto/skill:2:ogg",
     logAudio: () => false,
     chargeSkill: 5,
     locked: false,
@@ -63,7 +63,7 @@ export default {
     },
   },
   sst_yongyi: {
-    audio: "ext:原神/audio/itto/skill:4",
+    audio: "ext:原神/audio/itto/skill:4:ogg",
     logAudio: () => false,
     enable: "phaseUse",
     usable: 1,

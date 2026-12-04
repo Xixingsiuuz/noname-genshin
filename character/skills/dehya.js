@@ -1,5 +1,5 @@
 import { game, get, _status } from "../../../../noname.js";
-const voicePath = "ext:原神/audio/dehya/skill:3";
+const voicePath = "ext:原神/audio/dehya/skill:3:ogg";
 export default {
  sst_shixue_self: { audio: voicePath },
  sst_shixue_ally: { audio: voicePath },
