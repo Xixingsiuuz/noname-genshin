@@ -15,9 +15,9 @@ export function getShanlieCounts() {
 }
 
 export default {
-  fan_shanlie_damage_voice: { audio: "ext:原神/audio/varesa/skill:3" },
-  fan_shanlie_recover_voice: { audio: "ext:原神/audio/varesa/skill:2" },
-  fan_shanlie: {
+  sst_shanlie_damage_voice: { audio: "ext:原神/audio/varesa/skill:3:ogg" },
+  sst_shanlie_recover_voice: { audio: "ext:原神/audio/varesa/skill:2:ogg" },
+  sst_shanlie: {
     audio: false,
     trigger: { player: "phaseJieshuBegin" },
     direct: true,
@@ -40,7 +40,7 @@ export default {
         }).forResult();
       if (result.control === "取消") return;
       const both = result.control === "背水";
-      player.logSkill("fan_shanlie");
+      player.logSkill("sst_shanlie");
       // 先登记代价，避免自伤等嵌套结算中断技能后漏记。
       if (both) player.skip("phaseUse");
       const pending = [];
@@ -64,7 +64,7 @@ export default {
       for (const { mode, targets } of pending) {
         if (!targets.some(target => target.isIn())) continue;
         await previousVoice;
-        const audio = game.trySkillAudio(mode === "造成伤害" ? "fan_shanlie_damage_voice" : "fan_shanlie_recover_voice", player, true);
+        const audio = game.trySkillAudio(mode === "造成伤害" ? "sst_shanlie_damage_voice" : "sst_shanlie_recover_voice", player, true);
         previousVoice = audio && !audio.ended ? new Promise(resolve => {
           const finish = () => { clearTimeout(timer); resolve(); };
           const timer = setTimeout(finish, 10000);
@@ -80,8 +80,8 @@ export default {
       }
     },
   },
-  fan_haoyan: {
-    audio: "ext:原神/audio/varesa/skill:2",
+  sst_haoyan: {
+    audio: "ext:原神/audio/varesa/skill:2:ogg",
     trigger: { player: "phaseDrawBegin2" },
     forced: true,
     filter: (event, player) => !event.numFixed && player.hp > 0,

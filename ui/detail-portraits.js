@@ -1,105 +1,176 @@
-import smoothPortraits from "./smooth-portrait-map.js";
-import { originalPortraits } from "../character/character.js";
-function smoothUrl(value) {
-  for (const [source, target] of Object.entries(smoothPortraits)) value = value.replace(source, target);
-  return value;
-}
-// 对局头像与详情立绘分别取景，保留原生详情弹窗交互。
+import { collectedPortrait, collectedPortraits, refreshCollectedDetail } from "./collected-portraits.js";
+
 export function hutaoPortrait(lib, kind) {
-  const file = lib.config.skin?.fan_hutao?.[0];
-  const name = file === "1.png" ? "hutao-skin1" : file === "2.png" ? "hutao-skin2" : "hutao";
-  const url = `${lib.assetURL}extension/原神/image/character/portraits/${name}-${kind}.png`;
-  return kind === "detail" ? url : smoothUrl(url);
+  return collectedPortrait(lib, "sst_hutao", kind);
 }
-export function installDetailPortraits(ui, lib) {
+
+// Three independent runtime resources; selecting skins uses native persistence.
+export function installDetailPortraits(ui, lib, game) {
+  installPortraitDialogOpening(ui, lib);
+  if (!game.getExtensionConfig("原神", "lisa_skin_number_v2")) {
+    const selected = lib.config.skin?.sst_lisa;
+    if (selected?.[0] === "1.png") {
+      lib.config.skin.sst_lisa = ["2.png", `${lib.assetURL || ""}extension/原神/image/skin/sst_lisa/arena/2.png`];
+      game.saveConfig("skin", lib.config.skin);
+    }
+    game.saveExtensionConfig("原神", "lisa_skin_number_v2", true);
+  }
+  let relocatedSkin = false;
+  for (const [id, entry] of Object.entries(collectedPortraits)) {
+    const selected = lib.config.skin?.[id];
+    const skin = entry.skins[selected?.[0]];
+    // Keep native persisted selections valid after moving the arena file.
+    // Unknown plugin skins and already-canonical paths are left alone.
+    if (skin && selected[1]?.endsWith(`image/skin/${id}/${selected[0]}`)) {
+      selected[1] = `${lib.assetURL || ""}extension/原神/${skin.arena}`;
+      relocatedSkin = true;
+    }
+  }
+  if (relocatedSkin) game?.saveConfig("skin", lib.config.skin);
   const preset = ui.create?.buttonPresets?.character;
-  if (preset && !preset.fanGanyuPortrait) {
+  if (preset && !preset.sstPortraitLayout) {
     const character = function (...args) {
-      const node = preset.apply(this, args);
-      if (node?.link === "fan_wanderer") node.style.backgroundImage = `url("${lib.assetURL}extension/原神/image/character/portraits/wanderer-select.png")`;
-      if (["fan_sandrone", "fan_sp_sandrone"].includes(node?.link)) node.style.backgroundImage = `url("${lib.assetURL}extension/原神/image/character/portraits/sandrone-select.png")`;
-      if (node?.link === "fan_re_zhongli") node.style.backgroundImage = `url("${lib.assetURL}extension/原神/image/character/portraits/zhongli-rework-select.png")`;
-      if (node?.link === "fan_linnea") node.style.backgroundImage = `url("${lib.assetURL}extension/原神/image/character/portraits/linnea-select.png")`;
-      if (node?.link === "fan_nicole") node.style.backgroundImage = `url("${lib.assetURL}extension/原神/image/character/portraits/nicole-select.png")`;
-      if (["fan_citlali", "fan_sp_citlali"].includes(node?.link)) node.style.backgroundImage = `url("${lib.assetURL}extension/原神/image/character/portraits/citlali-select.png")`;
-      if (node?.link === "fan_mona") node.style.backgroundImage = `url("${lib.assetURL}extension/原神/image/character/portraits/mona-select.png")`;
-      if (node?.link === "fan_qiqi") node.style.backgroundImage = `url("${lib.assetURL}extension/原神/image/character/portraits/qiqi-select.png")`;
-      if (node?.link === "fan_jean") node.style.backgroundImage = `url("${lib.assetURL}extension/原神/image/character/portraits/jean-select-centered-20261028.png")`;
-      if (node?.link === "fan_xiao") node.style.backgroundImage = `url("${lib.assetURL}extension/原神/image/character/portraits/xiao-select.png")`;
-      if (node?.link === "fan_ganyu") node.style.backgroundImage = `url("${lib.assetURL}extension/原神/image/character/portraits/ganyu-select.png")`;
-      if (node?.link === "fan_hutao") node.style.backgroundImage = `url("${hutaoPortrait(lib, "select")}")`;
-      if (node?.style.backgroundImage) node.style.backgroundImage = smoothUrl(node.style.backgroundImage);
+      // Include the offending ID when a scene or another pack supplies malformed data.
+      // Do not invent HP: that would silently change the character's rules.
+      let node;
+      try {
+        node = preset.apply(this, args);
+      } catch (error) {
+        const id = args[0];
+        console.error("[原神] 创建武将按钮失败", id, lib.character?.[id], error);
+        throw new Error(`创建武将按钮失败：${String(id)}；${error.message}`, { cause: error });
+      }
+      const image = collectedPortrait(lib, node?.link, "select");
+      if (image) {
+        node.style.backgroundImage = `url("${image}")`;
+        node.classList?.add("sst-collected-character");
+      }
+      // Native skin selection calls sourcenode.setBackground(character), which
+      // uses the arena crop. Keep character buttons on their select crop after
+      // that call and after native skin persistence has completed.
+      if (node && typeof MutationObserver !== "undefined") {
+        const refresh = () => {
+          const selectedImage = collectedPortrait(lib, node.link, "select");
+          if (!selectedImage) return;
+          const value = `url("${selectedImage}")`;
+          if (node.style.backgroundImage !== value) node.style.backgroundImage = value;
+        };
+        const observer = new MutationObserver(refresh);
+        observer.observe(node, { attributes: true, attributeFilter: ["style"] });
+      }
       return node;
     };
-    character.fanGanyuPortrait = true;
+    character.sstPortraitLayout = true;
     ui.create.buttonPresets.character = character;
   }
-  const detailImages = {
-    fan_wanderer: "../originals/wanderer.png",
-    ...Object.fromEntries(Object.entries(originalPortraits).map(([id, path]) => [id, `../${path.slice("image/character/".length)}`])),
-    fan_re_zhongli: "zhongli-rework-detail.png",
-    fan_sp_sandrone: "sandrone-detail.png",
-    fan_sandrone: "sandrone-detail.png",
-    fan_linnea: "linnea-detail.png",
-    fan_nicole: "nicole-detail.png",
-    fan_citlali: "citlali-detail.png",
-    fan_sp_citlali: "citlali-detail.png",
-    fan_mona: "mona-detail.png",
-    fan_qiqi: "qiqi-detail.png",
-    fan_jean: "jean-detail-centered-20261028.png",
-    fan_xiao: "xiao-detail-centered-20261027.png",
-    fan_ganyu: "ganyu-detail.png",
-    fan_kokomi: "kokomi-detail.png",
-    fan_xianyun: "xianyun.png",
-    fan_skirk: "skirk-v2.png",
-    fan_shenhe: "shenhe.png",
-  };
-  if (typeof document !== "undefined" && !document.getElementById("fan-xianyun-detail-style")) {
+  if (typeof document !== "undefined" && !document.getElementById("sst-xianyun-detail-style")) {
     const style = document.createElement("style");
-    style.id = "fan-xianyun-detail-style";
-    style.textContent = `.menubg.charactercard.fan-xianyun-detail { width:min(94vw,800px); height:min(90vh,480px); }`;
+    style.id = "sst-xianyun-detail-style";
+    style.textContent = `.menubg.charactercard.sst-xianyun-detail { width:min(94vw,800px); height:min(90vh,480px); }
+      /* Native skin grids scale .8 -> 1 when .ava gains .scroll.
+         Fix both states at their final geometry; keep the opacity fade. */
+      .menubg.charactercard.sst-collected-detail > .ava > .avatars,
+      .menubg.charactercard.sst-collected-detail > .ava.scroll > .avatars {
+        transform: none;
+        transition-property: opacity;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .menubg.charactercard.sst-collected-detail > .ava > .avatars { transition: none; }
+      }`;
     document.head.appendChild(style);
   }
-  const original = ui.click.charactercard;
-  if (!original || original.fanDetailPortraits) return;
+  const original = ui.click?.charactercard;
+  if (!original || original.sstDetailPortraits) return;
   function characterCard(...args) {
-    if ((!Object.hasOwn(detailImages, args[0]) && args[0] !== "fan_hutao") || typeof document === "undefined") return original.apply(this, args);
+    const entry = collectedPortraits[args[0]];
+    if (!entry || typeof document === "undefined") return original.apply(this, args);
     const before = new Set(document.querySelectorAll(".menubg.charactercard"));
     const result = original.apply(this, args);
     for (const dialog of document.querySelectorAll(".menubg.charactercard")) {
       if (before.has(dialog)) continue;
-      const isXianyun = args[0] === "fan_xianyun";
-      if (isXianyun) dialog.classList.add("fan-xianyun-detail");
+      dialog.classList.add("sst-collected-detail");
       const portrait = dialog.querySelector(".ava > .avatar");
-      if (portrait) {
-        if (args[0] === "fan_hutao") {
-          const refresh = () => {
-            const image = `url("${hutaoPortrait(lib, "detail")}")`;
-            if (portrait.style.backgroundImage !== image) portrait.style.backgroundImage = image;
-            if (portrait.style.backgroundSize !== "cover") portrait.style.backgroundSize = "cover";
-            if (portrait.style.backgroundPosition !== "center center") portrait.style.backgroundPosition = "center center";
-            if (portrait.style.backgroundRepeat !== "no-repeat") portrait.style.backgroundRepeat = "no-repeat";
-          };
-          refresh();
-          // Native skin buttons update config and this avatar. Keep their click/save semantics.
-          const observer = new MutationObserver(refresh);
-          observer.observe(portrait, { attributes: true, attributeFilter: ["style"] });
-          continue;
-        }
-        portrait.style.backgroundImage = `url("${lib.assetURL}extension/原神/image/character/portraits/${detailImages[args[0]]}")`;
-        portrait.style.backgroundSize = "cover";
-        portrait.style.backgroundPosition = "center top";
-        // 镜头右移5个显示像素，即画面向左移动5px，不改变大图比例。
-        if (args[0] === "fan_re_zhongli") portrait.style.backgroundPosition = "calc(50% - 5px) top";
-        if (args[0] === "fan_linnea") {
-          portrait.style.backgroundSize = "auto 135%";
-          portrait.style.backgroundPosition = "0% 32%";
-          portrait.style.backgroundRepeat = "no-repeat";
-        }
-      }
+      if (!portrait) continue;
+      if (entry.detailWide) dialog.classList.add("sst-xianyun-detail");
+      const refresh = () => refreshCollectedDetail(portrait, lib, args[0]);
+      refresh();
+      const observer = new MutationObserver(refresh);
+      observer.observe(portrait, { attributes: true, attributeFilter: ["style"] });
     }
     return result;
   }
-  characterCard.fanDetailPortraits = true;
+  characterCard.sstDetailPortraits = true;
   ui.click.charactercard = characterCard;
+}
+
+// Native Dialog.open forces a .8 -> 1 scale with a layout flush in between.
+// Keep that opening on a fixed geometry, retaining the native opacity fade.
+export function installPortraitDialogOpening(ui, lib) {
+  const proto = lib.element?.dialog?.prototype || lib.element?.dialog;
+  const original = proto?.open;
+  if (typeof original !== "function" || original.sstStablePortraits) return;
+  if (typeof document !== "undefined" && !document.getElementById("sst-stable-portrait-opening")) {
+    const style = document.createElement("style");
+    style.id = "sst-stable-portrait-opening";
+    style.textContent = `.dialog.sst-stable-portrait-opening {
+      transform: var(--sst-dialog-opening-position, none) !important;
+      transition-property: opacity !important;
+    }
+    .button.character.sst-collected-character { transition-property: opacity, box-shadow, filter; }`;
+    document.head.appendChild(style);
+  }
+  function open(...args) {
+    const stable = !this.noopen && this.querySelector?.(".sst-collected-character");
+    if (!stable) return original.apply(this, args);
+    const position = lib.config.remember_dialog && lib.config.dialog_transform && !this.classList.contains("fixed")
+      ? `translate(${lib.config.dialog_transform[0]}px,${lib.config.dialog_transform[1]}px)` : "none";
+    this.style.setProperty("--sst-dialog-opening-position", position);
+    this.classList.add("sst-stable-portrait-opening");
+    clearTimeout(this._sstPortraitOpeningTimer);
+    try { return original.apply(this, args); }
+    finally {
+      this._sstPortraitOpeningTimer = setTimeout(() => {
+        this.classList.remove("sst-stable-portrait-opening");
+        this.style.removeProperty("--sst-dialog-opening-position");
+      }, 550);
+    }
+  }
+  open.sstStablePortraits = true;
+  proto.open = open;
+}
+
+// Change presentation only: native skin callbacks retain their arena URLs.
+export function installSkinSelectPreviews(get, lib) {
+  const original = get.nodeintro;
+  if (typeof original !== "function" || original.sstSelectPreviews) return;
+  const replacements = [];
+  for (const entry of Object.values(collectedPortraits)) {
+    for (const variant of [entry, ...Object.values(entry.skins)]) {
+      if (variant.arena && variant.select) replacements.push([variant.arena, variant.select]);
+    }
+  }
+  function nodeintro(...args) {
+    const result = original.apply(this, args);
+    const dialog = args[3] || result;
+    if (!dialog?.querySelectorAll || typeof MutationObserver === "undefined" || dialog._sstSkinSelectObserver) return result;
+    const refresh = () => {
+      for (const button of dialog.querySelectorAll(".buttons .button.character.pointerdiv, .avatars > div")) {
+        const background = button.style.backgroundImage;
+        for (const [arena, select] of replacements) {
+          if (!background.includes(`extension/原神/${arena}`)) continue;
+          const image = `${lib.assetURL || ""}extension/原神/${select}`;
+          const value = `url("${image}")`;
+          if (button.style.backgroundImage !== value) button.style.backgroundImage = value;
+          break;
+        }
+      }
+    };
+    refresh();
+    const observer = new MutationObserver(refresh);
+    observer.observe(dialog, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+    dialog._sstSkinSelectObserver = observer;
+    return result;
+  }
+  nodeintro.sstSelectPreviews = true;
+  get.nodeintro = nodeintro;
 }

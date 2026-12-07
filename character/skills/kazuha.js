@@ -6,20 +6,20 @@ function clubs(player, cards) {
   return (cards || []).filter(card => lost.includes(card) && get.suit(card) === "club");
 }
 export default {
-  fan_jilv_give_voice: { audio: [1,2,3].map(i => `ext:原神/audio/kazuha/skill/fan_jilv_give${i}.mp3`) },
-  fan_jilv: {
-    audio: "ext:原神/audio/kazuha/skill:3",
+  sst_jilv_give_voice: { audio: [1,2,3].map(i => `ext:原神/audio/kazuha/skill/sst_jilv_give${i}.ogg`) },
+  sst_jilv: {
+    audio: "ext:原神/audio/kazuha/skill:3:ogg",
     locked: true, forced: true,
     // loseEnd 已有实际失牌快照，且早于交牌所用的 loseAfter。
     trigger: { player: ["damageEnd", "loseEnd"] },
-    filter: (event, player) => player.countMark("fan_jilv") < 3 && (event.name === "damage" ? event.num > 0 : (event.cards2 || []).some(card => get.suit(card, player) === "club")),
+    filter: (event, player) => player.countMark("sst_jilv") < 3 && (event.name === "damage" ? event.num > 0 : (event.cards2 || []).some(card => get.suit(card, player) === "club")),
     async content(event, trigger, player) {
       const amount = trigger.name === "damage" ? trigger.num : trigger.cards2.filter(card => get.suit(card, player) === "club").length;
-      const gain = Math.min(amount, Math.max(0, 3 - player.countMark("fan_jilv")));
-      if (gain > 0) player.addMark("fan_jilv", gain);
+      const gain = Math.min(amount, Math.max(0, 3 - player.countMark("sst_jilv")));
+      if (gain > 0) player.addMark("sst_jilv", gain);
     },
     marktext: "枫", intro: { name: "枫", content: "mark" },
-    group: "fan_jilv_give",
+    group: "sst_jilv_give",
     subSkill: {
       give: {
         audio: false,
@@ -38,30 +38,30 @@ export default {
             .set("prompt2", false).set("fanPairedConfirm", true).set("ai", target => get.attitude(player, target)).forResult();
           const remaining = cards.filter(card => get.position(card, true) === "d");
           if (result.bool && result.targets[0].isIn() && remaining.length) {
-            game.trySkillAudio("fan_jilv_give_voice", player, true, true);
+            game.trySkillAudio("sst_jilv_give_voice", player, true, true);
             await result.targets[0].gain(remaining, "gain2");
           }
         },
       },
     },
   },
-  fan_zhenxiu: {
-    audio: "ext:原神/audio/kazuha/skill:2",
+  sst_zhenxiu: {
+    audio: "ext:原神/audio/kazuha/skill:2:ogg",
     trigger: { player: "phaseJieshuBegin" }, forced: true, locked: false,
-    juexingji: true, skillAnimation: true, derivation: ["fan_huanlei"],
-    filter: (event, player) => !player.storage.fan_zhenxiu && player.countMark("fan_jilv") === 3,
+    juexingji: true, skillAnimation: true, derivation: ["sst_huanlei"],
+    filter: (event, player) => !player.storage.sst_zhenxiu && player.countMark("sst_jilv") === 3,
     async content(event, trigger, player) {
-      player.storage.fan_zhenxiu = true;
-      player.awakenSkill("fan_zhenxiu");
+      player.storage.sst_zhenxiu = true;
+      player.awakenSkill("sst_zhenxiu");
       await player.recover();
       await player.draw(2);
-      await player.addSkill("fan_huanlei");
+      await player.addSkill("sst_huanlei");
     },
   },
-  fan_huanlei: {
-    audio: "ext:原神/audio/kazuha/skill:3",
+  sst_huanlei: {
+    audio: "ext:原神/audio/kazuha/skill:3:ogg",
     trigger: { global: "damageBegin4" }, locked: false,
-    filter: (event, player) => event.num > 0 && player.countMark("fan_jilv") > 0 && !player.getHistory("useSkill", evt => evt.skill === "fan_huanlei").length,
+    filter: (event, player) => event.num > 0 && player.countMark("sst_jilv") > 0 && !player.getHistory("useSkill", evt => evt.skill === "sst_huanlei").length,
     prompt: "是否发动【焕雷】移除所有“枫”并防止此伤害？", prompt2: false,
     check(event, player) {
       const self = event.player === player;
@@ -71,7 +71,7 @@ export default {
       if (self && event.num >= player.hp + armor) return true;
       const safe = player.hp + (player.hujia || 0) > 1;
       if (!safe) return self && event.num > 1;
-      if (player.countMark("fan_jilv") >= 3) return true;
+      if (player.countMark("sst_jilv") >= 3) return true;
       if (self) return true;
       return event.num >= 2 || event.player.hp <= event.num || player.hp >= 3;
     },
@@ -79,8 +79,8 @@ export default {
       noShan: true,
       skillTagFilter(player, tag) {
         if (tag !== "noShan") return false;
-        if (player.countMark("fan_jilv") < 3 || player.hp < 2 || player.isLinked()
-          || player.getHistory("useSkill", evt => evt.skill === "fan_huanlei").length) return false;
+        if (player.countMark("sst_jilv") < 3 || player.hp < 2 || player.isLinked()
+          || player.getHistory("useSkill", evt => evt.skill === "sst_huanlei").length) return false;
         // 原生杀、万箭齐发在出闪决策时查询 noShan；仅针对可替代的伤害。
         let current = _status.event;
         while (current && current.name !== "sha" && current.name !== "wanjian") {
@@ -97,17 +97,17 @@ export default {
     },
     async content(event, trigger, player) {
       // X 固定为本次实际移除数量，后续雷伤产生的新标记不计入。
-      const count = player.countMark("fan_jilv");
+      const count = player.countMark("sst_jilv");
       if (count <= 0) return;
-      player.removeMark("fan_jilv", count);
+      player.removeMark("sst_jilv", count);
       trigger.cancel();
       const target = trigger.player;
       await player.damage(1, "thunder", "nosource");
       if (target.isIn()) await target.draw(count);
-      if (target.isIn()) target.addTempSkill("fan_huanlei_guard", "phaseAfter");
+      if (target.isIn()) target.addTempSkill("sst_huanlei_guard", "phaseAfter");
     },
   },
-  fan_huanlei_guard: {
+  sst_huanlei_guard: {
     charlotte: true, mark: true, marktext: "护",
     intro: { content: "不能成为其他角色使用牌的目标，直到当前回合结束" },
     mod: { targetEnabled(card, player, target) { if (player !== target) return false; } },

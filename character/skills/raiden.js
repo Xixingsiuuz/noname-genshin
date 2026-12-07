@@ -1,47 +1,44 @@
 import { lib, game, get, ui, _status } from "../../../../noname.js";
 
-const giftTag = "fan_yushen_card";
+const giftTag = "sst_yushen_card";
 const prepare = event => event.set("fanPairedConfirm", true).set("manualConfirm", true);
 const materialEnabled = (card, player) => game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false;
-const canSpend = (player, amount, used) => player.hasSkill("fan_wuxiang")
+const canSpend = (player, amount, used) => player.hasSkill("sst_wuxiang")
   && player.countCharge() >= amount && (!used || !player.hasSkill(used));
 
 async function gainResolve(player, amount, voice, silentAwaken = false) {
   const before = player.countCharge();
   player.addCharge(Math.min(amount, Math.max(0, 9 - player.countCharge())));
   if (voice && player.countCharge() > before && player.countCharge() < 9) game.trySkillAudio(voice, player, true);
-  if (player.countCharge() < 9 || !player.hasSkill("fan_wuxiang")) return;
+  if (player.countCharge() < 9 || !player.hasSkill("sst_wuxiang")) return;
   // 先撤销锁国，再移除来源技能；不遗留已挂载的技能封锁。
   clearHunt(player);
-  await player.removeSkills(["fan_wuxiang", "fan_suoguo"]);
+  await player.removeSkills(["sst_wuxiang", "sst_suoguo"]);
   if (player.countCharge() > player.getMaxCharge()) player.removeCharge(player.countCharge() - player.getMaxCharge(), false);
-  await player.addSkills("fan_yushen");
-  if (!silentAwaken && player.isIn() && player.hasSkill("fan_yushen")) game.trySkillAudio("fan_yushen_awaken_voice", player, true);
+  await player.addSkills("sst_yushen");
+  if (!silentAwaken && player.isIn() && player.hasSkill("sst_yushen")) game.trySkillAudio("sst_yushen_awaken_voice", player, true);
 }
 
 function clearHunt(owner) {
   for (const target of [...game.players, ...(game.dead || [])]) {
-    if (target.storage.fan_suoguo_owner !== owner) continue;
-    delete target.storage.fan_suoguo_owner;
-    target.removeSkill("fan_suoguo_block");
+    if (target.storage.sst_suoguo_owner !== owner) continue;
+    delete target.storage.sst_suoguo_owner;
+    target.removeSkill("sst_suoguo_block");
   }
 }
 function hunted(player) {
-  const owner = player.storage.fan_suoguo_owner;
-  return owner?.isIn() && _status.currentPhase === owner && owner.hasZhuSkill("fan_suoguo")
+  const owner = player.storage.sst_suoguo_owner;
+  return owner?.isIn() && _status.currentPhase === owner && owner.hasZhuSkill("sst_suoguo")
     && player !== owner && player.group === "qun";
 }
 
-// 只认本次清理所关联的响应事件，不能用外层或最近一次用牌替代。
-function responseCards(event, player) {
-  const ordering = event.getParent();
-  if (ordering?.name !== "orderingDiscard") return [];
-  const response = ordering.relatedEvent || ordering.getParent();
+// 响应牌自身结算结束，不等待 orderingDiscard；只取该次响应的实体素材。
+function responseCards(response, player) {
   if (!["useCard", "respond"].includes(response?.name)) return [];
   const source = response.respondTo?.[0];
   if (!source || source === response.player
     || !((source === player && response.player !== player) || (response.player === player && source !== player))) return [];
-  return (event.cards || []).filter(card => response.cards?.includes(card) && get.position(card, true) === "d");
+  return [...new Set(response.cards || [])].filter(card => ["o", "d"].includes(get.position(card, true)));
 }
 const giftCards = player => player.getCards("h", card => card.hasGaintag(giftTag) && materialEnabled(card, player));
 const names = (event, player) => get.inpileVCardList(([, , name, nature]) => ["basic", "trick", "delay"].includes(get.type(name))
@@ -54,8 +51,8 @@ function confirmYushen(source) {
   pendingYushen.add(source);
   queueMicrotask(() => {
     try {
-      if (_status.event === source && source.skill === "fan_yushen_convert_backup" && game.check()
-        && _status.event === source && source.skill === "fan_yushen_convert_backup") {
+      if (_status.event === source && source.skill === "sst_yushen_convert_backup" && game.check()
+        && _status.event === source && source.skill === "sst_yushen_convert_backup") {
         ui.confirm?.close();
         if (source.skillDialog === true) source.skillDialog = false;
         ui.click.ok();
@@ -68,48 +65,48 @@ const wuxiangShaOptions = (event, player) => get.inpileVCardList(([, , name]) =>
   .filter(([, , name, nature]) => (event._backup?.filterCard || event.filterCard || (() => true))({ name, nature, isCard: true }, player, event));
 function spendWuxiangSha(result, player) {
   player.removeCharge(1);
-  game.trySkillAudio("fan_wuxiang_sha_voice", player, true);
-  player.addTempSkill("fan_wuxiang_sha_used", { global: "phaseAfter" });
+  game.trySkillAudio("sst_wuxiang_sha_voice", player, true);
+  player.addTempSkill("sst_wuxiang_sha_used", { global: "phaseAfter" });
 }
 
 export default {
-  fan_wuxiang_ready_voice: { audio: "ext:原神/audio/raiden/skill:true" },
-  fan_wuxiang_hurt_voice: { audio: "ext:原神/audio/raiden/skill:true" },
-  fan_wuxiang_sha_voice: { audio: "ext:原神/audio/raiden/skill:true" },
-  fan_wuxiang_duel_voice: { audio: "ext:原神/audio/raiden/skill:true" },
-  fan_wuxiang_thunder_voice: { audio: "ext:原神/audio/raiden/skill:3" },
-  fan_suoguo_voice: { audio: "ext:原神/audio/raiden/skill:3" },
-  fan_yushen_awaken_voice: { audio: "ext:原神/audio/raiden/skill:true" },
-  fan_yushen_voice: { audio: ["ext:原神/audio/raiden/skill/fan_yushen_voice.mp3", "ext:原神/audio/raiden/skill/fan_yushen_voice_hm.mp3", "ext:原神/audio/raiden/skill/fan_yushen_voice_cooking.mp3"] },
+  sst_wuxiang_ready_voice: { audio: "ext:原神/audio/raiden/skill:true:ogg" },
+  sst_wuxiang_hurt_voice: { audio: "ext:原神/audio/raiden/skill:true:ogg" },
+  sst_wuxiang_sha_voice: { audio: "ext:原神/audio/raiden/skill:true:ogg" },
+  sst_wuxiang_duel_voice: { audio: "ext:原神/audio/raiden/skill:true:ogg" },
+  sst_wuxiang_thunder_voice: { audio: "ext:原神/audio/raiden/skill:3:ogg" },
+  sst_suoguo_voice: { audio: "ext:原神/audio/raiden/skill:3:ogg" },
+  sst_yushen_awaken_voice: { audio: "ext:原神/audio/raiden/skill:true:ogg" },
+  sst_yushen_voice: { audio: ["ext:原神/audio/raiden/skill/sst_yushen_voice.ogg", "ext:原神/audio/raiden/skill/sst_yushen_voice_hm.ogg", "ext:原神/audio/raiden/skill/sst_yushen_voice_cooking.ogg"] },
 
-  fan_wuxiang: {
+  sst_wuxiang: {
     resolveCharge: gainResolve,
-    persevereSkill: true, locked: false, chargeSkill: 9, derivation: ["fan_yushen"],
+    persevereSkill: true, locked: false, chargeSkill: 9, derivation: ["sst_yushen"],
     init(player) {
-      if (player.storage.fan_wuxiang_initialized) return;
-      player.storage.fan_wuxiang_initialized = true;
+      if (player.storage.sst_wuxiang_initialized) return;
+      player.storage.sst_wuxiang_initialized = true;
       player.addCharge(3, false);
     },
-    group: ["fan_wuxiang_gain", "fan_wuxiang_sha", "fan_wuxiang_duel", "fan_wuxiang_thunder"],
+    group: ["sst_wuxiang_gain", "sst_wuxiang_sha", "sst_wuxiang_duel", "sst_wuxiang_thunder"],
   },
-  fan_wuxiang_gain: {
+  sst_wuxiang_gain: {
     audio: false,
     persevereSkill: true, locked: false, forced: true,
     trigger: { player: ["phaseZhunbeiBegin", "damageEnd"], source: "damageSource" },
-    filter: (event, player) => player.hasSkill("fan_wuxiang") && (event.name !== "damage" || (event.num > 0 && !event.unreal)),
+    filter: (event, player) => player.hasSkill("sst_wuxiang") && (event.name !== "damage" || (event.num > 0 && !event.unreal)),
     async content(event, trigger, player) {
       const amount = trigger.name !== "damage" ? 1 : trigger.num * (event.triggername === "damageEnd" ? 2 : 1);
-      await gainResolve(player, amount, trigger.name !== "damage" ? "fan_wuxiang_ready_voice" : event.triggername === "damageEnd" ? "fan_wuxiang_hurt_voice" : null);
+      await gainResolve(player, amount, trigger.name !== "damage" ? "sst_wuxiang_ready_voice" : event.triggername === "damageEnd" ? "sst_wuxiang_hurt_voice" : null);
     },
   },
-  fan_wuxiang_sha: {
+  sst_wuxiang_sha: {
     audio: false,
     persevereSkill: true, locked: false,
     enable: ["chooseToUse", "chooseToRespond"],
     direct: true,
-    filter: (event, player) => canSpend(player, 1, "fan_wuxiang_sha_used") && wuxiangShaOptions(event, player).length > 0,
-    hiddenCard: (player, name) => name === "sha" && canSpend(player, 1, "fan_wuxiang_sha_used"),
-    prompt: "无想：选择杀的类型", prompt2: false,
+    filter: (event, player) => canSpend(player, 1, "sst_wuxiang_sha_used") && wuxiangShaOptions(event, player).length > 0,
+    hiddenCard: (player, name) => name === "sha" && canSpend(player, 1, "sst_wuxiang_sha_used"),
+    prompt: "选择杀的类型", prompt2: false,
     onChooseToUse: prepare,
     onuse: spendWuxiangSha, onrespond: spendWuxiangSha,
     chooseButton: {
@@ -117,7 +114,7 @@ export default {
         return { dialog: ui.create.dialog("无想：选择杀的类型", [wuxiangShaOptions(event, player), "vcard"]), fanPairedConfirm: true };
       },
       filter(button, player) {
-        return canSpend(player, 1, "fan_wuxiang_sha_used") && wuxiangShaOptions(_status.event.getParent(), player)
+        return canSpend(player, 1, "sst_wuxiang_sha_used") && wuxiangShaOptions(_status.event.getParent(), player)
           .some(link => link[3] === button.link[3]);
       },
       check(button) {
@@ -126,7 +123,7 @@ export default {
       },
       backup(links, player) {
         const source = _status.event, nature = links[0][3];
-        const valid = () => canSpend(player, 1, "fan_wuxiang_sha_used")
+        const valid = () => canSpend(player, 1, "sst_wuxiang_sha_used")
           && wuxiangShaOptions(source, player).some(link => link[3] === nature);
         let pending = false;
         return {
@@ -142,8 +139,8 @@ export default {
               pending = true;
               setTimeout(() => {
                 try {
-                  if (_status.event === source && source.skill === "fan_wuxiang_sha_backup" && valid() && game.check()
-                    && _status.event === source && source.skill === "fan_wuxiang_sha_backup" && valid()) {
+                  if (_status.event === source && source.skill === "sst_wuxiang_sha_backup" && valid() && game.check()
+                    && _status.event === source && source.skill === "sst_wuxiang_sha_backup" && valid()) {
                     // click.ok() without a button node does not close ui.confirm.
                     // Close only the current response controls after rechecking;
                     // never touch controls belonging to a later event.
@@ -161,44 +158,44 @@ export default {
       },
       prompt: () => "无想：选择杀的目标",
     },
-    ai: { respondSha: true, skillTagFilter: player => canSpend(player, 1, "fan_wuxiang_sha_used") },
+    ai: { respondSha: true, skillTagFilter: player => canSpend(player, 1, "sst_wuxiang_sha_used") },
   },
-  fan_wuxiang_sha_used: { charlotte: true },
-  fan_wuxiang_duel: {
+  sst_wuxiang_sha_used: { charlotte: true },
+  sst_wuxiang_duel: {
     audio: false,
     persevereSkill: true, locked: false, enable: "phaseUse", usable: 1,
     filter: (event, player) => canSpend(player, 3),
     viewAs: { name: "juedou", isCard: true }, filterCard: () => false, selectCard: -1,
-    prompt: "无想：消耗3个蓄力点，视为使用【决斗】", prompt2: false,
+    prompt: "消耗3个蓄力点，视为使用【决斗】", prompt2: false,
     onChooseToUse: prepare,
-    onuse(result, player) { player.removeCharge(3); game.trySkillAudio("fan_wuxiang_duel_voice", player, true); },
+    onuse(result, player) { player.removeCharge(3); game.trySkillAudio("sst_wuxiang_duel_voice", player, true); },
     ai: { order: 7 },
   },
-  fan_wuxiang_thunder: {
+  sst_wuxiang_thunder: {
     audio: false,
     persevereSkill: true, locked: false, enable: "phaseUse", usable: 1,
     filter: (event, player) => canSpend(player, 6), filterTarget: true,
-    prompt: "无想：消耗6个蓄力点，对一名角色造成3点雷电伤害", prompt2: false,
+    prompt: "消耗6个蓄力点，对一名角色造成3点雷电伤害", prompt2: false,
     onChooseToUse: prepare,
     async content(event, trigger, player) {
       if (!canSpend(player, 6) || !event.target.isIn()) return;
       player.removeCharge(6);
-      game.trySkillAudio("fan_wuxiang_thunder_voice", player, true);
+      game.trySkillAudio("sst_wuxiang_thunder_voice", player, true);
       await event.target.damage(3, "thunder", player);
     },
     ai: { order: 8, result: { target: -3 } },
   },
-  fan_suoguo: {
+  sst_suoguo: {
     audio: false,
     persevereSkill: true, locked: false, zhuSkill: true, forced: true, firstDo: true,
     trigger: { player: "phaseBeginStart", global: ["enterGame", "phaseJudgeBegin"] },
-    filter: (event, player) => player.hasZhuSkill("fan_suoguo") && (event.name === "phaseJudge" ? event.player !== player : _status.currentPhase === player),
+    filter: (event, player) => player.hasZhuSkill("sst_suoguo") && (event.name === "phaseJudge" ? event.player !== player : _status.currentPhase === player),
     onremove: clearHunt,
     async content(event, trigger, player) {
       if (trigger.name === "phaseJudge") {
         const target = trigger.player;
         if (!target.isIn()) return;
-        game.trySkillAudio("fan_suoguo_voice", player, true);
+        game.trySkillAudio("sst_suoguo_voice", player, true);
         const result = await target.judge(lib.card.shandian.judge).set("judge2", lib.card.shandian.judge2).forResult();
         if (result.bool === false && target.isIn()) await target.damage(3, "thunder", "nosource");
         return;
@@ -206,49 +203,49 @@ export default {
       const targets = (trigger.name === "phase" ? game.players.slice() : [trigger.player]).sortBySeat(_status.currentPhase || player);
       for (const target of targets) {
         if (target === player || !target.isIn()) continue;
-        target.storage.fan_suoguo_owner = player;
-        target.addTempSkill("fan_suoguo_block", { global: "phaseAfter" });
+        target.storage.sst_suoguo_owner = player;
+        target.addTempSkill("sst_suoguo_block", { global: "phaseAfter" });
       }
     },
   },
-  fan_suoguo_block: {
+  sst_suoguo_block: {
     charlotte: true, persevereSkill: true, locked: false,
     init(player, skill) { player.addSkillBlocker(skill); },
-    onremove(player, skill) { player.removeSkillBlocker(skill); delete player.storage.fan_suoguo_owner; },
+    onremove(player, skill) { player.removeSkillBlocker(skill); delete player.storage.sst_suoguo_owner; },
     skillBlocker(skill, player) {
       const info = lib.skill[skill];
       return hunted(player) && info && !info.charlotte && !info.persevereSkill && !get.is.locked(skill, player);
     },
 
   },
-  fan_yushen: {
+  sst_yushen: {
     audio: false,
     persevereSkill: true, locked: false, direct: true,
-    trigger: { global: "cardsDiscardAfter" },
-    filter: (event, player) => !player.hasSkill("fan_yushen_used") && responseCards(event, player).length > 0
+    trigger: { global: ["useCardAfter", "respondAfter"] },
+    filter: (event, player) => !player.hasSkill("sst_yushen_used") && responseCards(event, player).length > 0
       && game.hasPlayer(target => target !== player),
     async content(event, trigger, player) {
       const cards = responseCards(trigger, player);
-      if (player.hasSkill("fan_yushen_used") || !cards.length) return;
+      if (player.hasSkill("sst_yushen_used") || !cards.length) return;
       // 虚拟响应牌对应多张实体时，交给同一角色，不额外选择其中一张。
       const result = await prepare(player.chooseTarget("御神：选择获得此牌的角色", (card, source, target) => source !== target)).set("prompt2", false)
         .set("ai", target => get.attitude(player, target)).forResult();
       if (!result.bool) return;
-      const remaining = cards.filter(card => get.position(card, true) === "d"), target = result.targets?.[0];
+      const remaining = cards.filter(card => ["o", "d"].includes(get.position(card, true))), target = result.targets?.[0];
       if (!remaining.length || !target?.isIn() || target === player
-        || player.hasSkill("fan_yushen_used")) return;
-      player.addTempSkill("fan_yushen_used", { global: "phaseAfter" });
-      player.logSkill("fan_yushen", target);
-      game.trySkillAudio("fan_yushen_voice", player, true);
-      target.addSkill("fan_yushen_convert");
+        || player.hasSkill("sst_yushen_used")) return;
+      player.addTempSkill("sst_yushen_used", { global: "phaseAfter" });
+      player.logSkill("sst_yushen", target);
+      game.trySkillAudio("sst_yushen_voice", player, true);
+      target.addSkill("sst_yushen_convert");
       const gain = target.gain(remaining, "gain2");
       gain.gaintag.add(giftTag);
       await gain;
       if (player.isIn()) await player.draw();
     },
   },
-  fan_yushen_used: { charlotte: true },
-  fan_yushen_convert: {
+  sst_yushen_used: { charlotte: true },
+  sst_yushen_convert: {
     audio: false, direct: true,
     charlotte: true, persevereSkill: true, locked: false,
     enable: ["chooseToUse", "chooseToRespond"],
@@ -258,7 +255,7 @@ export default {
     onChooseToUse: prepare,
     chooseButton: {
       dialog(source, player) {
-        delete source.fan_yushen_material;
+        delete source.sst_yushen_material;
         return {
           dialog: ui.create.dialog("御神：选择手牌和转化牌名", [names(source, player), "vcard"]),
           position: "h", selectCard: [0, 1],
@@ -267,7 +264,7 @@ export default {
           // Both selections remain native: the material is selected in the hand,
           // not duplicated as a button in the name dialog.
           callback(current, result) {
-            source.fan_yushen_material = result.bool && result.cards?.length === 1
+            source.sst_yushen_material = result.bool && result.cards?.length === 1
               && giftCards(current).includes(result.cards[0]) ? result.cards[0] : null;
           },
           processAI() {
@@ -289,13 +286,13 @@ export default {
         const player = _status.event.player;
         return ui.selected.cards.length === 1 && giftCards(player).includes(ui.selected.cards[0])
           && ui.selected.buttons.length === 1
-          && lib.skill.fan_yushen_convert.chooseButton.filter(ui.selected.buttons[0], player);
+          && lib.skill.sst_yushen_convert.chooseButton.filter(ui.selected.buttons[0], player);
       },
       check: button => _status.event.getParent().type === "phase"
         ? get.player().getUseValue({ name: button.link[2], nature: button.link[3] }) : 1,
       backup(links, player) {
-        const source = _status.event, material = source.fan_yushen_material;
-        delete source.fan_yushen_material;
+        const source = _status.event, material = source.sst_yushen_material;
+        delete source.sst_yushen_material;
         const card = { name: links[0][2], nature: links[0][3], cards: material ? [material] : [] };
         const info = get.info(card), range = lib.filter.selectTarget(card, player);
         const dying = source.type === "dying" && ["tao", "jiu"].includes(card.name) ? source.dying : null;

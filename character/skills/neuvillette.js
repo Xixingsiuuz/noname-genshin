@@ -1,16 +1,16 @@
 import { game, get, ui } from "../../../../noname.js";
 
-const mark = "fan_yilong";
+const mark = "sst_yilong";
 export default {
-  fan_yilong_voice: { audio: "ext:原神/audio/neuvillette/skill:3" },
-  fan_shenpan_voice: { audio: "ext:原神/audio/neuvillette/skill:3" },
-  fan_yilong: {
+  sst_yilong_voice: { audio: "ext:原神/audio/neuvillette/skill:3:ogg" },
+  sst_shenpan_voice: { audio: "ext:原神/audio/neuvillette/skill:3:ogg" },
+  sst_yilong: {
     audio: false,
     locked: true,
     marktext: "龙",
     intro: { name: "龙权", content: "mark", max: 9 },
     onremove: true,
-    group: ["fan_yilong_gain", "fan_yilong_damage"],
+    group: ["sst_yilong_gain", "sst_yilong_damage"],
     subSkill: {
       gain: {
         trigger: { global: ["gainAfter", "loseAsyncAfter"] },
@@ -26,7 +26,7 @@ export default {
             trigger.getParent("phaseDraw", true)?.player !== target)
             .reduce((sum, target) => sum + (trigger.getg?.(target)?.length || 0), 0),
             9 - player.countMark(mark)));
-          game.trySkillAudio("fan_yilong_voice", player, true, true);
+          game.trySkillAudio("sst_yilong_voice", player, true, true);
         },
       },
       damage: {
@@ -39,12 +39,12 @@ export default {
         },
         async content(event, trigger, player) {
           player.addMark(mark, Math.min(trigger.num, 9 - player.countMark(mark)));
-          game.trySkillAudio("fan_yilong_voice", player, true, true);
+          game.trySkillAudio("sst_yilong_voice", player, true, true);
         },
       },
     },
   },
-  fan_shenpan: {
+  sst_shenpan: {
     audio: false,
     enable: "phaseUse",
     usable: 2,
@@ -74,14 +74,14 @@ export default {
       if (!result.bool || ![1, 2, 3].includes(num) || !target ||
           target === player || !target.isIn() || player.countMark(mark) < num) {
         // 取消选择不消耗本阶段的发动次数。
-        player.getStat("skill").fan_shenpan--;
+        player.getStat("skill").sst_shenpan--;
         return;
       }
       player.line(target, "green");
       player.removeMark(mark, num);
-      game.trySkillAudio("fan_shenpan_voice", player, true, true);
+      game.trySkillAudio("sst_shenpan_voice", player, true, true);
       // custom 历史由引擎按回合分组，额外出牌阶段也计入本回合。
-      player.getHistory("custom").push({ skill: "fan_shenpan", removed: num });
+      player.getHistory("custom").push({ skill: "sst_shenpan", removed: num });
       const discarded = await target.chooseToDiscard("审判：弃置" + num + "张牌，或受到1点无来源伤害", num, "he")
         .set("ai", card => 6 - get.value(card))
         .forResult();
@@ -89,13 +89,13 @@ export default {
     },
     ai: { order: 8, result: { player: 1 } },
   },
-  fan_leiyu: {
-    audio: "ext:原神/audio/neuvillette/skill:2",
+  sst_leiyu: {
+    audio: "ext:原神/audio/neuvillette/skill:2:ogg",
     trigger: { player: "phaseJieshuBegin" },
     direct: true,
     filter(event, player) {
       return player.getHistory("custom").reduce((sum, entry) =>
-        sum + (entry.skill === "fan_shenpan" ? entry.removed || 0 : 0), 0) >= 6;
+        sum + (entry.skill === "sst_shenpan" ? entry.removed || 0 : 0), 0) >= 6;
     },
     async content(event, trigger, player) {
       const result = await player.chooseTarget("泪雨：可令一名角色增加1点体力上限，回复1点体力")
@@ -103,7 +103,7 @@ export default {
         .forResult();
       if (!result.bool) return;
       const target = result.targets[0];
-      player.logSkill("fan_leiyu", target);
+      player.logSkill("sst_leiyu", target);
       await target.gainMaxHp(1);
       if (target.isIn()) await target.recover(1);
     },

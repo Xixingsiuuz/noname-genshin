@@ -2,13 +2,13 @@ import { game, get, lib, _status } from "../../../../noname.js";
 
 // 只排除三行直接产生的移动，不屏蔽其间其他技能独立产生的得牌。
 const gained = (event, owner, target) => {
-  if (event.fan_sanxing || event.getlx === false || event.getParent?.()?.name === "fan_sanxing") return [];
+  if (event.sst_sanxing || event.getlx === false || event.getParent?.()?.name === "sst_sanxing") return [];
   const received = event.getg?.(target) || [];
   const lost = event.getl?.(owner)?.cards2 || [];
   return received.filter(card => lost.includes(card));
 };
 const discardable = (target, colors) => target.getCards("he", card =>
-  colors.includes(get.color(card, target)) && lib.filter.cardDiscardable(card, target, "fan_sanxing"));
+  colors.includes(get.color(card, target)) && lib.filter.cardDiscardable(card, target, "sst_sanxing"));
 function branchCosts(target, owner, colors, num) {
   const discard = discardable(target, colors).reduce((sum, card) => sum + get.value(card, target), 0);
   const hand = target.getCards("h").slice().sort((a, b) => get.value(a, target) - get.value(b, target));
@@ -22,7 +22,7 @@ function takeValue(actor, owner, card) {
   const attitude = get.attitude(actor, owner);
   const value = get.value(card, actor);
   if (attitude > 0) return value + 2;
-  if (!owner.hasSkill("fan_sanxing") || owner.countCards("he") <= 1) return value - 2;
+  if (!owner.hasSkill("sst_sanxing") || owner.countCards("he") <= 1) return value - 2;
   const colors = [get.color(card, false)];
   // 暗置余牌按可能存在异色估计风险；只有公开装备可精确判断。
   const remainingHand = owner.countCards("h") - 1;
@@ -31,11 +31,11 @@ function takeValue(actor, owner, card) {
   const costs = branchCosts(actor, owner, colors, 4);
   return value - Math.max(0, Math.min(costs.discard + value, costs.give)) - 2;
 }
-const canVisit = (actor, owner) => owner !== actor && owner.isIn() && owner.hasSkill("fan_xingjia")
+const canVisit = (actor, owner) => owner !== actor && owner.isIn() && owner.hasSkill("sst_xingjia")
   && owner.countCards("h") > 0 && owner.countGainableCards(actor, "h") > 0;
 
 export default {
-  fan_sanxing: {
+  sst_sanxing: {
     audio: "ext:原神/audio/ayato/skill:2",
     trigger: { global: ["gainAfter", "loseAsyncAfter"], player: "damageEnd" },
     direct: true,
@@ -64,9 +64,9 @@ export default {
       const card = result.cards?.[0];
       if (!result.bool || !target.isIn() || !player.isIn() || !player.getCards("he").includes(card)) return;
       colors.push(get.color(card, player));
-      player.logSkill("fan_sanxing", target);
+      player.logSkill("sst_sanxing", target);
       const transfer = player.give(card, target);
-      transfer.fan_sanxing = true;
+      transfer.sst_sanxing = true;
       await transfer;
       // 实际没有交付则不执行后续惩罚。
       if (!transfer.getg(target).includes(card) || !target.isIn() || !player.isIn()) return;
@@ -84,7 +84,7 @@ export default {
         if (give.bool && give.cards?.length === num && player.isIn() && target.isIn()
           && give.cards.every(card => target.getCards("h").includes(card))) {
           const back = target.give(give.cards, player);
-          back.fan_sanxing = true;
+          back.sst_sanxing = true;
           await back;
         }
       } else {
@@ -94,24 +94,29 @@ export default {
     },
     ai: { threaten: 1.7 },
   },
-  fan_xingjia: {
+  sst_xingjia: {
     audio: "ext:原神/audio/ayato/skill:2",
     locked: false,
-    global: "fan_xingjia_visit",
+    global: "sst_xingjia_visit",
   },
-  fan_xingjia_visit: {
+  sst_xingjia_visit: {
     audio: false,
     enable: "phaseUse",
     usable: 1,
     locked: false,
     filter(event, player) { return game.hasPlayer(owner => canVisit(player, owner)); },
     filterTarget(card, player, target) { return canVisit(player, target); },
-    selectTarget: 1,
-    prompt: "兴家：观看一名角色的手牌并获得一张",
+    selectTarget() {
+      const player = get.player();
+      return game.filterPlayer(owner => canVisit(player, owner)).length === 1 ? -1 : 1;
+    },
+    manualConfirm: true,
+    fanPairedConfirm: true,
+    prompt: "观看神里绫人的手牌并获得其中一张",
     prompt2: false,
     async content(event, trigger, player) {
       const owner = event.target;
-      const refund = () => { const stat = player.getStat("skill"); stat.fan_xingjia_visit = Math.max(0, (stat.fan_xingjia_visit || 1) - 1); };
+      const refund = () => { const stat = player.getStat("skill"); stat.sst_xingjia_visit = Math.max(0, (stat.sst_xingjia_visit || 1) - 1); };
       if (!canVisit(player, owner)) { refund(); return; }
       // 确认发动后才公开手牌；观看与获得为同一强制步骤，不允许免费窥牌后取消。
       const result = await player.choosePlayerCard(owner, "h", "visible", true, "兴家：选择获得一张手牌")
@@ -121,7 +126,7 @@ export default {
       const card = result.links?.[0];
       if (!result.bool || !canVisit(player, owner) || !owner.getCards("h").includes(card)
         || !lib.filter.canBeGained(card, player, owner)) return;
-      owner.logSkill("fan_xingjia", player);
+      owner.logSkill("sst_xingjia", player);
       // gainPlayerCard 内部强制选牌会重复询问；此处直接获得已观看并确认的实体牌。
       // 不打三行排除标记：本次获得本应触发三行，await 等待其全部处理后再摸牌。
       const gain = player.gain(card, owner, "giveAuto");
@@ -139,7 +144,7 @@ export default {
           if (get.attitude(player, target) > 0) return 1;
           const shown = target.getCards("h", card => get.is.shownCard(card));
           if (shown.length) return Math.max(...shown.map(card => takeValue(player, target, card)));
-          return target.hasSkill("fan_sanxing") && target.countCards("he") > 1 ? -1 : 1;
+          return target.hasSkill("sst_sanxing") && target.countCards("he") > 1 ? -1 : 1;
         },
       },
     },

@@ -67,12 +67,12 @@ function fireConversion() {
 
 export default {
   ...mechanismSkills,
-  fan_zhuxing_skill: {
+  sst_zhuxing_skill: {
     equipSkill: true,
-    group: ["fan_zhuxing_diamond", "fan_zhuxing_heart", "fan_zhuxing_club", "fan_zhuxing_spade"],
+    group: ["sst_zhuxing_diamond", "sst_zhuxing_heart", "sst_zhuxing_club", "sst_zhuxing_spade"],
   },
-  fan_zhuxing_diamond: fireConversion(),
-  fan_zhuxing_heart: conversion("heart", "tao", null, "save"),
-  fan_zhuxing_club: conversion("club", "shan", null, "respondShan"),
-  fan_zhuxing_spade: conversion("spade", "wuxie", null, "respondWuxie"),
+  sst_zhuxing_diamond: fireConversion(),
+  sst_zhuxing_heart: conversion("heart", "tao", null, "save"),
+  sst_zhuxing_club: conversion("club", "shan", null, "respondShan"),
+  sst_zhuxing_spade: conversion("spade", "wuxie", null, "respondWuxie"),
 };

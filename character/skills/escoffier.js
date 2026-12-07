@@ -1,8 +1,8 @@
 import { game, get, lib, ui } from "../../../../noname.js";
 
 export default {
-  fan_tiaoshuang: {
-    audio: "ext:原神/audio/escoffier/skill:3",
+  sst_tiaoshuang: {
+    audio: ["ext:原神/audio/escoffier/skill/sst_tiaoshuang1.ogg", "ext:原神/audio/escoffier/skill/sst_tiaoshuang2.ogg", "ext:原神/audio/escoffier/skill/sst_tiaoshuang3.ogg"],
     trigger: { player: "phaseUseBegin" },
     direct: true,
     filter(event, player) {
@@ -32,7 +32,7 @@ export default {
       }).forResult();
       if (!result.bool) return;
       const [receiver, donor] = result.targets;
-      player.logSkill("fan_tiaoshuang", result.targets);
+      player.logSkill("sst_tiaoshuang", result.targets);
       await player.discard(result.cards);
       // 弃牌触发的其他技能可能改变目标状态或使可获得的牌离场。
       if (!receiver.isIn() || !donor.isIn() || !donor.countGainableCards(receiver, "hej")) return;
@@ -45,14 +45,14 @@ export default {
       if (recover) await receiver.recover(1, player);
       if (receiver !== player && player.isIn() && (draw || recover)) {
         player.popup("乘势");
-        game.trySkillAudio("fan_tiaoshuang_chengshi", player, true, true);
+        game.trySkillAudio("sst_tiaoshuang_chengshi", player, true, true);
         if (draw) await player.draw();
         if (recover && player.isIn()) await player.recover(1, player);
       }
     },
   },
-  fan_xianggao: {
-    audio: "ext:原神/audio/escoffier/skill:3",
+  sst_xianggao: {
+    audio: ["ext:原神/audio/escoffier/skill/sst_xianggao1.ogg", "ext:原神/audio/escoffier/skill/sst_xianggao2.ogg", "ext:原神/audio/escoffier/skill/sst_xianggao3.ogg"],
     trigger: { global: "phaseJieshuBegin" },
     forced: true,
     filter(event, player) {
@@ -69,7 +69,7 @@ export default {
       await trigger.player.draw();
     },
   },
-  fan_tiaoshuang_chengshi: {
-    audio: "ext:原神/audio/escoffier/skill:4",
+  sst_tiaoshuang_chengshi: {
+    audio: ["ext:原神/audio/escoffier/skill/sst_tiaoshuang_chengshi1.ogg", "ext:原神/audio/escoffier/skill/sst_tiaoshuang_chengshi2.ogg", "ext:原神/audio/escoffier/skill/sst_tiaoshuang_chengshi3.ogg", "ext:原神/audio/escoffier/skill/sst_tiaoshuang_chengshi4.ogg"],
   },
 };

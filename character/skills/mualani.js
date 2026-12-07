@@ -1,7 +1,7 @@
 import { get, game } from "../../../../noname.js";
 
 export default {
-  fan_polang: {
+  sst_polang: {
     trigger: { player: "useCardToPlayered" },
     forced: true,
     audio: false,
@@ -12,7 +12,7 @@ export default {
     onremove: true,
     intro: { name: "浪势", content: "mark" },
     async content(event, trigger, player) {
-      const count = player.countMark("fan_polang");
+      const count = player.countMark("sst_polang");
       const result = await player.chooseControl("选项一", "选项二", "背水", "cancel2")
         .set("prompt", `破浪：${get.translation(trigger.card)}指定${get.translation(trigger.target)}为目标（浪势：${count}）`)
         .set("displayIndex", false)
@@ -31,19 +31,19 @@ export default {
       // 引擎 chooseControl 按 controls 顺序返回 index，结算不依赖按钮文案。
       const choice = result.index;
       if (![0, 1, 2].includes(choice)) return;
-      player.logSkill("fan_polang", trigger.target);
+      player.logSkill("sst_polang", trigger.target);
       const both = choice === 2;
       if (choice === 0 || both) {
-        game.trySkillAudio("fan_polang_gain_voice", player, true, true);
-        if (player.countMark("fan_polang") < 3) player.addMark("fan_polang", 1);
+        game.trySkillAudio("sst_polang_gain_voice", player, true, true);
+        if (player.countMark("sst_polang") < 3) player.addMark("sst_polang", 1);
       }
       let removed = 0;
       if (choice === 1 || both) {
-        removed = player.countMark("fan_polang");
+        removed = player.countMark("sst_polang");
         if (removed > 0) {
-          player.removeMark("fan_polang", removed);
-          if (removed === 3) game.trySkillAudio("fan_polang_release_voice", player, true, true);
-          else if (removed === 1 || removed === 2) game.trySkillAudio("fan_polang_heavy_voice", player, true, true);
+          player.removeMark("sst_polang", removed);
+          if (removed === 3) game.trySkillAudio("sst_polang_release_voice", player, true, true);
+          else if (removed === 1 || removed === 2) game.trySkillAudio("sst_polang_heavy_voice", player, true, true);
           await player.draw(removed);
           // 本次整张牌共用基础伤害，逐目标发动时可以累加。
           trigger.getParent("useCard").baseDamage += removed;
@@ -53,7 +53,7 @@ export default {
       if (both && removed < 3) await player.loseHp(3 - removed);
     },
   },
-  fan_polang_gain_voice: { audio: "ext:原神/audio/mualani/skill:6", charlotte: true },
-  fan_polang_release_voice: { audio: "ext:原神/audio/mualani/skill:3", charlotte: true },
-  fan_polang_heavy_voice: { audio: "ext:原神/audio/mualani/skill:3", charlotte: true },
+  sst_polang_gain_voice: { audio: ["ext:原神/audio/mualani/skill/sst_polang_gain_voice1.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice2.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice3.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice4.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice5.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice6.ogg"], charlotte: true },
+  sst_polang_release_voice: { audio: ["ext:原神/audio/mualani/skill/sst_polang_release_voice1.ogg", "ext:原神/audio/mualani/skill/sst_polang_release_voice2.ogg", "ext:原神/audio/mualani/skill/sst_polang_release_voice3.ogg"], charlotte: true },
+  sst_polang_heavy_voice: { audio: ["ext:原神/audio/mualani/skill/sst_polang_heavy_voice1.ogg", "ext:原神/audio/mualani/skill/sst_polang_heavy_voice2.ogg", "ext:原神/audio/mualani/skill/sst_polang_heavy_voice3.ogg"], charlotte: true },
 };

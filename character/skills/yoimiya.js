@@ -43,7 +43,7 @@ export function canMoveXiaji(from, to, moved, top, hand, count) {
   return validXiajiExchange(next, top, hand, count);
 }
 function discardable(player, target) {
-  return target.getCards("hej", card => lib.filter.canBeDiscarded(card, player, target, "fan_huahuo"));
+  return target.getCards("hej", card => lib.filter.canBeDiscarded(card, player, target, "sst_huahuo"));
 }
 async function randomDiscard(player, target, reference) {
   if (!target.isIn()) return;
@@ -74,7 +74,7 @@ function discardValue(player, target, ref) {
   const groups = groupsFor(player, target, ref);
   return groups.reduce((sum, cards) => sum + cards.reduce((n, card) => n + get.buttonValue({ link: card }), 0), 0) / groups.length;
 }
-function traps(player) { return player.storage.fan_xiaji_cards || []; }
+function traps(player) { return player.storage.sst_xiaji_cards || []; }
 function lossTraps(event, player) {
   const result = [];
   const actors = event.name === "useCard" ? [event.player] : game.filterPlayer();
@@ -95,7 +95,7 @@ function lossTraps(event, player) {
 async function resolveXiaji(event, trigger, player, count) {
       if (!player.isIn() || !Number.isInteger(count) || count < 1 || count > 3 || count > player.countCharge()) return;
       player.removeCharge(count);
-      player.logSkill("fan_xiaji");
+      player.logSkill("sst_xiaji");
       const top = get.cards(5);
       await game.cardsGotoOrdering(top);
       const hand = player.getCards("h");
@@ -117,8 +117,8 @@ async function resolveXiaji(event, trigger, player, count) {
         if (put.length === take.length && put.length <= count && put.every(card => player.getCards("h").includes(card))) {
           // 在失去前保存实际手牌属性；埋入牌堆不属于弃置。
           const entries = put.map(card => ({ card, ref: frozen(card, player) }));
-          if (!player.storage.fan_xiaji_cards) player.storage.fan_xiaji_cards = [];
-          player.storage.fan_xiaji_cards = traps(player).filter(entry => !put.includes(entry.card)).concat(entries);
+          if (!player.storage.sst_xiaji_cards) player.storage.sst_xiaji_cards = [];
+          player.storage.sst_xiaji_cards = traps(player).filter(entry => !put.includes(entry.card)).concat(entries);
           if (put.length) await player.lose(put, ui.ordering);
           pile = choice.moved[0];
           // 先复原牌堆，再获得换出的牌，防止获得牌引发额外摸牌时牌堆缺失。
@@ -133,10 +133,10 @@ async function resolveXiaji(event, trigger, player, count) {
     }
 
 export default {
-  fan_xiaji: {
-    audio: "ext:原神/audio/yoimiya/skill:true", locked: false, chargeSkill: 3,
+  sst_xiaji: {
+    audio: "ext:原神/audio/yoimiya/skill:true:ogg", locked: false, chargeSkill: 3,
     init(player) {
-      if (!player.storage.fan_xiaji_initialized) { player.storage.fan_xiaji_initialized = true; player.addCharge(1, false); }
+      if (!player.storage.sst_xiaji_initialized) { player.storage.sst_xiaji_initialized = true; player.addCharge(1, false); }
     },
     enable: "phaseUse", usable: 1, direct: true,
     filter: (event, player) => player.countCharge() > 0,
@@ -145,10 +145,10 @@ export default {
       // 原生 useSkill 先预记次数；同一事件内等待数量选择，取消可重试，确认后才计为发动。
       const stat = player.getStat("skill"), total = player.getStat();
       const counted = event.getParent?.("useSkill")?.addCount !== false;
-      if (counted && stat.fan_xiaji > 0) stat.fan_xiaji--;
+      if (counted && stat.sst_xiaji > 0) stat.sst_xiaji--;
       if (total.allSkills > 0) total.allSkills--;
       const result = await player.chooseControl("1", "2", "3", "cancel2")
-        .set("fan_xiaji_count_choice", true)
+        .set("sst_xiaji_count_choice", true)
         .set("prompt", "夏祭：选择消耗的蓄力点数").set("prompt2", false)
         .set("ai", () => {
           const desired = Math.min(3, player.countCharge(), Math.max(1, player.getCards("h", card => get.value(card, player) < 5).length));
@@ -156,15 +156,15 @@ export default {
         }).forResult();
       const count = Number(result.control);
       if (!player.isIn() || !Number.isInteger(count) || count < 1 || count > 3 || count > player.countCharge()) return;
-      if (counted) stat.fan_xiaji = (stat.fan_xiaji || 0) + 1;
+      if (counted) stat.sst_xiaji = (stat.sst_xiaji || 0) + 1;
       total.allSkills = (total.allSkills || 0) + 1;
       await resolveXiaji(event, trigger, player, count);
     },
-    group: "fan_xiaji_burst",
+    group: "sst_xiaji_burst",
     ai: { order: 9, result: { player: player => player.countCards("h") ? 1 : 0.2 } },
   },
-  fan_xiaji_burst: {
-    audio: "ext:原神/audio/yoimiya/skill:3", locked: false, forced: true, popup: false,
+  sst_xiaji_burst: {
+    audio: "ext:原神/audio/yoimiya/skill:3:ogg", locked: false, forced: true, popup: false,
     trigger: { global: ["useCard", "loseAfter", "loseAsyncAfter"] },
     filter(event, player) {
       return (event.name === "useCard" || event.type === "discard") && lossTraps(event, player).length > 0;
@@ -172,18 +172,18 @@ export default {
     async content(event, trigger, player) {
       const pending = lossTraps(trigger, player);
       // 先消耗本批实体牌资格，防止弃牌造成嵌套触发重复引爆。
-      player.storage.fan_xiaji_cards = traps(player).filter(entry => !pending.some(item => item.entry === entry));
+      player.storage.sst_xiaji_cards = traps(player).filter(entry => !pending.some(item => item.entry === entry));
       const actors = [...new Set(pending.map(item => item.actor))].sortBySeat(_status.currentPhase || player);
       for (const actor of actors) for (const item of pending.filter(item => item.actor === actor)) {
         if (!actor.isIn() || !player.isIn()) continue;
-        player.logSkill("fan_xiaji_burst", actor);
+        player.logSkill("sst_xiaji_burst", actor);
         await randomDiscard(player, actor, item.entry.ref);
         if (actor.isIn() && player.isIn()) await actor.damage(1, "fire", player);
       }
     },
   },
-  fan_huahuo: {
-    audio: "ext:原神/audio/yoimiya/skill:2", locked: false,
+  sst_huahuo: {
+    audio: "ext:原神/audio/yoimiya/skill:2:ogg", locked: false,
     mod: { targetInRange(card) { if (card.name === "sha") return true; } },
     trigger: { player: "useCardToPlayered" }, direct: true,
     filter: (event, player) => event.card.name === "sha" && event.target.isIn() && groupsFor(player, event.target, event.card).some(cards => cards.length),
@@ -192,17 +192,17 @@ export default {
       const result = await player.chooseBool("花火：随机弃置目标的匹配牌？").set("prompt2", false)
         .set("ai", () => -get.attitude(player, target) * discardValue(player, target, ref) > 0).forResult();
       if (!result.bool || !target.isIn()) return;
-      player.logSkill("fan_huahuo", target);
+      player.logSkill("sst_huahuo", target);
       await randomDiscard(player, target, ref);
     },
-    group: "fan_huahuo_charge",
+    group: "sst_huahuo_charge",
     ai: { effect: { player(card, player, target) {
       if (card.name !== "sha" || !target || get.attitude(player, target) >= 0) return;
       return [1, Math.max(0, discardValue(player, target, card)) * 0.15
         + (player.countCharge(true) > 0 && get.damageEffect(target, player, player, get.nature(card)) > 0 ? 0.3 : 0)];
     } } },
   },
-  fan_huahuo_charge: {
+  sst_huahuo_charge: {
     audio: false, locked: false, forced: true, popup: false,
     trigger: { source: "damageSource" },
     filter(event, player) {

@@ -29,3 +29,37 @@ Thumbs.db
 !.env.example
 *.pem
 *.key
+/developer-mode.local.js
+
+# Local development helpers (not required by the extension runtime)
+/tools/
+/docs/*
+!/docs/release-*.md
+!/docs/update-*.md
+/.sync*/
+/.sync-*.py
+
+# Local collaboration agreements and voice authoring notes
+/audio/**/README.md
+/audio/README.md
+/docs/development-notes.md
+/extension.js.before-*
+/无名杀 - 数据 - *.txt
+/audio/**/*.md
+/tests/artifacts/
+
+# Private source manifests, captured pages and interaction records
+/audio/**/originals/**/*.json
+/audio/**/originals/**/*.html
+/audio/**/originals/**/*.txt
+/audio/xinyan/rock/sources.json
+/ui/effects/**/originals/README.txt
+/ui/effects/**/originals/preview.html
+/audio/wiki-migration-report.json
+
+# Temporary GitHub synchronization reports and scripts
+/.sync-*
+
+# Physical card images are published directly from the external source directory
+/physical-cards/
+/physical images/

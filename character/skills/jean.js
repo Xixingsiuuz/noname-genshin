@@ -6,14 +6,14 @@ export function jeanVoice(player, heal = false) {
   if (heal) index = [1, 2, 3].randomGet();
   else {
     const now = Date.now();
-    const previous = player.storage.fan_jean_voice;
+    const previous = player.storage.sst_jean_voice;
     index = [1, 2, 3].filter(i => !previous || now - previous.time >= 8000 || i !== previous.index).randomGet();
-    player.storage.fan_jean_voice = { index, time: now };
+    player.storage.sst_jean_voice = { index, time: now };
   }
-  game.trySkillAudio(heal ? `fan_shiya_heal${index}` : `fan_fengya_voice${index}`, player);
+  game.trySkillAudio(heal ? `sst_shiya_heal${index}` : `sst_fengya_voice${index}`, player);
 }
 function used(player, target) {
-  const state = player.storage.fan_shiya;
+  const state = player.storage.sst_shiya;
   return state?.round === game.roundNumber && state.targets.includes(target.playerid);
 }
 export function emptyTargets(event, player) {
@@ -28,12 +28,12 @@ export function shiyaValues(player, target) {
 }
 const voices = {};
 for (let i = 1; i <= 3; i++) {
-  voices[`fan_fengya_voice${i}`] = { audio: `ext:原神/audio/jean/skill/fan_fengya_voice${i}.mp3` };
-  voices[`fan_shiya_heal${i}`] = { audio: `ext:原神/audio/jean/skill/fan_shiya_heal${i}.mp3` };
+  voices[`sst_fengya_voice${i}`] = { audio: `ext:原神/audio/jean/skill/sst_fengya_voice${i}.mp3` };
+  voices[`sst_shiya_heal${i}`] = { audio: `ext:原神/audio/jean/skill/sst_shiya_heal${i}.mp3` };
 }
 export default {
   ...voices,
-  fan_fengya: {
+  sst_fengya: {
     audio: false, direct: true, locked: false,
     trigger: { player: "useCardToPlayer" },
     filter(event) { return event.card.name === "sha" && event.target.isIn() && event.getParent().targets.includes(event.target); },
@@ -47,15 +47,15 @@ export default {
           return cancel + lock + follow > 0;
         }).forResult();
       if (!result.bool || !player.isIn() || !target.isIn() || !use.targets.includes(target)) return;
-      player.logSkill("fan_fengya", target, null, null, []);
+      player.logSkill("sst_fengya", target, null, null, []);
       use.targets.remove(target);
       use.triggeredTargets1.remove(target);
       jeanVoice(player);
       const cards = target.getCards("h");
       if (!cards.length) return;
-      target.addSkill("fan_fengya_store");
+      target.addSkill("sst_fengya_store");
       const next = target.addToExpansion(cards, target, "giveAuto");
-      next.gaintag.add("fan_fengya_store");
+      next.gaintag.add("sst_fengya_store");
       await next;
     },
     ai: { effect: { player(card, player, target) {
@@ -66,25 +66,25 @@ export default {
     } } },
   },
   // Persistent consequence on the affected character, independent of Jean's skill.
-  fan_fengya_store: {
+  sst_fengya_store: {
     charlotte: true, forced: true, popup: false, audio: false,
     trigger: { global: "phaseAfter" },
-    filter(event, player) { return player.getExpansions("fan_fengya_store").length > 0; },
+    filter(event, player) { return player.getExpansions("sst_fengya_store").length > 0; },
     async content(event, trigger, player) {
       if (!player.isIn()) return;
-      const card = player.getExpansions("fan_fengya_store").randomGet();
+      const card = player.getExpansions("sst_fengya_store").randomGet();
       if (card) await player.gain(card, "draw");
-      if (!player.getExpansions("fan_fengya_store").length) player.removeSkill("fan_fengya_store");
+      if (!player.getExpansions("sst_fengya_store").length) player.removeSkill("sst_fengya_store");
     },
     marktext: "压",
     intro: { markcount: "expansion", mark(dialog, storage, player) {
-      const cards = player.getExpansions("fan_fengya_store");
+      const cards = player.getExpansions("sst_fengya_store");
       if (player === game.me || player.isUnderControl()) dialog.addAuto(cards);
       else return `共有${get.cnNumber(cards.length)}张扣置牌`;
     } },
-    onremove(player) { const cards = player.getExpansions("fan_fengya_store"); if (cards.length) player.loseToDiscardpile(cards); },
+    onremove(player) { const cards = player.getExpansions("sst_fengya_store"); if (cards.length) player.loseToDiscardpile(cards); },
   },
-  fan_shiya: {
+  sst_shiya: {
     audio: false, direct: true, locked: false,
     trigger: { global: ["loseAfter", "gainAfter", "equipAfter", "addJudgeAfter", "loseAsyncAfter", "addToExpansionAfter"] },
     filter(event, player) { return emptyTargets(event, player).length > 0; },
@@ -99,9 +99,9 @@ export default {
           .set("ai", () => values.every(n => n <= 0) ? 2 : values[0] >= values[1] ? 0 : 1).forResult();
         const choice = result.control;
         if (!["摸牌回血", "造成伤害"].includes(choice) || !player.isIn() || !target.isIn() || used(player, target) || target.countCards("h")) continue;
-        if (player.storage.fan_shiya?.round !== game.roundNumber) player.storage.fan_shiya = { round: game.roundNumber, targets: [] };
-        player.storage.fan_shiya.targets.push(target.playerid);
-        player.logSkill("fan_shiya", target, null, null, []);
+        if (player.storage.sst_shiya?.round !== game.roundNumber) player.storage.sst_shiya = { round: game.roundNumber, targets: [] };
+        player.storage.sst_shiya.targets.push(target.playerid);
+        player.logSkill("sst_shiya", target, null, null, []);
         jeanVoice(player, choice === "摸牌回血");
         if (choice === "造成伤害") await target.damage(1, player);
         else {

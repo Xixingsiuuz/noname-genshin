@@ -7,7 +7,7 @@ export function installZibaiControlPrivacy(game, lib) {
     if (lib.config.mode !== "identity") return original.apply(this, args);
     const restores = [];
     for (const player of new Set([game.me, ...args])) {
-      if (!player?.storage?.fan_zibai_control || player.identityShown || typeof player.setIdentity !== "function") continue;
+      if (!player?.storage?.sst_zibai_control || player.identityShown || typeof player.setIdentity !== "function") continue;
       const own = Object.getOwnPropertyDescriptor(player, "setIdentity");
       const setIdentity = player.setIdentity;
       player.setIdentity = function (...values) {

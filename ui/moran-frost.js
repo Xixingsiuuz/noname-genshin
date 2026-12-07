@@ -93,7 +93,7 @@ export function installMoranFrost(lib) {
   function addGaintag(...args) {
     const result = original.apply(this, args);
 
-    const active = this.hasGaintag("fan_moran_sha");
+    const active = this.hasGaintag("sst_moran_sha");
     this.classList.toggle("fan-moran-frost", active);
 
     const layer = this.querySelector(".fan-moran-frost-layer");

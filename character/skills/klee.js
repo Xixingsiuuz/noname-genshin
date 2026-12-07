@@ -6,20 +6,20 @@ const useOf = damage => {
   return damage.num > 0 && damage.card?.name === "sha" && use?.name === "useCard" && use.card === damage.card ? use : null;
 };
 const ownSha = (damage, owner) => damage.player !== owner && damage.source === owner && useOf(damage)?.player === owner;
-const escapedSha = (damage, owner) => !!useOf(damage) && (owner.storage.fan_taopao_uses || []).includes(useOf(damage));
+const escapedSha = (damage, owner) => !!useOf(damage) && (owner.storage.sst_taopao_uses || []).includes(useOf(damage));
 const neighbors = (target, owner) => [...new Set([target.getPrevious(), target.getNext()])]
   .filter(current => current && current !== owner && current !== target && current.isIn());
 function snapshot(damage, owner) {
-  (damage.fan_huohua_neighbors ?? (damage.fan_huohua_neighbors = {}));
-  (damage.fan_huohua_neighbors[owner.playerid] ?? (damage.fan_huohua_neighbors[owner.playerid] = neighbors(damage.player, owner)));
+  (damage.sst_huohua_neighbors ?? (damage.sst_huohua_neighbors = {}));
+  (damage.sst_huohua_neighbors[owner.playerid] ?? (damage.sst_huohua_neighbors[owner.playerid] = neighbors(damage.player, owner)));
 }
 async function splash(damage, owner, skill) {
   // damage 节点已在扣血之后、濒死之前固定相邻者，致死伤害仍有完整结算。
-  const targets = (damage.fan_huohua_neighbors?.[owner.playerid] || neighbors(damage.player, owner)).slice();
+  const targets = (damage.sst_huohua_neighbors?.[owner.playerid] || neighbors(damage.player, owner)).slice();
   targets.sortBySeat(_status.currentPhase || owner);
   if (!targets.some(target => target.isIn())) return;
   owner.logSkill(skill, targets, null, null, []);
-  game.trySkillAudio("fan_huohua_blast", owner, true);
+  game.trySkillAudio("sst_huohua_blast", owner, true);
   for (const target of targets) {
     if (target.isIn()) await target.damage(1, "fire", owner, "nocard");
   }
@@ -42,14 +42,14 @@ function redirectValue(trigger, owner, target) {
 }
 
 export default {
-  fan_huohua_blast: { audio: "ext:原神/audio/klee/skill:3" },
-  fan_huohua: {
+  sst_huohua_blast: { audio: ["ext:原神/audio/klee/skill/sst_huohua_blast1.ogg", "ext:原神/audio/klee/skill/sst_huohua_blast2.ogg", "ext:原神/audio/klee/skill/sst_huohua_blast3.mp3"] },
+  sst_huohua: {
     locked: true, forced: true, popup: false, logAudio: () => false,
-    audio: "fan_huohua_blast",
+    audio: "sst_huohua_blast",
     trigger: { global: "damageSource" },
     filter: ownSha,
-    async content(event, trigger, player) { await splash(trigger, player, "fan_huohua"); },
-    group: "fan_huohua_record",
+    async content(event, trigger, player) { await splash(trigger, player, "sst_huohua"); },
+    group: "sst_huohua_record",
     subSkill: {
       record: {
         locked: true, forced: true, silent: true, popup: false,
@@ -74,9 +74,9 @@ export default {
       },
     },
   },
-  fan_taopao: {
+  sst_taopao: {
     locked: false, direct: true, logAudio: () => false,
-    audio: "ext:原神/audio/klee/skill:3",
+    audio: ["ext:原神/audio/klee/skill/sst_taopao1.ogg", "ext:原神/audio/klee/skill/sst_taopao2.ogg", "ext:原神/audio/klee/skill/sst_taopao3.ogg"],
     trigger: { target: "useCardToTarget" },
     filter(event, player) {
       return event.card.name === "sha" && event.player !== player && player.countDiscardableCards(player, "he") > 0
@@ -114,11 +114,11 @@ export default {
         use.triggeredTargets2.add(player);
         return;
       }
-      (player.storage.fan_taopao_uses ?? (player.storage.fan_taopao_uses = []));
-      if (!player.storage.fan_taopao_uses.includes(use)) player.storage.fan_taopao_uses.push(use);
-      player.addSkill("fan_taopao_effect");
-      player.logSkill("fan_taopao", target, null, null, []);
-      game.trySkillAudio("fan_taopao", player, true);
+      (player.storage.sst_taopao_uses ?? (player.storage.sst_taopao_uses = []));
+      if (!player.storage.sst_taopao_uses.includes(use)) player.storage.sst_taopao_uses.push(use);
+      player.addSkill("sst_taopao_effect");
+      player.logSkill("sst_taopao", target, null, null, []);
+      game.trySkillAudio("sst_taopao", player, true);
     },
     ai: {
       effect: {
@@ -133,19 +133,19 @@ export default {
     },
   },
   // 既成的牌效果独立于随后技能失效；不使用临时技能默认期限，避免嵌套 useCardAfter 提前清除。
-  fan_taopao_effect: {
+  sst_taopao_effect: {
     charlotte: true, locked: false, forced: true, silent: true, popup: false, forceDie: true,
     trigger: { global: ["damage", "damageSource", "useCardAfter"] },
     filter(event, player) {
-      return event.name === "useCard" ? (player.storage.fan_taopao_uses || []).includes(event) : escapedSha(event, player);
+      return event.name === "useCard" ? (player.storage.sst_taopao_uses || []).includes(event) : escapedSha(event, player);
     },
     async content(event, trigger, player) {
       if (trigger.name === "useCard") {
-        player.storage.fan_taopao_uses = player.storage.fan_taopao_uses.filter(use => use !== trigger);
-        if (!player.storage.fan_taopao_uses.length) player.removeSkill("fan_taopao_effect");
+        player.storage.sst_taopao_uses = player.storage.sst_taopao_uses.filter(use => use !== trigger);
+        if (!player.storage.sst_taopao_uses.length) player.removeSkill("sst_taopao_effect");
       } else if (event.triggername === "damage") snapshot(trigger, player);
-      else await splash(trigger, player, "fan_taopao");
+      else await splash(trigger, player, "sst_taopao");
     },
-    onremove: player => { delete player.storage.fan_taopao_uses; },
+    onremove: player => { delete player.storage.sst_taopao_uses; },
   },
 };

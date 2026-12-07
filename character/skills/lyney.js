@@ -1,6 +1,6 @@
 import { lib, game, get, ui, _status } from "../../../../noname.js";
 
-const available = player => !player.hasSkill("fan_huanxi_used") && game.hasPlayer(target => target !== player);
+const available = player => !player.hasSkill("sst_huanxi_used") && game.hasPlayer(target => target !== player);
 const options = (event, player) => get.inpileVCardList(([, , name]) => ["basic", "trick"].includes(get.type(name)))
   .filter(([, , name, nature]) => (event._backup?.filterCard || event.filterCard)({ name, nature, isCard: true }, player, event));
 // 响应来源优先使用原生 respondTo；祖先 useCard 兼容决斗、南蛮等打出流程。
@@ -12,8 +12,8 @@ function blocked(player, event = _status.event) {
 }
 
 export default {
-  fan_huanxi: {
-    audio: "ext:原神/audio/lyney/skill:2",
+  sst_huanxi: {
+    audio: ["ext:原神/audio/lyney/skill/sst_huanxi1.ogg", "ext:原神/audio/lyney/skill/sst_huanxi2.ogg"],
     enable: ["chooseToUse", "chooseToRespond"],
     direct: true,
     filter: (event, player) => available(player) && options(event, player).length > 0,
@@ -35,15 +35,15 @@ export default {
             const parent = event.getParent();
             const target = event.result.targets[0];
             const card = { name: links[0][2], nature: links[0][3], isCard: true,
-              storage: { fan_huanxi: true } };
+              storage: { sst_huanxi: true } };
             const hasCard = player.countCards("h", item => get.name(item, player) === card.name) > 0;
-            player.addTempSkill("fan_huanxi_used", { global: "phaseAfter" });
-            player.logSkill("fan_huanxi", target);
+            player.addTempSkill("sst_huanxi_used", { global: "phaseAfter" });
+            player.logSkill("sst_huanxi", target);
             const guess = await target.chooseControl("有", "没有")
               .set("prompt", `幻戏：猜测${get.translation(player)}手牌中是否有【${get.translation(card.name)}】`)
               .set("ai", () => Math.random() < 0.5 ? 0 : 1).forResult();
             const correct = (guess.control === "有") === hasCard;
-            game.trySkillAudio(correct ? "fan_huanxi_right" : "fan_huanxi_wrong", player, true);
+            game.trySkillAudio(correct ? "sst_huanxi_right" : "sst_huanxi_wrong", player, true);
             game.log(target, "猜测", guess.control, "同名牌，", correct ? "猜对了" : "猜错了");
             // 原生无懈询问设有 nouse，precontent 延后在 _wuxie 中执行；
             // 该父事件没有 chooseToUse 的过滤器，也不能对它 backup 后重新选牌。
@@ -52,7 +52,7 @@ export default {
             Object.assign(event.result, { bool: true, cancel: true, card, cards: [], targets: [] });
             delete event.result.skill;
             if (correct) {
-              player.addTempSkill("fan_huanxi_blocked", { global: "phaseAfter" });
+              player.addTempSkill("sst_huanxi_blocked", { global: "phaseAfter" });
               return;
             }
             if (parent.name === "_wuxie") {
@@ -75,8 +75,8 @@ export default {
               }
               return;
             }
-            lib.skill.fan_huanxi_use.viewAs = card;
-            parent.backup("fan_huanxi_use");
+            lib.skill.sst_huanxi_use.viewAs = card;
+            parent.backup("sst_huanxi_use");
             parent.openskilldialog = `幻戏：使用或打出${get.translation(card)}`;
           },
           ai1: () => 1,
@@ -85,22 +85,22 @@ export default {
       },
       prompt: links => `幻戏：声明【${get.translation(links[0][2])}】，选择猜测角色`,
     },
-    group: "fan_huanxi_discard",
+    group: "sst_huanxi_discard",
     ai: { order: 8, respondSha: true, respondShan: true, save: true,
       skillTagFilter: available, result: { player: 1 } },
   },
-  fan_huanxi_use: {
+  sst_huanxi_use: {
     audio: false,
-    sourceSkill: "fan_huanxi",
+    sourceSkill: "sst_huanxi",
     filterCard: () => false,
     selectCard: -1,
     viewAs: { name: "sha" },
     popname: true,
   },
-  fan_huanxi_used: { charlotte: true },
-  fan_huanxi_wrong: { audio: "ext:原神/audio/lyney/skill:3" },
-  fan_huanxi_right: { audio: "ext:原神/audio/lyney/skill:2" },
-  fan_huanxi_blocked: {
+  sst_huanxi_used: { charlotte: true },
+  sst_huanxi_wrong: { audio: ["ext:原神/audio/lyney/skill/sst_huanxi_wrong1.ogg", "ext:原神/audio/lyney/skill/sst_huanxi_wrong2.ogg", "ext:原神/audio/lyney/skill/sst_huanxi_wrong3.ogg"] },
+  sst_huanxi_right: { audio: ["ext:原神/audio/lyney/skill/sst_huanxi_right1.ogg", "ext:原神/audio/lyney/skill/sst_huanxi_right2.ogg"] },
+  sst_huanxi_blocked: {
     charlotte: true,
     mark: true,
     marktext: "戏",
@@ -115,11 +115,11 @@ export default {
     filter: (event, player) => event.player !== player,
     async content(event, trigger, player) { trigger.directHit.add(player); },
   },
-  fan_huanxi_discard: {
+  sst_huanxi_discard: {
     trigger: { player: ["useCardAfter", "respondAfter"] },
     forced: true,
     popup: false,
-    filter: event => event.card?.storage?.fan_huanxi === true,
+    filter: event => event.card?.storage?.sst_huanxi === true,
     async content(event, trigger, player) {
       const current = _status.currentPhase;
       if (player.isIn() && current?.isIn() && current.countDiscardableCards(player, "hej") > 0) {
@@ -127,8 +127,8 @@ export default {
       }
     },
   },
-  fan_moshu: {
-    audio: "ext:原神/audio/lyney/skill:3",
+  sst_moshu: {
+    audio: ["ext:原神/audio/lyney/skill/sst_moshu1.ogg", "ext:原神/audio/lyney/skill/sst_moshu2.ogg", "ext:原神/audio/lyney/skill/sst_moshu3.ogg"],
     enable: "chooseToUse",
     position: "he",
     filterCard: (card, player) => get.suit(card, player) === "heart",

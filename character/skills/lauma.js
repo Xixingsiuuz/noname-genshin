@@ -17,7 +17,7 @@ function pendingReveals(player) {
 async function syncShengyong(player) {
   if (!player.isIn()) return;
   for (const { target, cards } of pendingReveals(player)) {
-    if (target.isIn()) await target.addShownCards(cards, "visible_fan_shengyong");
+    if (target.isIn()) await target.addShownCards(cards, "visible_sst_shengyong");
   }
 }
 
@@ -29,14 +29,14 @@ export async function revealShengyong(player, onChoose) {
     .forResult();
   if (!result.bool || !player.getCards("h").includes(result.cards[0])) return;
   if (onChoose) onChoose();
-  player.logSkill("fan_shengyong");
-  await player.addShownCards(result.cards, "visible_fan_shengyong");
+  player.logSkill("sst_shengyong");
+  await player.addShownCards(result.cards, "visible_sst_shengyong");
   await syncShengyong(player);
 }
 
 export default {
-  fan_shengyong: {
-    audio: "ext:原神/audio/lauma/skill:3",
+  sst_shengyong: {
+    audio: "ext:原神/audio/lauma/skill:3:ogg",
     trigger: { player: "phaseUseBegin" },
     direct: true,
     filter: (event, player) => player.hasCard(card => !shown(card), "h"),
@@ -51,7 +51,7 @@ export default {
         if (name === "phaseDiscard" && shown(card)) return false;
       },
     },
-    group: ["fan_shengyong_sync", "fan_shengyong_draw"],
+    group: ["sst_shengyong_sync", "sst_shengyong_draw"],
     subSkill: {
       sync: {
         trigger: {
@@ -69,7 +69,7 @@ export default {
         },
       },
       draw: {
-        audio: "ext:原神/audio/lauma/skill:3",
+        audio: "ext:原神/audio/lauma/skill:3:ogg",
         trigger: { global: "useCard" },
         forced: true,
         filter(event, player) {
@@ -93,21 +93,21 @@ export default {
       },
     },
   },
-  fan_daoge: {
-    audio: "ext:原神/audio/lauma/skill:3",
+  sst_daoge: {
+    audio: "ext:原神/audio/lauma/skill:3:ogg",
     trigger: {
       player: "loseAfter",
       global: ["gainAfter", "equipAfter", "addJudgeAfter", "loseAsyncAfter", "addToExpansionAfter"],
     },
     direct: true,
     filter(event, player) {
-      if (_status.currentPhase === player || player.hasSkill("fan_daoge_used")) return false;
+      if (_status.currentPhase === player || player.hasSkill("sst_daoge_used")) return false;
       const loss = event.getl(player);
       return !!loss?.hs?.some(card => (loss.gaintag_map?.[card.cardid] || []).some(visibleTag));
     },
     async content(event, trigger, player) {
       const controls = [];
-      if (player.hasSkill("fan_shengyong") && player.hasCard(card => !shown(card), "h")) controls.push("发动圣咏");
+      if (player.hasSkill("sst_shengyong") && player.hasCard(card => !shown(card), "h")) controls.push("发动圣咏");
       if (game.hasPlayer(target => target.isDamaged())) controls.push("回复体力");
       if (!controls.length) return;
       const result = await player.chooseControl(...controls, "cancel2")
@@ -118,8 +118,8 @@ export default {
         .forResult();
       if (result.control === "发动圣咏") {
         await revealShengyong(player, () => {
-          player.addTempSkill("fan_daoge_used", { global: "phaseAfter" });
-          player.logSkill("fan_daoge");
+          player.addTempSkill("sst_daoge_used", { global: "phaseAfter" });
+          player.logSkill("sst_daoge");
         });
       } else if (result.control === "回复体力") {
         const choice = await player.chooseTarget("祷歌：令一名角色回复1点体力", (card, player, target) => target.isDamaged())
@@ -127,12 +127,12 @@ export default {
           .set("ai", target => get.recoverEffect(target, player, player))
           .forResult();
         if (choice.bool) {
-          player.addTempSkill("fan_daoge_used", { global: "phaseAfter" });
-          player.logSkill("fan_daoge", choice.targets);
+          player.addTempSkill("sst_daoge_used", { global: "phaseAfter" });
+          player.logSkill("sst_daoge", choice.targets);
           await choice.targets[0].recover();
         }
       }
     },
   },
-  fan_daoge_used: { charlotte: true },
+  sst_daoge_used: { charlotte: true },
 };

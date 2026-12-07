@@ -1,6 +1,6 @@
 import { game, get, lib } from "../../../../noname.js";
 
-const tag = "fan_chenxi";
+const tag = "sst_chenxi";
 const wines = player => player.getExpansions(tag);
 const wineCard = () => ({ name: "jiu", isCard: true });
 // 规则指定角色自行使用，不要求其他角色拥有“酒可救他人”的能力。
@@ -40,7 +40,7 @@ function storeValue(card, player) {
 }
 
 export default {
-  fan_niyan: {
+  sst_niyan: {
     locked: false, direct: true,
     audio: "ext:原神/audio/diluc/skill:3",
     trigger: { player: ["useCardAfter", "respondAfter"] },
@@ -49,7 +49,7 @@ export default {
       const result = await player.chooseBool("你可以发动【逆焰】，观看牌堆顶三张牌")
         .set("prompt2", false).set("choice", true).forResult();
       if (!result.bool || !player.isIn()) return;
-      player.logSkill("fan_niyan");
+      player.logSkill("sst_niyan");
       const cards = get.cards(3);
       await game.cardsGotoOrdering(cards);
       try {
@@ -64,7 +64,7 @@ export default {
     },
     ai: { effect: { player(card) { if (card.name === "sha") return [1, 1.5]; } } },
   },
-  fan_chenxi: {
+  sst_chenxi: {
     locked: false,
     audio: "ext:原神/audio/diluc/skill:2",
     enable: "phaseUse", usable: 1, manualConfirm: true,
@@ -89,7 +89,7 @@ export default {
       const cards = player.getExpansions(skill);
       if (cards.length) player.loseToDiscardpile(cards);
     },
-    group: "fan_chenxi_drink",
+    group: "sst_chenxi_drink",
     ai: { order: 2, result: { player(player) {
       return Math.max(0, ...player.getCards("he").map(card => storeValue(card, player))) / 3;
     } } },
@@ -98,23 +98,23 @@ export default {
         locked: false, direct: true,
         trigger: { global: ["phaseUseBegin", "dying"] },
         filter(event, player) {
-          return !player.hasSkill("fan_chenxi_used") && wines(player).length > 0 && canDrink(event.player) &&
+          return !player.hasSkill("sst_chenxi_used") && wines(player).length > 0 && canDrink(event.player) &&
             (event.name !== "phaseUse" || event.player !== player);
         },
         async content(event, trigger, player) {
           const target = trigger.player;
-          const info = lib.skill.fan_chenxi_drink;
+          const info = lib.skill.sst_chenxi_drink;
           if (!info.filter(trigger, player)) return;
           const cards = wines(player);
           const chosen = await player.chooseButton(["你可以发动【晨曦】，将一个“酒”置入弃牌堆", cards], 1)
             .set("prompt2", false).set("fanPairedConfirm", true).set("manualConfirm", true)
-            .set("filterButton", button => wines(player).includes(button.link) && !player.hasSkill("fan_chenxi_used") && canDrink(target))
+            .set("filterButton", button => wines(player).includes(button.link) && !player.hasSkill("sst_chenxi_used") && canDrink(target))
             .set("ai", button => drinkValue(player, target) > 0 ? 10 - get.value(button.link, player) : 0).forResult();
           if (!chosen.bool || !info.filter(trigger, player) || chosen.links?.length !== 1 || !wines(player).includes(chosen.links[0])) return;
           // 支付前消耗共同次数，防止移动牌触发的嵌套濒死再次发动。
           // 保留到下一回合开始，当前回合 phaseAfter 引起的濒死也不可重用。
-          player.addTempSkill("fan_chenxi_used", { global: "phaseBefore" });
-          player.logSkill("fan_chenxi", target);
+          player.addTempSkill("sst_chenxi_used", { global: "phaseBefore" });
+          player.logSkill("sst_chenxi", target);
           await player.loseToDiscardpile(chosen.links);
           if (canDrink(target)) await target.useCard(wineCard(), target);
           if (player.isIn()) await player.draw();

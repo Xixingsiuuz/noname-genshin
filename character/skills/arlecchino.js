@@ -3,8 +3,8 @@ import { game, get, ui, _status } from "../../../../noname.js";
 const converted = card => ["shan", "tao", "jiu"].includes(card.name);
 
 export default {
-  fan_chiyi: {
-    audio: "ext:原神/audio/arlecchino/skill:2",
+  sst_chiyi: {
+    audio: "ext:原神/audio/arlecchino/skill:2:ogg",
     logAudio: () => false,
     locked: true,
     forced: true,
@@ -15,9 +15,9 @@ export default {
       const gainsArmor = player.hujia < 5;
       trigger.cancel();
       await player.changeHujia(amount, "gain", 5);
-      if (gainsArmor) game.trySkillAudio("fan_chiyi", player, true, true);
+      if (gainsArmor) game.trySkillAudio("sst_chiyi", player, true, true);
     },
-    group: ["fan_chiyi_damage", "fan_chiyi_link"],
+    group: ["sst_chiyi_damage", "sst_chiyi_link"],
     mod: {
       maxHandcard(player, num) { if (player.hp <= 2) return num + 4; },
     },
@@ -45,8 +45,8 @@ export default {
     },
     ai: { nofire: true, effect: { target(card) { if (get.tag(card, "fireDamage")) return "zerotarget"; } } },
   },
-  fan_luhuo: {
-    audio: ["fan_luhuo_start", "fan_luhuo_draw", "fan_luhuo_attack"],
+  sst_luhuo: {
+    audio: ["sst_luhuo_start", "sst_luhuo_draw", "sst_luhuo_attack"],
     logAudio: () => false,
     locked: false,
     enable: "phaseUse",
@@ -57,12 +57,12 @@ export default {
     multiline: true,
     async content(event, trigger, player) {
       const targets = event.targets.slice().sortBySeat(_status.currentPhase || player);
-      game.trySkillAudio(!player.storage.fan_ruyue ? "fan_luhuo_start" : player.storage.fan_ruyue === "recover" ? "fan_luhuo_draw" : "fan_luhuo_attack", player, true, true);
+      game.trySkillAudio(!player.storage.sst_ruyue ? "sst_luhuo_start" : player.storage.sst_ruyue === "recover" ? "sst_luhuo_draw" : "sst_luhuo_attack", player, true, true);
       for (const target of targets) {
         if (!target.isIn() || !player.isIn()) continue;
         const choices = [];
-        if (player.storage.fan_ruyue !== "recover") choices.push("不限距离次数");
-        if (player.storage.fan_ruyue !== "convert") choices.push("摸牌并连环");
+        if (player.storage.sst_ruyue !== "recover") choices.push("不限距离次数");
+        if (player.storage.sst_ruyue !== "convert") choices.push("摸牌并连环");
         // 删除选项后直接执行唯一剩余项，省去无意义的确认。
         const result = choices.length === 1 ? { control: choices[0] } : await target.chooseControl(choices)
           .set("prompt", "炉火：选择一项")
@@ -75,8 +75,8 @@ export default {
           })
           .forResult();
         if (result.control === "不限距离次数") {
-          player.addTempSkill("fan_luhuo_unlimited", { global: "phaseAfter" });
-          player.markAuto("fan_luhuo_unlimited", [target]);
+          player.addTempSkill("sst_luhuo_unlimited", { global: "phaseAfter" });
+          player.markAuto("sst_luhuo_unlimited", [target]);
         } else if (result.control === "摸牌并连环") {
           await player.draw(2);
           // “这些角色”包含此次全部目标，不限于选择第二项的人。
@@ -87,11 +87,11 @@ export default {
       }
     },
     ai: { order: 8, result: {
-      player(player) { return player.storage.fan_ruyue === "convert" ? 0 : 1; },
+      player(player) { return player.storage.sst_ruyue === "convert" ? 0 : 1; },
       target(player, target) {
-        if (player.storage.fan_ruyue === "recover") return target.isLinked() ? 0.1 : -0.3;
+        if (player.storage.sst_ruyue === "recover") return target.isLinked() ? 0.1 : -0.3;
         const attacks = player.countCards("h", card => get.tag(card, "damage") && player.canUse(card, target, false));
-        return attacks ? -Math.min(2, attacks) : player.storage.fan_ruyue === "convert" ? 0 : 0.1;
+        return attacks ? -Math.min(2, attacks) : player.storage.sst_ruyue === "convert" ? 0 : 0.1;
       },
     } },
     subSkill: {
@@ -102,16 +102,16 @@ export default {
         intro: { content: "本回合对$使用牌无距离和次数限制" },
         mod: {
           targetInRange(card, player, target) {
-            if (player.getStorage("fan_luhuo_unlimited").includes(target)) return true;
+            if (player.getStorage("sst_luhuo_unlimited").includes(target)) return true;
           },
           cardUsableTarget(card, player, target) {
-            if (player.getStorage("fan_luhuo_unlimited").includes(target)) return true;
+            if (player.getStorage("sst_luhuo_unlimited").includes(target)) return true;
           },
         },
       },
     },
   },
-  fan_ruyue: {
+  sst_ruyue: {
     // 台词页由 skillVoiceGroups 汇总；主技能的任何日志/按钮流程均不播音。
     audio: false,
     logAudio: () => false,
@@ -121,7 +121,7 @@ export default {
     animationColor: "fire",
     direct: true,
     trigger: { player: "phaseZhunbeiBegin" },
-    filter: (event, player) => !player.storage.fan_ruyue,
+    filter: (event, player) => !player.storage.sst_ruyue,
     async content(event, trigger, player) {
       const result = await player.chooseControl("于此升起", "于此坠落", "cancel2")
         .set("dialog", ["你可以发动【如月】，选择一项", [dialog => {
@@ -201,17 +201,17 @@ export default {
           return player.maxHp - player.hp >= 3 ? 0 : 2;
         }).forResult();
       if (result.control === "cancel2") return;
-      if (player.storage.fan_ruyue) return;
-      player.logSkill("fan_ruyue");
-      player.awakenSkill("fan_ruyue");
-      player.storage.fan_ruyue = result.control === "于此升起" ? "recover" : "convert";
-      player.syncStorage("fan_ruyue");
-      game.trySkillAudio(player.storage.fan_ruyue === "recover" ? "fan_ruyue_rise" : "fan_ruyue_fall", player, true, true);
-      if (player.storage.fan_ruyue === "recover") {
+      if (player.storage.sst_ruyue) return;
+      player.logSkill("sst_ruyue");
+      player.awakenSkill("sst_ruyue");
+      player.storage.sst_ruyue = result.control === "于此升起" ? "recover" : "convert";
+      player.syncStorage("sst_ruyue");
+      game.trySkillAudio(player.storage.sst_ruyue === "recover" ? "sst_ruyue_rise" : "sst_ruyue_fall", player, true, true);
+      if (player.storage.sst_ruyue === "recover") {
         if (player.isDamaged()) await player.recover(player.maxHp - player.hp);
       } else {
         if (player.hp > 1) await player.loseHp(player.hp - 1);
-        player.addSkill("fan_ruyue_convert");
+        player.addSkill("sst_ruyue_convert");
       }
     },
     subSkill: {
@@ -230,18 +230,18 @@ export default {
             if (converted(card)) return "fire";
           },
         },
-        group: "fan_ruyue_convert_voice",
+        group: "sst_ruyue_convert_voice",
       },
     },
   },
-  fan_luhuo_start: { audio: "ext:原神/audio/arlecchino/skill:3" },
-  fan_luhuo_draw: { audio: "ext:原神/audio/arlecchino/skill:2" },
-  fan_luhuo_attack: { audio: "ext:原神/audio/arlecchino/skill:2" },
-  fan_ruyue_rise: { audio: "ext:原神/audio/arlecchino/skill:2" },
-  fan_ruyue_fall: { audio: "ext:原神/audio/arlecchino/skill:2" },
-  fan_ruyue_convert_voice: {
+  sst_luhuo_start: { audio: "ext:原神/audio/arlecchino/skill:3:ogg" },
+  sst_luhuo_draw: { audio: "ext:原神/audio/arlecchino/skill:2:ogg" },
+  sst_luhuo_attack: { audio: "ext:原神/audio/arlecchino/skill:2:ogg" },
+  sst_ruyue_rise: { audio: "ext:原神/audio/arlecchino/skill:2:ogg" },
+  sst_ruyue_fall: { audio: "ext:原神/audio/arlecchino/skill:2:ogg" },
+  sst_ruyue_convert_voice: {
     charlotte: true, locked: false, forced: true, popup: false,
-    audio: "ext:原神/audio/arlecchino/skill:3",
+    audio: "ext:原神/audio/arlecchino/skill:3:ogg",
     trigger: { player: "useCard" },
     filter(event) {
       return event.card.name === "sha" && get.nature(event.card) === "fire" &&

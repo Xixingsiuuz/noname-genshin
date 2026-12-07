@@ -16,7 +16,7 @@ export function mirrorOrder(cards, player, ending) {
 }
 async function resolveMirror(player, choice, ending) {
   if (!player.isIn()) return;
-  game.trySkillAudio("fan_shuijing", player);
+  game.trySkillAudio("sst_shuijing", player);
   if (choice === "摸牌") { await player.draw(); return; }
   const cards = get.cards(5);
   await game.cardsGotoOrdering(cards);
@@ -40,27 +40,27 @@ async function resolveMirror(player, choice, ending) {
   }
 }
 export default {
-  fan_jiliu: {
-    audio: "ext:原神/audio/mona/skill:3", forced: true, locked: false,
+  sst_jiliu: {
+    audio: ["ext:原神/audio/mona/skill/sst_jiliu1.ogg", "ext:原神/audio/mona/skill/sst_jiliu2.ogg", "ext:原神/audio/mona/skill/sst_jiliu3.ogg"], forced: true, locked: false,
     trigger: { target: "useCardToTargeted" },
     filter(event, player) { return event.player !== player; },
     async content(event, trigger, player) {
-      player.addTempSkill("fan_jiliu_distance", { player: "phaseAfter" });
-      player.addMark("fan_jiliu_distance", 1, false);
+      player.addTempSkill("sst_jiliu_distance", { player: "phaseAfter" });
+      player.addMark("sst_jiliu_distance", 1, false);
     },
     ai: { threaten: .8, effect: { target(card, source, target) {
       // Small future protection benefit; do not nullify this card's real effect.
       if (source !== target && get.attitude(source, target) < 0) return [1, .15];
     } } },
   },
-  fan_jiliu_distance: {
+  sst_jiliu_distance: {
     charlotte: true, locked: false, onremove: true, mark: true, marktext: "流",
     intro: { content: "其他角色计算与你的距离+#，直到你的回合结束" },
     // Persistent consequence; suppressing Jiliu prevents new stacks, not old ones.
-    mod: { globalTo(from, to, distance) { if (from !== to) return distance + to.countMark("fan_jiliu_distance"); } },
+    mod: { globalTo(from, to, distance) { if (from !== to) return distance + to.countMark("sst_jiliu_distance"); } },
   },
-  fan_shuijing: {
-    audio: "ext:原神/audio/mona/skill:3", direct: true, locked: false,
+  sst_shuijing: {
+    audio: ["ext:原神/audio/mona/skill/sst_shuijing1.ogg", "ext:原神/audio/mona/skill/sst_shuijing2.ogg", "ext:原神/audio/mona/skill/sst_shuijing3.ogg"], direct: true, locked: false,
     trigger: { player: "phaseZhunbeiBegin" },
     async content(event, trigger, player) {
       const result = await player.chooseControl("观看牌堆顶", "摸牌", "取消")
@@ -71,21 +71,21 @@ export default {
           return 0;
         }).forResult();
       if (!["观看牌堆顶", "摸牌"].includes(result.control) || !player.isIn()) return;
-      player.logSkill("fan_shuijing", null, null, null, []);
-      player.addTempSkill("fan_shuijing_end", { player: "phaseAfter" });
-      ((player.storage.fan_shuijing_end || (player.storage.fan_shuijing_end = []))).push(result.control === "摸牌" ? "观看牌堆顶" : "摸牌");
+      player.logSkill("sst_shuijing", null, null, null, []);
+      player.addTempSkill("sst_shuijing_end", { player: "phaseAfter" });
+      ((player.storage.sst_shuijing_end || (player.storage.sst_shuijing_end = []))).push(result.control === "摸牌" ? "观看牌堆顶" : "摸牌");
       await resolveMirror(player, result.control, false);
     },
     logAudio() { return []; },
     ai: { guanxing: true, threaten: 1.2 },
   },
-  fan_shuijing_end: {
+  sst_shuijing_end: {
     charlotte: true, locked: false, forced: true, popup: false, audio: false, onremove: true,
     trigger: { player: "phaseJieshuBegin" },
-    filter(event, player) { return !!player.storage.fan_shuijing_end?.length; },
+    filter(event, player) { return !!player.storage.sst_shuijing_end?.length; },
     async content(event, trigger, player) {
-      const pending = player.storage.fan_shuijing_end?.slice() || [];
-      delete player.storage.fan_shuijing_end;
+      const pending = player.storage.sst_shuijing_end?.slice() || [];
+      delete player.storage.sst_shuijing_end;
       for (const choice of pending) {
         if (!player.isIn()) break;
         await resolveMirror(player, choice, true);

@@ -20,11 +20,11 @@ function crystalCards(event, player) {
 }
 
 export default {
-  fan_cijue_start: { audio: "ext:原神/audio/navia/skill:5" },
-  fan_cijue_win: { audio: "ext:原神/audio/navia/skill:2" },
-  fan_xianjing_damage: { audio: "ext:原神/audio/navia/skill:3" },
-  fan_xianjing_other: { audio: "ext:原神/audio/navia/skill:3" },
-  fan_cijue: {
+  sst_cijue_start: { audio: ["ext:原神/audio/navia/skill/sst_cijue_start1.mp3", "ext:原神/audio/navia/skill/sst_cijue_start2.mp3", "ext:原神/audio/navia/skill/sst_cijue_start3.mp3", "ext:原神/audio/navia/skill/sst_cijue_start4.ogg", "ext:原神/audio/navia/skill/sst_cijue_start5.ogg"] },
+  sst_cijue_win: { audio: "ext:原神/audio/navia/skill:2" },
+  sst_xianjing_damage: { audio: ["ext:原神/audio/navia/skill/sst_xianjing_damage1.ogg", "ext:原神/audio/navia/skill/sst_xianjing_damage2.ogg", "ext:原神/audio/navia/skill/sst_xianjing_damage3.ogg"] },
+  sst_xianjing_other: { audio: ["ext:原神/audio/navia/skill/sst_xianjing_other1.ogg", "ext:原神/audio/navia/skill/sst_xianjing_other2.ogg", "ext:原神/audio/navia/skill/sst_xianjing_other3.ogg"] },
+  sst_cijue: {
     audio: false,
     trigger: { global: "damageBegin4" },
     usable: 1,
@@ -38,7 +38,7 @@ export default {
     },
     async content(event, trigger, player) {
       if (!trigger.source?.isIn() || !player.canCompare(trigger.source)) return;
-      game.trySkillAudio("fan_cijue_start", player, true);
+      game.trySkillAudio("sst_cijue_start", player, true);
       const compare = player.chooseToCompare(trigger.source);
       let winVoiced = false;
       // 原生编译器每步结束调用 handler；获胜结果确定即播，不等拼点弃牌的霰晶结算。
@@ -47,18 +47,18 @@ export default {
         if (state !== "end" || winVoiced || !result?.bool || result.cancelled
           || typeof result.num1 !== "number" || typeof result.num2 !== "number") return;
         winVoiced = true;
-        game.trySkillAudio("fan_cijue_win", player, true);
+        game.trySkillAudio("sst_cijue_win", player, true);
       });
       const result = await compare.forResult();
       if (!result.bool || result.cancelled) return;
       trigger.cancel();
       const target = trigger.player;
-      if (target !== player && target.isIn() && target.group === "qun" && player.hasZhuSkill("fan_cimei")) {
-        player.logSkill("fan_cimei", target);
+      if (target !== player && target.isIn() && target.group === "qun" && player.hasZhuSkill("sst_cimei")) {
+        player.logSkill("sst_cimei", target);
         await target.changeHujia(1, "gain", 5);
       }
     },
-    group: "fan_cijue_number",
+    group: "sst_cijue_number",
     subSkill: {
       number: {
         trigger: { player: "compare", target: "compare" },
@@ -75,7 +75,7 @@ export default {
       },
     },
   },
-  fan_xianjing: {
+  sst_xianjing: {
     audio: false,
     trigger: { player: "loseAfter", global: ["loseAsyncAfter", "cardsDiscardAfter"] },
     direct: true,
@@ -105,17 +105,17 @@ export default {
         cards: [card],
         forced: automatic,
         addCount: true,
-        logSkill: ["fan_xianjing"],
+        logSkill: ["sst_xianjing"],
         // 原生签名 oncard(card, player)：仅在实际用牌时播放，选目标取消不播。
         oncard(usedCard, user) {
           if (voiced) return;
           voiced = true;
-          game.trySkillAudio(get.tag(usedCard, "damage") ? "fan_xianjing_damage" : "fan_xianjing_other", user, true);
+          game.trySkillAudio(get.tag(usedCard, "damage") ? "sst_xianjing_damage" : "sst_xianjing_other", user, true);
         },
         prompt: "霰晶：选择" + get.translation(card) + "的目标",
         prompt2: false,
       });
     },
   },
-  fan_cimei: { audio: false, zhuSkill: true, forced: true },
+  sst_cimei: { audio: false, zhuSkill: true, forced: true },
 };

@@ -5,31 +5,31 @@ const harmed = (target, player) => target.hasAllHistory("sourceDamage", e => e.p
 const phaseOf = () => _status.event.getParent("phaseUse");
 
 export default {
-  fan_dianyu: {
-    audio: "ext:原神/audio/wriothesley/skill:2",
+  sst_dianyu: {
+    audio: "ext:原神/audio/wriothesley/skill:2:ogg",
     enable: "phaseUse",
     locked: false,
     filter(event, player) {
       const phase = phaseOf();
-      return !!phase && !phase.fan_dianyu_stop && game.hasPlayer(target =>
-        target !== player && !phase.fan_dianyu_targets?.includes(target));
+      return !!phase && !phase.sst_dianyu_stop && game.hasPlayer(target =>
+        target !== player && !phase.sst_dianyu_targets?.includes(target));
     },
     selectCard: -1,
     filterCard: () => false,
     filterTarget(card, player, target) {
       const phase = phaseOf();
-      return target !== player && !!phase && !phase.fan_dianyu_stop &&
-        !phase.fan_dianyu_targets?.includes(target);
+      return target !== player && !!phase && !phase.sst_dianyu_stop &&
+        !phase.sst_dianyu_targets?.includes(target);
     },
     selectTarget: 1,
     manualConfirm: true,
-    prompt: "典狱：选择一名本阶段未选择过的其他角色",
+    prompt: "选择一名本阶段未选择过的其他角色",
     prompt2: false,
     async content(event, trigger, player) {
       const target = event.target, phase = event.getParent("phaseUse");
-      if (!phase || phase.fan_dianyu_stop || phase.fan_dianyu_targets?.includes(target) || target === player || !target.isIn()) return;
-      ((phase.fan_dianyu_targets ?? (phase.fan_dianyu_targets = []))).push(target);
-      if (!harmed(target, player)) phase.fan_dianyu_stop = true;
+      if (!phase || phase.sst_dianyu_stop || phase.sst_dianyu_targets?.includes(target) || target === player || !target.isIn()) return;
+      ((phase.sst_dianyu_targets ?? (phase.sst_dianyu_targets = []))).push(target);
+      if (!harmed(target, player)) phase.sst_dianyu_stop = true;
       const result = await target.chooseControl(choices)
         .set("prompt", "典狱：选择一项")
         .set("prompt2", false)
@@ -44,30 +44,30 @@ export default {
           return costs.indexOf(Math.min(...costs));
         }).forResult();
       if (!target.isIn()) return;
-      if (result.index === 0) target.addTempSkill("fan_dianyu_seal", { player: "phaseAfter" });
+      if (result.index === 0) target.addTempSkill("sst_dianyu_seal", { player: "phaseAfter" });
       if (result.index === 1) {
-        target.addTempSkill("fan_dianyu_hand", { player: "phaseAfter" });
-        target.addMark("fan_dianyu_hand", 1, false);
+        target.addTempSkill("sst_dianyu_hand", { player: "phaseAfter" });
+        target.addMark("sst_dianyu_hand", 1, false);
         await target.loseHp(1);
       }
       if (result.index === 2) {
-        target.addTempSkill("fan_dianyu_end", { player: "phaseAfter" });
-        target.markAuto("fan_dianyu_end", [player]);
+        target.addTempSkill("sst_dianyu_end", { player: "phaseAfter" });
+        target.markAuto("sst_dianyu_end", [player]);
       }
       if (result.index === 3) {
-        target.addTempSkill("fan_dianyu_draw", { player: "phaseAfter" });
-        target.markAuto("fan_dianyu_draw", [player]);
+        target.addTempSkill("sst_dianyu_draw", { player: "phaseAfter" });
+        target.markAuto("sst_dianyu_draw", [player]);
       }
     },
     ai: { order: 9, result: { target: -1, player(player, target) { return harmed(target, player) ? 0.5 : 0; } } },
     subSkill: {
-      end_voice: { audio: "ext:原神/audio/wriothesley/skill:2" },
-      gain_voice: { audio: "ext:原神/audio/wriothesley/skill:2" },
+      end_voice: { audio: "ext:原神/audio/wriothesley/skill:2:ogg" },
+      gain_voice: { audio: "ext:原神/audio/wriothesley/skill:2:ogg" },
       seal: { inherit: "fengyin", charlotte: true },
       hand: {
         charlotte: true, onremove: true, marktext: "狱",
         intro: { content: "手牌上限减少#" },
-        mod: { maxHandcard(player, num) { return num - player.countMark("fan_dianyu_hand"); } }
+        mod: { maxHandcard(player, num) { return num - player.countMark("sst_dianyu_hand"); } }
       },
       end: {
         audio: false, charlotte: true, forced: true, popup: false, onremove: true,
@@ -77,8 +77,8 @@ export default {
           const phase = trigger.getParent("phaseUse");
           if (phase.skipped) return;
           phase.skipped = true;
-          for (const source of player.getStorage("fan_dianyu_end").slice().sortBySeat(_status.currentPhase || player)) {
-            if (source.isIn()) game.trySkillAudio("fan_dianyu_end_voice", source, true);
+          for (const source of player.getStorage("sst_dianyu_end").slice().sortBySeat(_status.currentPhase || player)) {
+            if (source.isIn()) game.trySkillAudio("sst_dianyu_end_voice", source, true);
           }
         }
       },
@@ -90,18 +90,18 @@ export default {
         forced: true, popup: false,
         filter(event, player) {
           return event.getParent("phaseDraw", true)?.player === player &&
-            !event.getParent("fan_dianyu_draw", true) &&
-            player.getStorage("fan_dianyu_draw").some(source => source.isIn()) &&
+            !event.getParent("sst_dianyu_draw", true) &&
+            player.getStorage("sst_dianyu_draw").some(source => source.isIn()) &&
             event.cards.some(card => get.owner(card) === player);
         },
         async content(event, trigger, player) {
-          const sources = player.getStorage("fan_dianyu_draw").slice().sortBySeat(_status.currentPhase || player);
+          const sources = player.getStorage("sst_dianyu_draw").slice().sortBySeat(_status.currentPhase || player);
           for (const source of sources) {
             if (!source.isIn()) continue;
             const cards = trigger.cards.filter(card => get.owner(card) === player);
             if (!cards.length) break;
             await source.gain(cards, player, "giveAuto");
-            if (cards.some(card => get.owner(card) === source)) game.trySkillAudio("fan_dianyu_gain_voice", source, true);
+            if (cards.some(card => get.owner(card) === source)) game.trySkillAudio("sst_dianyu_gain_voice", source, true);
           }
         }
       }

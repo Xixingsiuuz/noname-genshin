@@ -2,9 +2,9 @@ import { game, get, _status } from "../../../noname.js";
 
 // 实体衍生牌：不设 vanish/destroy，不加入初始牌堆；使用后正常进入弃牌堆。
 export const yaemikoCards = {
-  fan_meirenji: {
-    fullskin: true, image: "ext:原神/image/card/fan_meirenji.png",
-    derivation: "fan_yaemiko", type: "trick", enable: true,
+  sst_meirenji: {
+    fullskin: true, image: "ext:原神/image/card/sst_meirenji.png",
+    derivation: "sst_yaemiko", type: "trick", enable: true,
     filterTarget: (card, player, target) => target !== player && target.hasSex("male") && target.countCards("h") > 0,
     async content(event, trigger, player) {
       const target = event.target;
@@ -27,9 +27,9 @@ export const yaemikoCards = {
     },
     ai: { order: 6, result: { target: -1 } },
   },
-  fan_xiaolicangdao: {
-    fullskin: true, image: "ext:原神/image/card/fan_xiaolicangdao.png",
-    derivation: "fan_yaemiko", type: "trick", enable: true,
+  sst_xiaolicangdao: {
+    fullskin: true, image: "ext:原神/image/card/sst_xiaolicangdao.png",
+    derivation: "sst_yaemiko", type: "trick", enable: true,
     filterTarget: (card, player, target) => target !== player,
     async content(event, trigger, player) {
       const target = event.target;
@@ -41,8 +41,8 @@ export const yaemikoCards = {
   },
 };
 export const yaemikoCardTranslate = {
-  fan_meirenji: "美人计",
-  fan_meirenji_info: "出牌阶段，对一名有手牌的其他男性角色使用。每名女性角色各获得其一张手牌并将一张手牌交给你，然后比较你与其的手牌数，手牌少的角色对手牌多的角色造成1点伤害。",
-  fan_xiaolicangdao: "笑里藏刀",
-  fan_xiaolicangdao_info: "出牌阶段，对一名其他角色使用。该角色摸X张牌（X为其已损失的体力值且至多为5），然后你对其造成1点伤害。",
+  sst_meirenji: "美人计",
+  sst_meirenji_info: "出牌阶段，对一名有手牌的其他男性角色使用。每名女性角色各获得其一张手牌并将一张手牌交给你，然后比较你与其的手牌数，手牌少的角色对手牌多的角色造成1点伤害。",
+  sst_xiaolicangdao: "笑里藏刀",
+  sst_xiaolicangdao_info: "出牌阶段，对一名其他角色使用。该角色摸X张牌（X为其已损失的体力值且至多为5），然后你对其造成1点伤害。",
 };

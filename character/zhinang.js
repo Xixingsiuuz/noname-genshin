@@ -3,7 +3,7 @@ export function installSharedZhinang(get, currentStatus) {
   if (get.zhinangs.fanSharedZhinang) return;
   const original = get.zhinangs;
   function zhinangs(...args) {
-    return [...new Set([...original.apply(this, args), ...(currentStatus().fan_miaosuan_names || [])])];
+    return [...new Set([...original.apply(this, args), ...(currentStatus().sst_miaosuan_names || [])])];
   }
   zhinangs.fanSharedZhinang = true;
   get.zhinangs = zhinangs;

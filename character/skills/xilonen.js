@@ -1,10 +1,10 @@
 import { lib, game, get, ui } from "../../../../noname.js";
 
-const effects = ["fan_duanyin_draw", "fan_duanyin_hand", "fan_duanyin_rescue"];
-const yin = player => !!player.storage.fan_duanyin;
+const effects = ["sst_duanyin_draw", "sst_duanyin_hand", "sst_duanyin_rescue"];
+const yin = player => !!player.storage.sst_duanyin;
 const equipment = (card, player) => get.type(card) === "equip" && player.canRecast(card);
 const grant = (target, skill) => { target.addSkill(skill); target.addMark(skill, 1, false); };
-const giftOwners = player => game.filterPlayer(current => current !== player && current.hasSkill("fan_duanyin") && yin(current));
+const giftOwners = player => game.filterPlayer(current => current !== player && current.hasSkill("sst_duanyin") && yin(current));
 const availableSkills = (name, target) => get.character(name, 3).filter(skill => {
   const info = get.info(skill);
   return info && !info.charlotte && !info.hiddenSkill && (!info.zhuSkill || target.isZhu) && !target.hasSkill(skill, null, false, false);
@@ -18,8 +18,8 @@ function rank(skill, target) {
 }
 
 export default {
-  fan_duanyin: {
-    audio: "ext:原神/audio/xilonen/skill:3",
+  sst_duanyin: {
+    audio: "ext:原神/audio/xilonen/skill:3:ogg",
     logAudio: () => false,
     enable: "phaseUse",
     usable: 1,
@@ -41,25 +41,25 @@ export default {
     lose: false,
     delay: false,
     prompt(event, player) {
-      return yin(player) ? "锻音：摸一张牌并回复1点体力"
-        : "锻音：重铸一张装备牌，选择受益角色";
+      return yin(player) ? "摸一张牌并回复1点体力"
+        : "重铸一张装备牌，选择受益角色";
     },
     prompt2: false,
-    global: "fan_duanyin_gift",
+    global: "sst_duanyin_gift",
     async content(event, trigger, player) {
       const isYin = yin(player);
       const target = event.targets?.[0];
       const card = event.cards?.[0];
       if (!isYin && (!target?.isIn() || !player.getCards("he").includes(card) || !equipment(card, player))) return;
       // 主动转换在效果开始时消耗次数并转换，结算中的嵌套事件不会重复发动原分支。
-      player.changeZhuanhuanji("fan_duanyin");
+      player.changeZhuanhuanji("sst_duanyin");
       if (isYin) {
-        game.trySkillAudio("fan_duanyin_yin_voice", player, true);
+        game.trySkillAudio("sst_duanyin_yin_voice", player, true);
         await player.draw();
         if (player.isIn()) await player.recover();
         return;
       }
-      game.trySkillAudio("fan_duanyin", player, true);
+      game.trySkillAudio("sst_duanyin", player, true);
       await player.recast(card);
       if (!target.isIn()) return;
       const result = await player.chooseControl("摸牌数+1", "手牌上限+2", "脱离濒死回复")
@@ -78,7 +78,7 @@ export default {
       },
     },
   },
-  fan_duanyin_gift: {
+  sst_duanyin_gift: {
     audio: false,
     enable: "phaseUse",
     filter(event, player) { return giftOwners(player).length > 0 && player.hasCard(card => get.type(card) === "equip", "he"); },
@@ -90,7 +90,7 @@ export default {
     filterOk() { return ui.selected.cards.length === 1 && ui.selected.targets.length === 1; },
     manualConfirm: true,
     fanPairedConfirm: true,
-    prompt: "锻音：交给希诺宁一张装备牌",
+    prompt: "交给希诺宁一张装备牌",
     prompt2: false,
     discard: false,
     lose: false,
@@ -98,57 +98,85 @@ export default {
       const target = event.targets[0], card = event.cards[0];
       if (!giftOwners(player).includes(target) || !player.getCards("he").includes(card) || get.type(card) !== "equip") return;
       await player.give(card, target);
-      if (target.isIn() && target.hasSkill("fan_duanyin") && yin(target)) {
-        target.changeZhuanhuanji("fan_duanyin");
-        game.trySkillAudio("fan_duanyin_change_voice", target, true);
+      if (target.isIn() && target.hasSkill("sst_duanyin") && yin(target)) {
+        target.changeZhuanhuanji("sst_duanyin");
+        game.trySkillAudio("sst_duanyin_change_voice", target, true);
       }
     },
     ai: { order: 5, check: card => 5 - get.value(card), result: { target: 2 } },
   },
-  fan_duanyin_yin_voice: { audio: "ext:原神/audio/xilonen/skill:2" },
-  fan_duanyin_change_voice: { audio: "ext:原神/audio/xilonen/skill:2" },
-  fan_duanyin_draw: {
+  sst_duanyin_yin_voice: { audio: "ext:原神/audio/xilonen/skill:2:ogg" },
+  sst_duanyin_change_voice: { audio: "ext:原神/audio/xilonen/skill:2:ogg" },
+  sst_duanyin_draw: {
     charlotte: true, marktext: "音", intro: { content: "摸牌阶段摸牌数+#" },
     trigger: { player: "phaseDrawBegin2" }, forced: true,
     filter: event => !event.numFixed,
-    async content(event, trigger, player) { trigger.num += player.countMark("fan_duanyin_draw"); },
+    async content(event, trigger, player) { trigger.num += player.countMark("sst_duanyin_draw"); },
   },
-  fan_duanyin_hand: {
+  sst_duanyin_hand: {
     charlotte: true, marktext: "音", intro: { content(storage) { return `手牌上限+${2 * storage}`; } },
-    mod: { maxHandcard(player, num) { return num + 2 * player.countMark("fan_duanyin_hand"); } },
+    mod: { maxHandcard(player, num) { return num + 2 * player.countMark("sst_duanyin_hand"); } },
   },
-  fan_duanyin_rescue: {
+  sst_duanyin_rescue: {
     charlotte: true, marktext: "音", intro: { content: "脱离濒死状态后回复#点体力" },
     trigger: { player: "dyingAfter" }, forced: true,
     filter(event, player) { return player.isIn() && player.hp > 0; },
-    async content(event, trigger, player) { if (player.isIn() && player.hp > 0) await player.recover(player.countMark("fan_duanyin_rescue")); },
+    async content(event, trigger, player) { if (player.isIn() && player.hp > 0) await player.recover(player.countMark("sst_duanyin_rescue")); },
   },
-  fan_zhuhun: {
-    audio: "ext:原神/audio/xilonen/skill:3",
+  sst_zhuhun: {
+    audio: "ext:原神/audio/xilonen/skill:3:ogg",
     limited: true, skillAnimation: true, animationColor: "orange",
     trigger: { player: "dying" }, direct: true, locked: false,
-    filter(event, player) { return !player.storage.fan_zhuhun && pool().length > 0; },
+    filter(event, player) { return !player.storage.sst_zhuhun && pool().length > 0; },
     async content(event, trigger, player) {
-      if (player.storage.fan_zhuhun) return;
+      if (player.storage.sst_zhuhun) return;
       const result = await player.chooseTarget("铸魂：选择获得技能的角色")
         .set("prompt2", false).set("fanPairedConfirm", true).set("manualConfirm", true)
         .set("ai", target => get.attitude(player, target) + (target === player ? 1 : 0)).forResult();
-      if (!result.bool || player.storage.fan_zhuhun) return;
+      if (!result.bool || player.storage.sst_zhuhun) return;
       const target = result.targets[0], names = pool().randomGets(3);
       if (!target.isIn() || !names.length) return;
-      player.awakenSkill("fan_zhuhun");
-      player.logSkill("fan_zhuhun", target);
+      player.awakenSkill("sst_zhuhun");
+      player.logSkill("sst_zhuhun", target);
       // 查看并不取走武将牌；抽样后不重抽，不因无合格技能改变随机分布。
       const options = [...new Set(names.flatMap(name => availableSkills(name, target)))];
       const dialog = ["铸魂：选择一个技能", [names, "character"]];
-      if (!options.length) { await player.chooseButton(dialog, true).set("selectButton", 0); return; }
+      if (!options.length) {
+        const id = lib.status.videoId++;
+        game.broadcastAll((names, id) => {
+          const view = ui.create.dialog("铸魂：没有可获得的技能", [names, "character"]);
+          view.videoId = id;
+        }, names, id);
+        try { await game.delay(2); }
+        finally { game.broadcastAll("closeDialog", id); }
+        return;
+      }
       const rows = options.map(skill => [skill, `<div class="popup text"><div class="skill">${get.translation(skill)}</div><div>${get.translation(skill + "_info")}</div></div>`]);
       dialog.push([rows, "textbutton"]);
-      const choice = await player.chooseButton(dialog, true)
+      const id = lib.status.videoId++;
+      game.broadcastAll((chooser, names, id) => {
+        if (game.me === chooser) return;
+        const view = ui.create.dialog(get.translation(chooser) + "发动【铸魂】：正在选择技能", [names, "character"]);
+        view.videoId = id;
+      }, player, names, id);
+      let choice;
+      try {
+        if (!player.isMine() && !player.isOnline()) await game.delay(2);
+        choice = await player.chooseButton(dialog, true)
         .set("filterButton", button => options.includes(button.link))
         .set("ai", button => rank(button.link, target)).forResult();
+      } finally {
+        game.broadcastAll("closeDialog", id);
+      }
       const skill = choice.links?.[0];
       if (!target.isIn() || !options.includes(skill) || !names.some(name => availableSkills(name, target).includes(skill))) return;
+      const sources = names.filter(name => availableSkills(name, target).includes(skill));
+      game.broadcastAll((chooser, names, skill, id) => {
+        const view = ui.create.dialog(get.translation(chooser) + "【铸魂】选择：" + get.translation(skill), [names, "character"]);
+        view.videoId = id;
+      }, player, sources, skill, id);
+      try { await game.delay(2); }
+      finally { game.broadcastAll("closeDialog", id); }
       // 参考势小乔音洄：授予前清理该技能旧持有期状态、恢复原生限定标记。
       for (const key of Object.keys(target.storage)) {
         if (key.startsWith(skill)) delete target.storage[key];

@@ -5,7 +5,7 @@ const phaseOf = event => {
   const phase = event.getParent("phaseUse", true);
   return phase?.player === event.player ? phase : null;
 };
-const uses = (player, phase) => player.getHistory("custom", entry => entry.fan_qiyun_phase === phase && entry.fan_qiyun_used).length;
+const uses = (player, phase) => player.getHistory("custom", entry => entry.sst_qiyun_phase === phase && entry.sst_qiyun_used).length;
 // cards2 excludes judgment cards in 1.11.6; Wangsheng covers all discarded regional cards.
 const customerCount = event => Math.min(3, (event.cards || event.cards2 || []).filter(card => !card.destroyed).length);
 function matchingCards(player, use) {
@@ -18,16 +18,16 @@ function matchingCards(player, use) {
     && get.cardNameLength(card, player) === length && !used.has(get.name(card, player)));
 }
 function voiceState(player) {
-  let state = player.getHistory("custom", entry => entry.fan_hutao_voice)[0];
-  if (!state) player.getHistory("custom").push(state = { fan_hutao_voice: true, customers: [] });
+  let state = player.getHistory("custom", entry => entry.sst_hutao_voice)[0];
+  if (!state) player.getHistory("custom").push(state = { sst_hutao_voice: true, customers: [] });
   return state;
 }
 export function nextQiyunVoice(player, random = list => list.randomGet()) {
-  if (!player.storage.fan_qiyun_intro_played) {
-    player.storage.fan_qiyun_intro_played = true;
-    return "fan_qiyun_intro";
+  if (!player.storage.sst_qiyun_intro_played) {
+    player.storage.sst_qiyun_intro_played = true;
+    return "sst_qiyun_intro";
   }
-  return random(["fan_qiyun_sun", "fan_qiyun_morning", "fan_qiyun_name", "fan_qiyun_hilichurl", "fan_qiyun_ningguang"]);
+  return random(["sst_qiyun_sun", "sst_qiyun_morning", "sst_qiyun_name", "sst_qiyun_hilichurl", "sst_qiyun_ningguang"]);
 }
 function playQiyun(player, id) {
   game.broadcastAll((speaker, skill) => {
@@ -41,7 +41,7 @@ function playQiyun(player, id) {
 }
 
 export default {
-  fan_qiyun: {
+  sst_qiyun: {
     audio: false, locked: false, forced: true,
     trigger: { player: "useCard" },
     filter(event, player) {
@@ -53,7 +53,7 @@ export default {
       if (!phase || !player.isIn() || uses(player, phase) >= player.getDamagedHp()) return;
       const pool = matchingCards(player, trigger);
       if (!pool.length) return;
-      player.getHistory("custom").push({ fan_qiyun_used: true, fan_qiyun_phase: phase });
+      player.getHistory("custom").push({ sst_qiyun_used: true, sst_qiyun_phase: phase });
       const card = pool.randomGet();
       // Mandatory activation passed its live checks. Speak before the gain animation.
       playQiyun(player, nextQiyunVoice(player));
@@ -73,17 +73,17 @@ export default {
       } },
     },
   },
-  fan_wangsheng: {
+  sst_wangsheng: {
     audio: false, locked: true, forced: true, silent: true, firstDo: true, priority: 1000,
     trigger: { global: ["discardBefore", "loseBefore"] },
-    group: ["fan_wangsheng_voice"],
+    group: ["sst_wangsheng_voice"],
     filter(event) {
-      if (event.fan_wangsheng) return false;
+      if (event.sst_wangsheng) return false;
       return event.name === "discard" ? !!event.cards?.length && (!event.position || event.position === ui.discardPile)
         : event.type === "discard" && !!event.cards?.length && event.position === ui.discardPile;
     },
     async content(event, trigger) {
-      trigger.fan_wangsheng = true;
+      trigger.sst_wangsheng = true;
       if (trigger.name === "discard") {
         // Replace only the movement. Preserve callers' choices, results and continuation.
         trigger.position = ui.discardPile;
@@ -107,7 +107,7 @@ export default {
         locked: true, forced: true, silent: true, popup: false,
         trigger: { global: "loseAfter" },
         filter(event, player) {
-          const replaced = event.fan_wangsheng || event.getParent()?.fan_wangsheng;
+          const replaced = event.sst_wangsheng || event.getParent()?.sst_wangsheng;
           const count = customerCount(event);
           return !!replaced && count > 0 && !voiceState(player).customers.includes(count);
         },
@@ -116,41 +116,41 @@ export default {
           const state = voiceState(player);
           if (state.customers.includes(count)) return;
           state.customers.push(count);
-          player.logSkill("fan_wangsheng", trigger.player, null, null, []);
-          game.trySkillAudio(`fan_wangsheng_customer${count}`, player, true);
+          player.logSkill("sst_wangsheng", trigger.player, null, null, []);
+          game.trySkillAudio(`sst_wangsheng_customer${count}`, player, true);
         },
       },
     },
   },
-  fan_youdie: {
+  sst_youdie: {
     audio: false, locked: false, limited: true, skillAnimation: true, animationColor: "fire",
     trigger: { player: "dying" },
     prompt: "你可以发动【幽蝶】，将体力回复至1点", prompt2: false,
-    filter(event, player) { return !player.storage.fan_youdie_used && player.hp < 1; },
+    filter(event, player) { return !player.storage.sst_youdie_used && player.hp < 1; },
     check: () => true,
     async content(event, trigger, player) {
-      if (player.storage.fan_youdie_used || player.hp >= 1 || !player.isIn()) return;
-      player.storage.fan_youdie_used = true;
-      player.awakenSkill("fan_youdie");
-      game.trySkillAudio("fan_youdie_burst", player, true);
+      if (player.storage.sst_youdie_used || player.hp >= 1 || !player.isIn()) return;
+      player.storage.sst_youdie_used = true;
+      player.awakenSkill("sst_youdie");
+      game.trySkillAudio("sst_youdie_burst", player, true);
       await player.recover(1 - player.hp);
-      player.storage.fan_youdie_damage = true;
-      player.addSkill("fan_youdie_damage");
+      player.storage.sst_youdie_damage = true;
+      player.addSkill("sst_youdie_damage");
     },
-    ai: { save: true, skillTagFilter(player) { return !player.storage.fan_youdie_used; } },
+    ai: { save: true, skillTagFilter(player) { return !player.storage.sst_youdie_used; } },
   },
-  fan_youdie_damage: {
-    audio: false, locked: false, forced: true, popup: false, sub: true, sourceSkill: "fan_youdie",
+  sst_youdie_damage: {
+    audio: false, locked: false, forced: true, popup: false, sub: true, sourceSkill: "sst_youdie",
     trigger: { source: "damageBegin1" },
     filter(event, player) {
-      if (!player.storage.fan_youdie_damage || event.num <= 0 || !event.card || get.color(event.card, player) !== "red") return false;
+      if (!player.storage.sst_youdie_damage || event.num <= 0 || !event.card || get.color(event.card, player) !== "red") return false;
       const use = event.getParent("useCard", true);
       return use?.player === player && use.card === event.card;
     },
     async content(event, trigger) { trigger.num++; },
   },
   ...Object.fromEntries(["intro", "sun", "morning", "name", "hilichurl", "ningguang"].map(id =>
-    [`fan_qiyun_${id}`, { audio: voicePath + "true", charlotte: true }])),
-  ...Object.fromEntries([1, 2, 3].map(n => [`fan_wangsheng_customer${n}`, { audio: voicePath + "true", charlotte: true }])),
-  fan_youdie_burst: { audio: voicePath + "3", charlotte: true },
+    [`sst_qiyun_${id}`, { audio: `ext:原神/audio/hutao/skill/sst_qiyun_${id}.${id === "hilichurl" ? "mp3" : "ogg"}`, charlotte: true }])),
+  ...Object.fromEntries([1, 2, 3].map(n => [`sst_wangsheng_customer${n}`, { audio: voicePath + "true:ogg", charlotte: true }])),
+  sst_youdie_burst: { audio: voicePath + "3:ogg", charlotte: true },
 };

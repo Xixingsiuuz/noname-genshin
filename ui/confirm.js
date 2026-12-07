@@ -8,10 +8,20 @@ export function installSelectionConfirm(ui, status, lib) {
   const original = ui.create.confirm;
   function confirm(...args) {
     const event = status?.event;
-    const pairedSelection = (event?.fanPairedConfirm || lib?.skill?.[event?.skill]?.fanPairedConfirm || event?.skill === "muniu_skill_backup") && event.isMine?.()
+    if(event?.sstKanpoId&&event.dialog?.buttons&&event.isMine?.()){
+      event.closeDialog=false;
+      (ui.sstKanpoPrivateDialogs||(ui.sstKanpoPrivateDialogs=new Map())).set(event.sstKanpoId,event.dialog);
+    }
+    const soulChoice = event?.type === "chooseToUse_button"
+      && lib?.skill?.[event.getParent()?.buttoned]?.sst_cyno_open_choice;
+    const pairedSelection = (soulChoice || event?.fanPairedConfirm || lib?.skill?.[event?.skill]?.fanPairedConfirm || event?.skill === "muniu_skill_backup") && event.isMine?.()
       && ["o", "c", "oc", "co"].includes(args[0]);
-    const disabled = pairedSelection && !args[0].includes("o");
+    const clueSelection = (event?.sstKanpoQuestion || event?.sstLuxinHand) && event.isMine?.() && ["", "o"].includes(args[0]);
+    // 空字符串是原生关闭指令，回退/提交清理时不能把它改成确定按钮。
+    const backSelection = event?.fanBackToChoice && event.isMine?.() && ["o", "c", "oc", "co"].includes(args[0]);
+    const disabled = (pairedSelection || clueSelection || backSelection) && !args[0].includes("o");
     if (pairedSelection) args[0] = "oc";
+    if (clueSelection || backSelection) args[0] = "o";
     const result = original.apply(this, args);
     const control = ui.confirm;
     if (!control) return result;
@@ -176,6 +186,9 @@ export function installSkillButtons(ui, status, lib) {
         if (control.classList.contains("removing")) continue;
         const buttons = Array.from(control.childNodes);
         for (const button of buttons) {
+          // 对局按钮专用名称；规则描述与原生悬停提示仍读取技能本名。
+          const buttonName = lib.translate[`${button.link}_button`];
+          if (buttonName && button.textContent !== buttonName) button.textContent = buttonName;
           current.add(button);
           if (!observed.has(button)) observer?.observe(button);
         }
@@ -193,10 +206,33 @@ export function installSkillButtons(ui, status, lib) {
     ui.updatec = update;
     document.fonts?.addEventListener("loadingdone", relayout);
   }
+  if (lib?.hooks?.checkEnd && !lib.hooks.checkEnd.some(hook => hook.fanXuanhuoButton)) {
+    const hook = event => {
+      if (event?.name !== "chooseToUse" || event.type !== "phase" || event.skill || !event.isMine?.()
+        || !event.player?.hasSkill?.("sst_xuanhuo") || ui.selected?.cards?.length || ui.selected?.targets?.length) return;
+      // Native check skips create.skills when every active skill is unavailable.
+      if (!ui.skills || ui.skills.style.display === "none") ui.create.skills([]);
+    };
+    hook.fanXuanhuoButton = true; lib.hooks.checkEnd.push(hook);
+  }
+  if (ui.click?.skill && !ui.click.skill.fanXuanhuoGate) {
+    const originalClick = ui.click.skill;
+    const click = function(id, ...args) {
+      const event = status?.event;
+      if (id === "sst_xuanhuo_fire" && (!event?.player || !lib.skill.sst_xuanhuo_fire.filter(event, event.player))) return;
+      return originalClick.call(this, id, ...args);
+    };
+    click.fanXuanhuoGate = true; ui.click.skill = click;
+  }
   for (const name of ["skills", "skills2", "skills3"]) {
     const original = ui.create[name];
     if (!original || original.fanSkillButtons) continue;
     function create(...args) {
+      // Keep the charge-gated option visible without making it a legal action.
+      const event = status?.event, player = event?.player;
+      if (name === "skills" && Array.isArray(args[0]) && event?.name === "chooseToUse"
+        && event.type === "phase" && player?.hasSkill?.("sst_xuanhuo")
+        && !args[0].includes("sst_xuanhuo_fire")) args[0] = [...args[0], "sst_xuanhuo_fire"];
       args[0] = orderCharacterSkills(args[0], status?.event?.player, lib);
       const result = original.apply(this, args);
       const control = ui[name];
@@ -207,6 +243,14 @@ export function installSkillButtons(ui, status, lib) {
           const ordered = args[0].map(id => nodes.find(node => node.link === id)).filter(Boolean);
           if (ordered.some((node, index) => node !== nodes[index])) for (const node of ordered) control.appendChild(node);
           if (control.skills) control.skills = args[0].slice();
+        }
+        for (const node of Array.from(control.childNodes)) {
+          if (node.link !== "sst_xuanhuo_fire") continue;
+          const unavailable = !lib.skill.sst_xuanhuo_fire.filter(event, player);
+          node.classList.toggle("disabled", unavailable);
+          node.setAttribute("aria-disabled", String(unavailable));
+          node.style.opacity = unavailable ? "0.4" : "";
+          node.style.pointerEvents = unavailable ? "none" : "";
         }
         control.classList.add("fan-skill-buttons");
         if (control.style.display !== "none") {
@@ -224,7 +268,7 @@ export function installSkillButtons(ui, status, lib) {
 export function installXiajiControls(ui, status) {
   if (!ui.create.control || !ui.click?.control || ui.create.control.fanXiajiControls) return;
   const isChoice = () => status?.event?.name === "chooseControl"
-    && status.event.fan_xiaji_count_choice === true;
+    && status.event.sst_xiaji_count_choice === true;
   const originalControl = ui.create.control;
   const originalClick = ui.click.control;
   function update(control) {
