@@ -361,8 +361,8 @@ const characters = {
     "shu",
     4,
     [
+      "sst_weijing",
       "sst_hundun",
-      "sst_suxing",
       "sst_zixu"
     ],
     [

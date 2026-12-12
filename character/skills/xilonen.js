@@ -5,6 +5,12 @@ const yin = player => !!player.storage.sst_duanyin;
 const equipment = (card, player) => get.type(card) === "equip" && player.canRecast(card);
 const grant = (target, skill) => { target.addSkill(skill); target.addMark(skill, 1, false); };
 const giftOwners = player => game.filterPlayer(current => current !== player && current.hasSkill("sst_duanyin") && yin(current));
+// 阴的两种发动方式都在效果开始前转换，交牌期间的触发也应看到阳。
+function beginYin(owner, voice) {
+  owner.changeZhuanhuanji("sst_duanyin");
+  game.trySkillAudio(voice, owner, true);
+}
+
 const availableSkills = (name, target) => get.character(name, 3).filter(skill => {
   const info = get.info(skill);
   return info && !info.charlotte && !info.hiddenSkill && (!info.zhuSkill || target.isZhu) && !target.hasSkill(skill, null, false, false);
@@ -51,14 +57,13 @@ export default {
       const target = event.targets?.[0];
       const card = event.cards?.[0];
       if (!isYin && (!target?.isIn() || !player.getCards("he").includes(card) || !equipment(card, player))) return;
-      // 主动转换在效果开始时消耗次数并转换，结算中的嵌套事件不会重复发动原分支。
-      player.changeZhuanhuanji("sst_duanyin");
       if (isYin) {
-        game.trySkillAudio("sst_duanyin_yin_voice", player, true);
+        beginYin(player, "sst_duanyin_yin_voice");
         await player.draw();
         if (player.isIn()) await player.recover();
         return;
       }
+      player.changeZhuanhuanji("sst_duanyin");
       game.trySkillAudio("sst_duanyin", player, true);
       await player.recast(card);
       if (!target.isIn()) return;
@@ -97,16 +102,13 @@ export default {
     async content(event, trigger, player) {
       const target = event.targets[0], card = event.cards[0];
       if (!giftOwners(player).includes(target) || !player.getCards("he").includes(card) || get.type(card) !== "equip") return;
+      beginYin(target, "sst_duanyin_change_voice");
       await player.give(card, target);
-      if (target.isIn() && target.hasSkill("sst_duanyin") && yin(target)) {
-        target.changeZhuanhuanji("sst_duanyin");
-        game.trySkillAudio("sst_duanyin_change_voice", target, true);
-      }
     },
     ai: { order: 5, check: card => 5 - get.value(card), result: { target: 2 } },
   },
   sst_duanyin_yin_voice: { audio: "ext:原神/audio/xilonen/skill:2:ogg" },
-  sst_duanyin_change_voice: { audio: "ext:原神/audio/xilonen/skill:2:ogg" },
+  sst_duanyin_change_voice: { audio: "ext:原神/audio/xilonen/skill:3:ogg" },
   sst_duanyin_draw: {
     charlotte: true, marktext: "音", intro: { content: "摸牌阶段摸牌数+#" },
     trigger: { player: "phaseDrawBegin2" }, forced: true,

@@ -1,7 +1,7 @@
 export function duckBackgroundOpacity(value) {
-  if (value === undefined || value === null || String(value).trim() === "") return 30;
+  if (value === undefined || value === null || String(value).trim() === "") return 50;
   const n = Number(value);
-  return Number.isFinite(n) && n >= 0 && n <= 100 ? Math.round(n) : 30;
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? Math.round(n) : 50;
 }
 
 export function duckAnimationOpacity(value) {
@@ -22,12 +22,12 @@ export function duckSpinAsset(value) {
 
 export function duckAnimationSize(value) {
   const percent = Number(value);
-  return Number.isFinite(percent) && percent >= 50 && percent <= 400 ? Math.round(percent) : 200;
+  return Number.isFinite(percent) && percent >= 50 && percent <= 400 ? Math.round(percent) : 125;
 }
 
 export function duckMoveDuration(value) {
   const milliseconds = Number(value);
-  return Number.isFinite(milliseconds) && milliseconds >= 200 && milliseconds <= 10000 ? Math.round(milliseconds) : 1250;
+  return Number.isFinite(milliseconds) && milliseconds >= 200 && milliseconds <= 10000 ? Math.round(milliseconds) : 400;
 }
 
 // Use the native equip event's equipment-loss snapshot, never the current owner.
@@ -37,13 +37,13 @@ export function duckTransferSource(event, card, target, players) {
 }
 
 // Serialized by broadcastAll: no dependencies on module closures.
-export function playDuckTransfer(source, target, imageURL, posterURL, duration = 1250, sizePercent = 200, opacityPercent = 100, backgroundPercent = 30) {
+export function playDuckTransfer(source, target, imageURL, posterURL, duration = 400, sizePercent = 125, opacityPercent = 100, backgroundPercent = 50) {
   if (typeof document === "undefined" || !document.body || !source || !target || source === target) return;
   if ([target.name, target.name1, target.name2].includes("sst_aino")) return;
-  duration = Number.isFinite(Number(duration)) && Number(duration) >= 200 && Number(duration) <= 10000 ? Math.round(Number(duration)) : 1250;
-  sizePercent = Number.isFinite(Number(sizePercent)) && Number(sizePercent) >= 50 && Number(sizePercent) <= 400 ? Math.round(Number(sizePercent)) : 200;
+  duration = Number.isFinite(Number(duration)) && Number(duration) >= 200 && Number(duration) <= 10000 ? Math.round(Number(duration)) : 400;
+  sizePercent = Number.isFinite(Number(sizePercent)) && Number(sizePercent) >= 50 && Number(sizePercent) <= 400 ? Math.round(Number(sizePercent)) : 125;
   opacityPercent = opacityPercent !== null && String(opacityPercent).trim() !== "" && Number.isFinite(Number(opacityPercent)) && Number(opacityPercent) >= 0 && Number(opacityPercent) <= 100 ? Math.round(Number(opacityPercent)) : 100;
-  backgroundPercent = backgroundPercent !== null && String(backgroundPercent).trim() !== "" && Number.isFinite(Number(backgroundPercent)) && Number(backgroundPercent) >= 0 && Number(backgroundPercent) <= 100 ? Number(backgroundPercent) : 30;
+  backgroundPercent = backgroundPercent !== null && String(backgroundPercent).trim() !== "" && Number.isFinite(Number(backgroundPercent)) && Number(backgroundPercent) >= 0 && Number(backgroundPercent) <= 100 ? Number(backgroundPercent) : 50;
   // Match the selected sprite loop (33 frames at 60 fps for the base speed).
   // Keep this calculation inside the renderer because broadcastAll serializes it.
   const speedMatch = String(imageURL).match(/-spin-(0_5|0_75|1_5|2|3)\.webp(?:[?#]|$)/);
@@ -103,7 +103,8 @@ export function playDuckTransfer(source, target, imageURL, posterURL, duration =
     image.onload = image.onerror = null;
     layer.remove();
   };
-  const timeout = setTimeout(cleanup, total + 2000);
+  // 冷缓存首次加载不能占用动画本身的播放时间。
+  let timeout = setTimeout(cleanup, 30000);
   let start = null, geometry = null;
   const draw = now => {
     if (stopped) return;
@@ -173,13 +174,32 @@ export function playDuckTransfer(source, target, imageURL, posterURL, duration =
     raf = requestAnimationFrame(draw);
   };
   image.onerror = cleanup;
-  image.onload = () => { if (!stopped && start === null) raf = requestAnimationFrame(draw); };
+  image.onload = () => {
+    if (stopped || start !== null) return;
+    clearTimeout(timeout);
+    timeout = setTimeout(cleanup, total + 2000);
+    raf = requestAnimationFrame(draw);
+  };
   image.src = reduced ? posterURL : imageURL;
 }
 
 
 // Replay uses recorded seats and relative assets; never rerun equipment effects.
 export function installDuckTransferReplay(game, lib) {
+  // 在首次装备转移前预热当前转速资源，保留节点以减少冷启动解码开销。
+  if (typeof Image !== "undefined") {
+    const base = lib.assetURL + "extension/原神/image/effects/aino/";
+    const assets = [
+      duckSpinAsset(game.getExtensionConfig("原神", "developer_duck_spin_speed")),
+      "duck-windmill-v3.png", "duck-atmosphere-a.svg", "duck-outer-brush.svg",
+    ];
+    game.sstDuckPreloadedImages = assets.map(asset => {
+      const image = new Image();
+      image.src = base + asset;
+      if (typeof image.decode === "function") image.decode().catch(() => {});
+      return image;
+    });
+  }
   game.videoContent.fanDuckTransfer = (target, content) => {
     let [seat, asset, duration, size, opacity, background, useCurrentSettings] = content;
     // Reconstructed old recordings have no historical visual configuration.
