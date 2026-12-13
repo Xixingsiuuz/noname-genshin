@@ -1685,6 +1685,12 @@ const collectedPortraits = {
         "select": "image/skin/sst_columbina/select/1.png",
         "detail": "image/skin/sst_columbina/detail/1.png",
         "legacy": true
+      },
+      "2.png": {
+        "arena": "image/skin/sst_columbina/arena/2.png",
+        "select": "image/skin/sst_columbina/select/2.png",
+        "detail": "image/skin/sst_columbina/detail/2.png",
+        "legacy": true
       }
     },
     "select": "image/character/select/sst_columbina.png",

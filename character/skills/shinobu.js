@@ -17,8 +17,9 @@ export function tongcaiConditions(cards) {
 const remaining = cards => cards.filter(card => get.position(card, true) === "d");
 const discardable = (player, target, n) => target.isIn() && target.countDiscardableCards(player, "hej") >= n;
 export function gesheValue(player, target, yin) {
+  if (yin && !player.isDamaged()) return 0;
   const discard = get.effect(target, {name:"guohe"}, player, player);
-  if (yin) return discard + get.recoverEffect(target, player, player);
+  if (yin) return discard + get.recoverEffect(player, player, player);
   if (player.hp <= 1 && !player.hasCard(card => ["tao", "jiu"].includes(get.name(card))
     && lib.filter.cardSavable(card, player, player), "hs")) return -100;
   const cost = player.hp <= 1 ? 12 : player.hp === 2 ? 5 : 2;
@@ -112,20 +113,26 @@ export default {
     },
   },
   sst_geshe: {
+    prompt:(event,player)=>player.storage.sst_geshe
+      ?"阴：选择一名角色，你回复1点体力，然后弃置其区域内的一张牌"
+      :"阳：选择一名角色，你失去1点体力，然后弃置其区域内的两张牌",
+    prompt2:false,
     audio:false,locked:false,enable:"phaseUse",usable:1,zhuanhuanji:true,mark:true,marktext:"☯",fanPairedConfirm:true,
-    intro:{content:storage=>"下次发动："+(storage?"阴：弃置一张牌，然后其回复1点体力":"阳：失去1点体力，然后弃置两张牌")},
-    filter:(event,player)=>game.hasPlayer(target=>discardable(player,target,player.storage.sst_geshe?1:2)),
-    filterTarget:(card,player,target)=>discardable(player,target,player.storage.sst_geshe?1:2),
+    intro:{content:storage=>"下次发动："+(storage?"阴：回复1点体力，然后弃置一张牌":"阳：失去1点体力，然后弃置两张牌")},
+    filter:(event,player)=>(!player.storage.sst_geshe || player.isDamaged())
+      && game.hasPlayer(target=>discardable(player,target,player.storage.sst_geshe?1:2)),
+    filterTarget:(card,player,target)=>(!player.storage.sst_geshe || player.isDamaged())
+      && discardable(player,target,player.storage.sst_geshe?1:2),
     selectTarget:1,
     async content(event,trigger,player) {
       const yin=!!player.storage.sst_geshe,target=event.targets[0],n=yin?1:2;
-      if (!discardable(player,target,n)) return;
+      if ((yin && !player.isDamaged()) || !discardable(player,target,n)) return;
       player.changeZhuanhuanji("sst_geshe");
       game.trySkillAudio(yin?"sst_geshe_yin_voice":"sst_geshe_yang_voice",player,true);
-      if (!yin) await player.loseHp();
+      if (yin) await player.recover(1);
+      else await player.loseHp();
       if (!player.isIn()||!discardable(player,target,n)) return;
-      const result=await player.discardPlayerCard(target,"hej",n,true).set("prompt","割舍：弃置"+n+"张牌").set("prompt2",false).forResult();
-      if (yin&&result.bool&&result.cards?.length===1&&target.isIn()) await target.recover(1,player);
+      await player.discardPlayerCard(target,"hej",n,true).set("prompt","割舍：弃置"+n+"张牌").set("prompt2",false).forResult();
     },
     ai:{order:7,result:{player:(player,target)=>gesheValue(player,target,!!player.storage.sst_geshe)}},
   },

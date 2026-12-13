@@ -3,7 +3,11 @@ import { lib, game, _status } from "../../../noname.js";
 const online = () => !!(_status.connectMode || game.online || lib.config.mode === "connect");
 let alternativeNefer = false;
 let alternativeBennett = false;
+let alternativeKokomi = false;
+export const legacyKokomi = () => !online() && alternativeKokomi;
 export function initializeBalance() {
+  alternativeKokomi = game.getExtensionConfig("原神", "balance_adjustment") === false
+    && game.getExtensionConfig("原神", "balance_kokomi") === true;
   alternativeNefer = game.getExtensionConfig("原神", "balance_adjustment") === false
     && game.getExtensionConfig("原神", "balance_nefer") === true;
   alternativeBennett = game.getExtensionConfig("原神", "balance_adjustment") === false

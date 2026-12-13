@@ -1,6 +1,6 @@
 import collectedPortraits from "../ui/collected-portrait-map.js";
 const characters = {
- sst_shinobu:["female","qun","3/3/1",["sst_tongcai","sst_geshe"],["ext:原神/image/character/arena/sst_shinobu.png","skinPath:ext:原神/image/skin/sst_shinobu/arena/","die:ext:原神/audio/shinobu/die:3:ogg"]],
+ sst_shinobu:["female","qun","3/4/1",["sst_tongcai","sst_geshe"],["ext:原神/image/character/arena/sst_shinobu.png","skinPath:ext:原神/image/skin/sst_shinobu/arena/","die:ext:原神/audio/shinobu/die:3:ogg"]],
  sst_heizou:["male","wu","3/3/1",["sst_kanpo","sst_luxin"],["ext:原神/image/character/arena/sst_heizou.png","skinPath:ext:原神/image/skin/sst_heizou/arena/","die:ext:原神/audio/heizou/die:3:ogg"]],
  sst_gorou:["male","shu",4,["sst_quanzhen"],["ext:原神/image/character/arena/sst_gorou.png","skinPath:ext:原神/image/skin/sst_gorou/arena/","die:ext:原神/audio/gorou/die:3:ogg"]],
  sst_thoma:["male","shu",4,["sst_yindu","sst_jiachen"],["ext:原神/image/character/arena/sst_thoma.png","skinPath:ext:原神/image/skin/sst_thoma/arena/","die:ext:原神/audio/thoma/die:3:ogg"]],
@@ -9,7 +9,7 @@ const characters = {
  sst_xinyan:["female","shu",4,["sst_yaobai","sst_gaoge"],["ext:原神/image/character/arena/sst_xinyan.png","skinPath:ext:原神/image/skin/sst_xinyan/arena/","die:ext:原神/audio/xinyan/die:3:ogg"]],
  sst_rosaria:["female","wei",4,["sst_dunying"],["ext:原神/image/character/arena/sst_rosaria.png","skinPath:ext:原神/image/skin/sst_rosaria/arena/","die:ext:原神/audio/rosaria/die:3:ogg"]],
  sst_diona:["female","wei","3/3/1",["sst_tetiao","sst_zuixiang"],["ext:原神/image/character/arena/sst_diona.png","skinPath:ext:原神/image/skin/sst_diona/arena/","die:ext:原神/audio/diona/die:3:ogg"]],
- sst_fischl:["female","qun",4,["sst_yexun","sst_sihuan"],["die:ext:原神/audio/fischl/die:3:ogg","ext:原神/image/character/arena/sst_fischl.png","skinPath:ext:原神/image/skin/sst_fischl/arena/"]],
+ sst_fischl:["female","qun",4,["sst_yexun","sst_simeng"],["die:ext:原神/audio/fischl/die:3:ogg","ext:原神/image/character/arena/sst_fischl.png","skinPath:ext:原神/image/skin/sst_fischl/arena/"]],
  sst_beidou:["female","shu",4,["sst_talang"],["ext:原神/image/character/arena/sst_beidou.png","skinPath:ext:原神/image/skin/sst_beidou/arena/","die:ext:原神/audio/beidou/die:3:ogg"]],
  sst_barbara:["female","wu","3/3/1",["sst_yanchang","sst_anke"],["ext:原神/image/character/arena/sst_barbara.png","skinPath:ext:原神/image/skin/sst_barbara/arena/","die:ext:原神/audio/barbara/die:3:ogg"]],
  sst_noelle:["female","qun","4/4/1",["sst_saochu","sst_nvpu"],["ext:原神/image/character/arena/sst_noelle.png","skinPath:ext:原神/image/skin/sst_noelle/arena/","die:ext:原神/audio/noelle/die:3:ogg"]],

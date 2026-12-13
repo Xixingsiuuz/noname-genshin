@@ -1,4 +1,41 @@
-import { game, get, ui } from "../../../../noname.js";
+import { legacyKokomi } from "../balance.js";
+import { game, get, ui, lib, _status } from "../../../../noname.js";
+
+async function settleLegacyMiaosuan(player, state) {
+  const { target, recoveredRound } = state;
+  const full = target.hp >= target.maxHp;
+  if (!recoveredRound && !full) return;
+  const cards = [];
+  for (const name of new Set(get.zhinangs())) {
+    const card = get.cardPile(card => card.name === name);
+    if (card) cards.push(card);
+  }
+  if (cards.length) {
+    game.trySkillAudio("sst_miaosuan_gain_voice", player, true, true);
+    await player.gain(cards, "gain2");
+    if (player.isIn() && target.isIn() && target !== player && player.countCards("h")) {
+      const result = await player.chooseCard("h", [0, Math.min(cards.length, player.countCards("h"))],
+        `妙算：交给${get.translation(target)}至多${cards.length}张手牌`)
+        .set("prompt2", false).set("ai", card => get.attitude(player, target) > 0 ? 6 - get.value(card) : -1).forResult();
+      if (result.bool && player.isIn() && target.isIn()) {
+        const give = result.cards.filter(card => player.getCards("h").includes(card));
+        if (give.length) await player.give(give, target);
+      }
+    }
+  }
+  if (!recoveredRound || !full || !player.isIn()) return;
+  const known = get.zhinangs();
+  const options = lib.inpile.filter(name => get.type(name) === "trick" && !known.includes(name));
+  if (!options.length) return;
+  const result = await player.chooseButton(["乘势：记录一种智囊牌", [options, "vcard"]], true)
+    .set("ai", button => get.value({ name: button.link[2] }, player)).forResult();
+  const name = result.links?.[0]?.[2];
+  if (result.bool && options.includes(name) && !get.zhinangs().includes(name)) {
+    (_status.sst_miaosuan_names ??= []).push(name);
+    game.log(player, "将", "#y" + get.translation(name), "记录为智囊牌");
+  }
+}
+
 export default {
   sst_miaosuan_select_voice: { audio: "ext:原神/audio/kokomi/skill:3:ogg" },
   sst_miaosuan_gain_voice: { audio: "ext:原神/audio/kokomi/skill:2:ogg" },
@@ -28,18 +65,24 @@ export default {
         trigger: { global: "recoverEnd" },
         filter(event, player) {
           return event.num > 0 && event.player === player.storage.sst_miaosuan?.target &&
-            event.getParent("phase").name === "phase";
+            (legacyKokomi() || event.getParent("phase").name === "phase");
         },
         async content(event, trigger, player) {
           const state = player.storage.sst_miaosuan;
-          if (state?.target === trigger.player) state.recoveredTurn = trigger.getParent("phase");
+          if (state?.target !== trigger.player) return;
+          if (legacyKokomi()) state.recoveredRound = true;
+          else state.recoveredTurn = trigger.getParent("phase");
         },
       },
       cleanup: {
         charlotte: true, forced: true, popup: false, forceDie: true,
         trigger: { global: "roundEnd" },
         async content(event, trigger, player) {
+          const state = player.storage.sst_miaosuan;
           delete player.storage.sst_miaosuan;
+          if (legacyKokomi() && player.isIn() && state?.target.isIn()) {
+            await settleLegacyMiaosuan(player, state);
+          }
         },
       },
       end: {
@@ -47,7 +90,7 @@ export default {
         trigger: { global: "phaseAfter" },
         filter(event, player) {
           const state = player.storage.sst_miaosuan;
-          return state?.target.isIn() &&
+          return !legacyKokomi() && state?.target.isIn() &&
             (state.recoveredTurn === event || state.target.hp >= state.target.maxHp);
         },
         async content(event, trigger, player) {

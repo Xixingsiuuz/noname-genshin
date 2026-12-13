@@ -1,3 +1,4 @@
+import { legacyKokomi } from "./balance.js";
 import { get as nativeGet, lib } from "../../../noname.js";
 
 // 旧引擎没有 poptip 系统；只在本扩展描述中提供兼容提示，不修改全局 get。
@@ -45,11 +46,7 @@ export const characterTranslate = {
  sst_heizou:"鹿野院平藏",
  sst_yunjin:"云堇",
  sst_gorou:"五郎",sst_quanzhen:"犬阵",
- sst_quanzhen_info: `出牌阶段开始时，你可以选择任意名角色，直到你的下个回合开始，这些角色可以在合法时机依次发动以下技能：${get.poptip("sst_quanzhen_jizhi")}，${get.poptip("sst_quanzhen_shanjia")}，${get.poptip("sst_quanzhen_jixi")}，${get.poptip("sst_quanzhen_pojun")}。`,
- sst_quanzhen_jizhi:"集智",sst_quanzhen_jizhi_info:"当你使用一张普通锦囊牌时，你可以摸一张牌，且此牌本回合不计入你的手牌上限。",
- sst_quanzhen_shanjia:"缮甲",sst_quanzhen_shanjia_button:"犬阵·缮甲",sst_quanzhen_shanjia_info:"出牌阶段限一次，你可以摸三张牌，然后弃置X张牌（X为3-你本局失去过的装备区里的牌数）。若你未因此弃置：基本牌，你可视为使用一张无任何次数限制的【杀】；锦囊牌，你本回合使用牌无距离限制。",
- sst_quanzhen_jixi:"急袭",sst_quanzhen_jixi_info:"一名角色的回合结束时，若场上存在本回合你使用过牌指定为目标的其他角色，你可弃置当前回合角色一张牌，然后视为使用一张指定其中任意名角色为目标的无视距离的【顺手牵羊】。",
- sst_quanzhen_pojun:"破军",sst_quanzhen_pojun_info:"当你使用【杀】指定目标后，你可以将其的至多X张牌置于其武将牌上（X为其体力值），然后其于当前回合结束时获得这些牌。当你使用【杀】对一名角色造成伤害时，若该角色的手牌数和装备区内的牌数均不大于你，则此伤害+1。",
+ sst_quanzhen_info:"出牌阶段开始时，你可以选择任意名角色，直到你的下个回合开始：一名“犬阵”角色使用【杀】指定目标后，其他“犬阵”角色可以展示并交给其一张黑色牌。你以此法交出牌后，此【杀】不计入次数限制。",
 
  sst_thoma:"托马",
  sst_sara:"九条裟罗",
@@ -182,12 +179,17 @@ export const characterTranslate = {
   sst_durin: "杜林",
 };
 
+export function miaosuanText() {
+  if (legacyKokomi()) return `每轮开始时，你可以秘密选择一名角色，本轮结束时，若该角色本轮内回复过体力或体力值已满，你获得每种${get.poptip("rule_zhinang")}牌各一张，然后将至多等量张手牌交给该角色。${get.poptip("rule_chengshi")}：将一种不为${get.poptip("rule_zhinang")}牌的锦囊牌名记录为智囊牌。`;
+  return `每轮开始时，你可以秘密选择一名角色。直到本轮结束，每回合结束时，若该角色本回合内回复过体力或体力值已满，你摸一张牌。${get.poptip("rule_chengshi")}：你从牌堆随机获得一张${get.poptip("rule_zhinang")}牌，然后可以将此牌交给一名其他角色。`;
+}
+
 export function createSkillTranslate() {
   const duck = get.poptip("sst_zhongquanchujiya");
   return (skillTranslateForLegacy = {
  sst_tongcai:"通才",sst_tongcai_record:"通才",sst_geshe:"割舍",
  sst_tongcai_info:`回合结束时，若本回合进入弃牌堆的牌包含所有花色或类别，你可以将其中任意张牌交给等量名角色各一张。${get.poptip("rule_chengshi")}：令一名其他角色翻面。`,
- sst_geshe_info:"转换技，出牌阶段限一次，<br>阳：你可以失去1点体力，然后弃置一名角色区域内的两张牌；<br>阴：你可以弃置一名角色区域内的一张牌，然后其回复1点体力。",
+ sst_geshe_info:"转换技，出牌阶段限一次，<br>阳：你可以失去1点体力，然后弃置一名角色区域内的两张牌；<br>阴：你可以回复1点体力，然后弃置一名角色区域内的一张牌。",
  sst_kanpo:"勘破",sst_luxin:"戮心",
  sst_kanpo_info:"出牌阶段开始时，你可以破解一名其他角色的至多三条线索，然后从牌堆，弃牌堆，其他角色区域内获得对应的牌。",
  sst_luxin_info:"出牌阶段牌限X次，你使用牌时，可以观看一名其他角色的手牌，然后弃置其中一张牌（X为本阶段【勘破】破解的线索数+1）",
@@ -206,11 +208,11 @@ export function createSkillTranslate() {
     sst_dunying_info: "每轮各限一次，一名角色的回合结束时，若该角色手牌数：大于你，你可以令其弃置X张牌，你获得等量张" + get.poptip("ying") + "（X为其与你手牌数之差）；小于你，你可以与其交换手牌。",
     sst_yexun: "夜巡",
     sst_yexun_info: "一名角色成为非虚拟【杀】的目标后，你可以视为对其使用一张雷【杀】。",
-    sst_sihuan: "似幻",
-    sst_sihuan_info: "使命技，摸牌阶段，你多摸你的手牌上限数张牌，然后你的手牌上限-1。<br>成功：当你造成伤害后，若你的手牌数和手牌上限均为0，你获得技能" + get.poptip("sst_ruzhen") + "。<br>失败：当你进入濒死状态时，使命失败。",
+    sst_simeng: "似梦",
+    sst_simeng_info: "使命技，摸牌阶段，你多摸你的手牌上限数张牌，然后你的手牌上限-1。<br>成功：当你造成伤害后，若你的手牌数和手牌上限均为0，你获得技能" + get.poptip("sst_ruzhen") + "。<br>失败：当你进入濒死状态时，使命失败。",
     sst_ruzhen: "如真",
     sst_ruzhen_info: "锁定技，牌堆底的四张牌对你可见，你可以将这些牌如手牌般使用或打出",
-    sst_sihuan_limit: "似幻",
+    sst_simeng_limit: "似梦",
     sst_barbara: "芭芭拉",
     sst_beidou: "北斗",
     sst_diona:"迪奥娜",sst_yizhi: "一掷",
@@ -500,7 +502,7 @@ export function createSkillTranslate() {
     sst_yongyi: "勇仪",
     sst_yongyi_info: "出牌阶段限一次，你可以与一名其他角色拼点，没赢的角色须选择一项：弃置装备区的一张牌；受到另一名角色造成的1点伤害。若你没赢，此技能视为未发动过。",
     sst_miaosuan: "妙算",
-    sst_miaosuan_info: `每轮开始时，你可以秘密选择一名角色。直到本轮结束，每回合结束时，若该角色本回合内回复过体力或体力值已满，你摸一张牌。${get.poptip("rule_chengshi")}：你从牌堆随机获得一张${get.poptip("rule_zhinang")}牌，然后可以将此牌交给一名其他角色。`,
+    sst_miaosuan_info: miaosuanText(),
     sst_haiji: "海姬",
     sst_haiji_info: "锁定技，当你造成伤害时，防止此伤害，然后令一名角色回复1点体力。",
     sst_jilv: "羁旅",

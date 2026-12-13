@@ -2,7 +2,7 @@ import { playRuzhenSummon } from "../../ui/effects/ruzhen/summon.js";
 import { lib, game, get, ui, _status } from "../../../../noname.js";
 
 export const bottomFour = () => Array.from(ui.cardPile.childNodes).slice(-4).reverse();
-const pending = player => !player.storage.sst_sihuan_result;
+const pending = player => !player.storage.sst_simeng_result;
 const thunderSha = () => ({ name: "sha", nature: "thunder", isCard: true });
 export function pileBackup(card, selection = _status.event) {
   // _wuxie uses nouse=true: it runs precontent later under _wuxie, after
@@ -316,8 +316,8 @@ export function stopView(player) {
 
 export default {
   sst_yexun_voice: { audio: "ext:原神/audio/fischl/skill:4:ogg" },
-  sst_sihuan_success_voice: { audio: "ext:原神/audio/fischl/skill:2:ogg" },
-  sst_sihuan_failure_voice: { audio: "ext:原神/audio/fischl/skill:2:ogg" },
+  sst_simeng_success_voice: { audio: "ext:原神/audio/fischl/skill:2:ogg" },
+  sst_simeng_failure_voice: { audio: "ext:原神/audio/fischl/skill:2:ogg" },
   sst_ruzhen_use_voice: { audio: ["ext:原神/audio/fischl/skill/sst_ruzhen_voice1.ogg", "ext:原神/audio/fischl/skill/sst_ruzhen_voice2.ogg", "ext:原神/audio/fischl/skill/sst_ruzhen_voice3.ogg", "ext:原神/audio/fischl/skill/sst_ruzhen_voice4.ogg", "ext:原神/audio/fischl/skill/sst_ruzhen_voice5.ogg"] },
   sst_yexun: {
     audio: false, locked: false, direct: true,
@@ -338,7 +338,7 @@ export default {
     },
     ai: { threaten: 1.5 },
   },
-  sst_sihuan: {
+  sst_simeng: {
     audio: false, locked: false, forced: true, dutySkill: true,
     derivation: "sst_ruzhen",
     mod: {
@@ -362,11 +362,11 @@ export default {
     trigger: { player: "phaseDrawBegin2" },
     filter: (event, player) => pending(player),
     async content(event, trigger, player) {
-      trigger.sst_sihuan_extra = player.getHandcardLimit();
-      trigger.num += trigger.sst_sihuan_extra;
-      trigger.sst_sihuan_reduce = true;
+      trigger.sst_simeng_extra = player.getHandcardLimit();
+      trigger.num += trigger.sst_simeng_extra;
+      trigger.sst_simeng_reduce = true;
     },
-    group: ["sst_sihuan_draw_voice", "sst_sihuan_reduce", "sst_sihuan_success", "sst_sihuan_failure"],
+    group: ["sst_simeng_draw_voice", "sst_simeng_reduce", "sst_simeng_success", "sst_simeng_failure"],
     subSkill: {
       draw_voice: {
         audio: "ext:原神/audio/fischl/skill:3:ogg",
@@ -376,27 +376,27 @@ export default {
           const draw = event.getParent();
           if (!pending(player) || draw.name !== "draw" || !event.getg(player).length) return false;
           const phase = draw.getParent();
-          return phase.name === "phaseDraw" && phase.sst_sihuan_extra > 0 && !phase.sst_sihuan_voice_played;
+          return phase.name === "phaseDraw" && phase.sst_simeng_extra > 0 && !phase.sst_simeng_voice_played;
         },
         async content(event, trigger, player) {
-          trigger.getParent().getParent().sst_sihuan_voice_played = true;
-          game.trySkillAudio("sst_sihuan_draw_voice", player, true);
+          trigger.getParent().getParent().sst_simeng_voice_played = true;
+          game.trySkillAudio("sst_simeng_draw_voice", player, true);
         },
       },
       reduce: {
         audio: false, locked: false, forced: true, popup: false,
         trigger: { player: "phaseDrawEnd" },
-        filter: event => event.sst_sihuan_reduce === true,
+        filter: event => event.sst_simeng_reduce === true,
         async content(event, trigger, player) {
-          delete trigger.sst_sihuan_reduce;
-          player.addSkill("sst_sihuan_limit");
-          player.addMark("sst_sihuan_limit", 1, false);
+          delete trigger.sst_simeng_reduce;
+          player.addSkill("sst_simeng_limit");
+          player.addMark("sst_simeng_limit", 1, false);
         },
       },
       limit: {
         charlotte: true, locked: false, mark: true, marktext: "幻",
         intro: { content: "手牌上限永久减少#" },
-        mod: { maxHandcard(player, num) { return num - player.countMark("sst_sihuan_limit"); } },
+        mod: { maxHandcard(player, num) { return num - player.countMark("sst_simeng_limit"); } },
       },
       success: {
         audio: false, locked: false, forced: true,
@@ -404,9 +404,9 @@ export default {
         filter: (event, player) => pending(player) && player.countCards("h") === 0 && player.getHandcardLimit() === 0,
         async content(event, trigger, player) {
           if (!pending(player)) return;
-          player.storage.sst_sihuan_result = "success";
-          game.trySkillAudio("sst_sihuan_success_voice", player, true);
-          player.awakenSkill("sst_sihuan");
+          player.storage.sst_simeng_result = "success";
+          game.trySkillAudio("sst_simeng_success_voice", player, true);
+          player.awakenSkill("sst_simeng");
           await player.addSkill("sst_ruzhen");
           showRuzhenSuccess(player);
           game.addVideo("sstRuzhenSuccess", player);
@@ -422,9 +422,9 @@ export default {
         filter: (event, player) => pending(player),
         async content(event, trigger, player) {
           if (!pending(player)) return;
-          player.storage.sst_sihuan_result = "failure";
-          game.trySkillAudio("sst_sihuan_failure_voice", player, true);
-          player.awakenSkill("sst_sihuan");
+          player.storage.sst_simeng_result = "failure";
+          game.trySkillAudio("sst_simeng_failure_voice", player, true);
+          player.awakenSkill("sst_simeng");
         },
       },
     },

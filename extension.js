@@ -1,3 +1,4 @@
+import { miaosuanText } from "./character/translate.js";
 import { installElementFilter } from "./ui/element-filter.js";
 import { installComputerSkins } from "./ui/ai-skins.js";
 import { installDuckTransferReplay } from "./ui/aino-duck-transfer.js";
@@ -107,6 +108,10 @@ export default function () {
         document.head.appendChild(style);
       }
       installBalanceMenu();
+      (lib.dynamicTranslate || (lib.dynamicTranslate = {})).sst_miaosuan = miaosuanText;
+      Object.defineProperty(lib.translate, "sst_miaosuan_info", {
+        configurable: true, enumerable: true, get: miaosuanText, set() {},
+      });
       (lib.dynamicTranslate || (lib.dynamicTranslate = {})).sst_recheng = () => unlimitedBennett() ? bennettAlternativeText : bennettLatestText;
       Object.defineProperty(lib.translate, "sst_recheng_info", {
         configurable: true,
@@ -252,6 +257,14 @@ export default function () {
           game.saveExtensionConfig("原神", "balance_bennett", value);
         },
       },
+      balance_kokomi: {
+        name: '<span class="sst-balance-child">珊瑚宫心海</span>', init: false, restart: true,
+        intro: "开启后，旧版【妙算】于每轮结束时结算，乘势效果可将一种非智囊锦囊牌名记录为智囊牌。重启生效。",
+        onclick(value) {
+          if (inConnectMode()) return false;
+          game.saveExtensionConfig("原神", "balance_kokomi", value);
+        },
+      },
       hide_native_menu_bar: {
         name: "隐藏菜单",
         intro: "适用于桌面客户端。开启隐藏顶部菜单，关闭后重启游戏生效。",
@@ -305,7 +318,7 @@ export default function () {
       card: createCardPackage(),
     },
     files: {
-      character: ["image/ui/elements/anemo.png", "image/ui/elements/geo.png", "image/ui/elements/electro.png", "image/ui/elements/dendro.png", "image/ui/elements/hydro.png", "image/ui/elements/pyro.png", "image/ui/elements/cryo.png", "font/kirara-bo.ttf",...collectedPortraitFiles],
+      character: ["image/ui/elements/anemo.png", "image/ui/elements/geo.png", "image/ui/elements/electro.png", "image/ui/elements/dendro.png", "image/ui/elements/hydro.png", "image/ui/elements/pyro.png", "image/ui/elements/overload.png", "image/ui/elements/cryo.png", "font/kirara-bo.ttf",...collectedPortraitFiles],
       card: ["image/card/sst_zhongquanchujiya-framed.png", ...cynoPackArt, "image/card/sst_pengrenshenji-mechanism.png", "image/card/sst_zhuxing-mechanism.png",
         "image/card/sst_guizhongji-mechanism.png", "image/card/sst_chengehu-mechanism.png"],
       skill: [], audio: [
@@ -579,12 +592,12 @@ export default function () {
 "audio/yunjin/die/sst_yunjin2.ogg",
 "audio/yunjin/die/sst_yunjin3.ogg",
 
-"audio/gorou/skill/sst_quanzhen_jizhi_voice1.ogg","audio/gorou/skill/sst_quanzhen_jizhi_voice2.ogg","audio/gorou/skill/sst_quanzhen1.wav","audio/gorou/skill/sst_quanzhen2.wav","audio/gorou/skill/sst_quanzhen_shanjia_voice1.ogg","audio/gorou/skill/sst_quanzhen_shanjia_voice2.ogg","audio/gorou/skill/sst_quanzhen_jixi_voice1.ogg","audio/gorou/skill/sst_quanzhen_jixi_voice2.ogg","audio/gorou/skill/sst_quanzhen_jixi_voice3.ogg","audio/gorou/die/sst_gorou1.ogg","audio/gorou/die/sst_gorou2.ogg","audio/gorou/die/sst_gorou3.ogg","audio/thoma/skill/sst_jiachen1.ogg","audio/thoma/skill/sst_jiachen2.ogg","audio/thoma/skill/sst_jiachen3.ogg","audio/thoma/skill/sst_yindu1.ogg","audio/thoma/skill/sst_yindu2.ogg","audio/thoma/skill/sst_yindu3.ogg","audio/thoma/skill/sst_yindu4.ogg","audio/thoma/die/sst_thoma1.ogg","audio/thoma/die/sst_thoma2.ogg","audio/thoma/die/sst_thoma3.ogg",
+"audio/gorou/skill/sst_quanzhen_give_voice1.ogg","audio/gorou/skill/sst_quanzhen_give_voice2.ogg","audio/gorou/skill/sst_quanzhen_give_voice3.ogg","audio/gorou/skill/sst_quanzhen_refund_voice1.ogg","audio/gorou/skill/sst_quanzhen_refund_voice2.ogg","audio/gorou/skill/sst_quanzhen_refund_voice3.ogg","audio/gorou/skill/sst_quanzhen1.wav","audio/gorou/skill/sst_quanzhen2.wav","audio/gorou/die/sst_gorou1.ogg","audio/gorou/die/sst_gorou2.ogg","audio/gorou/die/sst_gorou3.ogg","audio/thoma/skill/sst_jiachen1.ogg","audio/thoma/skill/sst_jiachen2.ogg","audio/thoma/skill/sst_jiachen3.ogg","audio/thoma/skill/sst_yindu1.ogg","audio/thoma/skill/sst_yindu2.ogg","audio/thoma/skill/sst_yindu3.ogg","audio/thoma/skill/sst_yindu4.ogg","audio/thoma/die/sst_thoma1.ogg","audio/thoma/die/sst_thoma2.ogg","audio/thoma/die/sst_thoma3.ogg",
 "audio/sara/skill/sst_yanzhen_full_voice1.wav","audio/sara/skill/sst_yanzhen_overflow_voice1.wav",
 "audio/sara/skill/sst_yanzhen1.ogg","audio/sara/skill/sst_yanzhen2.ogg","audio/sara/skill/sst_yanzhen3.ogg","audio/sara/skill/sst_yanzhen_other_voice1.ogg","audio/sara/skill/sst_yanzhen_other_voice2.ogg","audio/sara/skill/sst_yanzhen_other_voice3.ogg","audio/sara/skill/sst_yanzhen_self_voice1.ogg","audio/sara/skill/sst_yanzhen_self_voice2.ogg","audio/sara/skill/sst_yanzhen_self_voice3.ogg","audio/sara/skill/sst_yanzhen_place_voice1.ogg","audio/sara/skill/sst_yanzhen_place_voice2.ogg","audio/sara/skill/sst_yanzhen_place_voice3.ogg","audio/sara/skill/sst_wojie_discard_voice1.ogg","audio/sara/skill/sst_wojie_discard_voice2.ogg","audio/sara/skill/sst_wojie_discard_voice3.ogg","audio/sara/die/sst_sara1.ogg","audio/sara/die/sst_sara2.ogg","audio/sara/die/sst_sara3.ogg","audio/kirara/die/sst_kirara1.ogg","audio/kirara/die/sst_kirara2.ogg","audio/kirara/die/sst_kirara3.ogg","audio/kirara/skill/sst_bohe_draw_voice1.ogg","audio/kirara/skill/sst_bohe_draw_voice2.ogg","audio/kirara/skill/sst_bohe_draw_voice3.ogg","audio/kirara/skill/sst_bohe_give_voice1.ogg","audio/kirara/skill/sst_bohe_give_voice2.ogg","audio/kirara/skill/sst_bohe_give_voice3.ogg","audio/kirara/skill/sst_bupa_voice1.wav","audio/kirara/skill/sst_bupa_voice2.wav","audio/kirara/skill/sst_bupa_voice3.wav","audio/diona/skill/sst_tetiao_choice_voice1.ogg","audio/diona/skill/sst_tetiao_choice_voice2.ogg","audio/diona/skill/sst_tetiao_choice_voice3.ogg",
 "audio/diona/skill/sst_tetiao_extra_voice1.ogg","audio/diona/skill/sst_tetiao_extra_voice2.ogg","audio/diona/skill/sst_tetiao_extra_voice3.ogg","audio/diona/skill/sst_tetiao_extra_voice4.ogg","audio/diona/skill/sst_tetiao_extra_voice5.ogg","audio/diona/skill/sst_tetiao_extra_voice6.ogg","audio/diona/skill/sst_zuixiang1.ogg","audio/diona/skill/sst_zuixiang2.ogg","audio/diona/skill/sst_zuixiang3.ogg","audio/diona/die/sst_diona1.ogg","audio/diona/die/sst_diona2.ogg","audio/diona/die/sst_diona3.ogg",
 "audio/fischl/skill/sst_ruzhen_voice4.ogg","audio/fischl/skill/sst_ruzhen_voice5.ogg",
-"audio/fischl/skill/sst_sihuan_draw_voice1.ogg","audio/fischl/skill/sst_sihuan_draw_voice2.ogg","audio/fischl/skill/sst_sihuan_draw_voice3.ogg","audio/fischl/skill/sst_sihuan_success_voice1.ogg","audio/fischl/skill/sst_sihuan_success_voice2.ogg","audio/fischl/skill/sst_sihuan_failure_voice1.ogg","audio/fischl/skill/sst_sihuan_failure_voice2.ogg","audio/fischl/skill/sst_ruzhen_voice1.ogg","audio/fischl/skill/sst_ruzhen_voice3.ogg","audio/fischl/die/sst_fischl1.ogg","audio/fischl/die/sst_fischl2.ogg","audio/fischl/die/sst_fischl3.ogg","audio/fischl/skill/sst_yexun_voice1.ogg","audio/fischl/skill/sst_ruzhen_voice2.ogg","audio/fischl/skill/sst_yexun_voice3.ogg","audio/fischl/skill/sst_yexun_voice4.ogg","audio/fischl/skill/sst_yexun_voice2.ogg",
+"audio/fischl/skill/sst_simeng_draw_voice1.ogg","audio/fischl/skill/sst_simeng_draw_voice2.ogg","audio/fischl/skill/sst_simeng_draw_voice3.ogg","audio/fischl/skill/sst_simeng_success_voice1.ogg","audio/fischl/skill/sst_simeng_success_voice2.ogg","audio/fischl/skill/sst_simeng_failure_voice1.ogg","audio/fischl/skill/sst_simeng_failure_voice2.ogg","audio/fischl/skill/sst_ruzhen_voice1.ogg","audio/fischl/skill/sst_ruzhen_voice3.ogg","audio/fischl/die/sst_fischl1.ogg","audio/fischl/die/sst_fischl2.ogg","audio/fischl/die/sst_fischl3.ogg","audio/fischl/skill/sst_yexun_voice1.ogg","audio/fischl/skill/sst_ruzhen_voice2.ogg","audio/fischl/skill/sst_yexun_voice3.ogg","audio/fischl/skill/sst_yexun_voice4.ogg","audio/fischl/skill/sst_yexun_voice2.ogg",
 "audio/razor/skill/sst_jie_heal_voice2.ogg","audio/razor/skill/sst_jie_sha_voice1.ogg","audio/razor/skill/sst_jie_sha_voice2.ogg","audio/razor/skill/sst_jie_heal_voice1.ogg",
 "audio/razor/die/sst_razor1.ogg","audio/razor/die/sst_razor2.ogg","audio/razor/die/sst_razor3.ogg","audio/razor/skill/sst_gangji_blade1.ogg","audio/razor/skill/sst_gangji_blade2.ogg","audio/razor/skill/sst_gangji_blade3.ogg","audio/razor/skill/sst_gangji_blade4.ogg","audio/razor/skill/sst_gangji_blade5.ogg","audio/razor/skill/sst_gangji_blade6.ogg","audio/razor/skill/sst_gangji_blade7.ogg","audio/razor/skill/sst_gangji_blade8.ogg","audio/razor/skill/sst_jie1.ogg","audio/razor/skill/sst_jie2.ogg","audio/razor/skill/sst_jie3.ogg",
 "audio/beidou/skill/sst_talang_gain_voice1.ogg","audio/beidou/skill/sst_talang_gain_voice2.ogg","audio/beidou/skill/sst_talang_response_voice1.ogg","audio/beidou/skill/sst_talang_response_voice2.ogg","audio/beidou/skill/sst_talang_response_voice3.ogg","audio/beidou/skill/sst_talang_release_voice1.ogg","audio/beidou/skill/sst_talang_release_voice2.ogg","audio/beidou/skill/sst_talang_release_voice3.ogg","audio/beidou/die/sst_beidou1.ogg","audio/beidou/die/sst_beidou2.ogg","audio/beidou/die/sst_beidou3.ogg",
@@ -1103,6 +1116,12 @@ export default function () {
       "audio/zibai/skill/sst_yanjian_full_damage3.mp3",
       "audio/zibai/skill/sst_yunjian_form1.mp3",
       "audio/zibai/skill/sst_yunjian_form2.mp3",
+      "audio/zibai/skill/sst_yunjian_form3.mp3",
+      "audio/zibai/skill/sst_yunjian_form4.mp3",
+      "audio/zibai/skill/sst_yunjian_form5.mp3",
+      "audio/zibai/skill/sst_yunjian_form6.mp3",
+      "audio/zibai/skill/sst_yunjian_form7.mp3",
+      "audio/zibai/skill/sst_yunjian_form8.mp3",
       "audio/zibai/skill/sst_yunjian_full1.ogg",
       "audio/zibai/skill/sst_yunjian_full2.mp3",
       "audio/zibai/skill/sst_yunjian_full3.mp3",

@@ -27,6 +27,7 @@ export function installSelectionConfirm(ui, status, lib) {
     if (!control) return result;
     const buttons = Array.from(control.childNodes);
     const paired = buttons.some(node => node.link === "ok") && buttons.some(node => node.link === "cancel");
+    control.classList?.toggle("fan-paired-actions", !!pairedSelection && paired);
     for (const node of buttons) {
       const unavailable = node.link === "ok" && disabled;
       node.classList.toggle("disabled", !!unavailable);
@@ -137,18 +138,26 @@ export function installSkillButtons(ui, status, lib) {
     const style = document.createElement("style");
     style.id = "fan-skill-buttons-style";
     style.textContent = `
+      #control > .control.fan-paired-actions,
       #control > .control.fan-skill-buttons {
         display: inline-flex; gap: 16px; overflow: visible;
         box-sizing: content-box; justify-content: flex-start;
         padding-left: 4px; padding-right: 4px;
         background: none !important; box-shadow: none !important; border: none !important;
       }
+      /* 确认组已用取消按钮的左边距预留 32px。 */
+      #control > .control.fan-paired-actions {
+        gap: 0; pointer-events: none; backdrop-filter: none !important;
+      }
+      #control > .control.fan-paired-actions > div { pointer-events: auto; }
+      #control > .control.fan-paired-actions > div,
       #control > .control.fan-skill-buttons > div {
         flex: 0 0 auto; padding: 5px 10px; margin: 0;
         border-radius: 6px;
         background: linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48));
         box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 3px 8px rgba(0,0,0,.2);
       }
+      #control > .control.fan-paired-actions > div:active,
       #control > .control.fan-skill-buttons > div:active {
         background: rgba(90,110,120,.7);
       }
@@ -182,7 +191,8 @@ export function installSkillButtons(ui, status, lib) {
         ...Array.from(ui.control?.childNodes || []),
       ]);
       for (const control of controls) {
-        if (!control?.classList.contains("fan-skill-buttons") || control.style.display === "none") continue;
+        const actions = control?.classList.contains("fan-paired-actions");
+        if ((!actions && !control?.classList.contains("fan-skill-buttons")) || control.style.display === "none") continue;
         if (control.classList.contains("removing")) continue;
         const buttons = Array.from(control.childNodes);
         for (const button of buttons) {
@@ -193,7 +203,7 @@ export function installSkillButtons(ui, status, lib) {
           if (!observed.has(button)) observer?.observe(button);
         }
         const width = buttons.reduce((sum, node) => sum + node.offsetWidth, 0)
-          + Math.max(0, buttons.length - 1) * 16 + 32;
+          + (actions ? 0 : Math.max(0, buttons.length - 1) * 16) + 32;
         // 原生 updatec 另加8px内边距；末尾32px是实际占位的组间留白。
         control.style.width = `${width}px`;
       }

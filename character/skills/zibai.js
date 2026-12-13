@@ -241,7 +241,7 @@ export default {
       if (player.isIn() && primeNumbers(player).length === primes.length) advance(player, "yun");
     },
     subSkill: {
-      form: { audio: voicePath + "2", charlotte: true },
+      form: { audio: voicePath + "8", charlotte: true },
       full: { audio: [1,2,3,4].map(i => `ext:原神/audio/zibai/skill/sst_yunjian_full${i}.${i === 1 ? "ogg" : "mp3"}`), charlotte: true },
       record: {
         trigger: { player: "useCard1" },
