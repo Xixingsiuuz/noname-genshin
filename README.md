@@ -2,14 +2,15 @@
 
 基于无名杀 v1.11.6 的原神同人武将扩展，包含原创技能、配套立绘、中文语音与游戏 AI 策略，持续维护更新。
 
-## 武将卡图
+## 实体卡牌
 
-**[实体武将卡图](physical%20images/README.md)** 目录用于展示武将牌面，与游戏内角色立绘分开存放，已收录原神从开服到月之八版本的全部五星角色。  
-目前尚未收录的角色：洛恩。
+[查看实体武将卡图与衍生卡牌](https://github.com/Xixingsiuuz/noname-genshin-pyhsicalCards) · [下载全部实体卡牌（ZIP）](https://github.com/Xixingsiuuz/noname-genshin-pyhsicalCards/archive/refs/heads/main.zip)
+
+武将卡图和爱诺、赛诺、闲云的衍生卡牌已迁至独立仓库。安装或更新游戏扩展只需下载本仓库。
 
 ## 安装与更新
 
-1. 下载本仓库（Code → Download ZIP）并解压。
+1. [下载本仓库的 main 分支（ZIP）](https://github.com/Xixingsiuuz/noname-genshin/archive/refs/heads/main.zip)并解压。
 2. 在`你的无名杀目录/resources/app/extension/`下新建`原神`文件夹，将此页面的扩展文件放入无名杀的 `extension/原神/` 目录，确保 `extension.js` 直接位于该目录下。
 3. 在游戏中启用「原神」扩展，重启游戏。
 

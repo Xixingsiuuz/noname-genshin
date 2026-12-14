@@ -60,6 +60,7 @@ Thumbs.db
 # Temporary GitHub synchronization reports and scripts
 /.sync-*
 
-# Physical card images are published directly from the external source directory
+# Physical cards live in Xixingsiuuz/noname-genshin-pyhsicalCards
 /physical-cards/
 /physical images/
+/physical_card/
