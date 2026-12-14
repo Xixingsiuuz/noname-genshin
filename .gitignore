@@ -1,0 +1,45 @@
+# Local backups and generated review images
+/backups/
+**/backup_files/
+/*-review*.jpg
+/*-review*.png
+/*-check.png
+
+# Dependencies, caches, and editor state
+node_modules/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+/developer-mode.local.js
+
+# Development and test output
+/tools/
+/docs/*
+!/docs/release-*.md
+!/docs/update-*.md
+/tests/artifacts/
+*.local.md
+*.local.json
+/.private/
+
+# Source material excluded from the game package
+/audio/**/*.md
+/audio/README.md
+/audio/**/originals/**/*.json
+/audio/**/originals/**/*.html
+/audio/**/originals/**/*.txt
+
+# Physical cards live in Xixingsiuuz/noname-genshin-pyhsicalCards
+/physical-cards/
+/physical images/
+/physical_card/
