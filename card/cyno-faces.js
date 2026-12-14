@@ -13,6 +13,20 @@ import { monarchFaces } from "./monarch-data.js";
 import { skyStrikerFaces } from "./sky-striker-data.js";
 import { sixSamuraiFaces } from "./six-samurai-data.js";
 
-export const cynoCardFaceMap = Object.assign({}, cynoCardFaces, blueEyesFaces, heroFaces, stardustFaces,
-  utopiaFaces, pendulumFaces, cyberseFaces, redEyesFaces, cyberDragonFaces, trainFaces,
-  blackwingFaces, monarchFaces, sixSamuraiFaces, skyStrikerFaces);
+export const cynoCardFaceMap = Object.assign(
+  {},
+  cynoCardFaces,
+  blueEyesFaces,
+  heroFaces,
+  stardustFaces,
+  utopiaFaces,
+  pendulumFaces,
+  cyberseFaces,
+  redEyesFaces,
+  cyberDragonFaces,
+  trainFaces,
+  blackwingFaces,
+  monarchFaces,
+  sixSamuraiFaces,
+  skyStrikerFaces,
+);

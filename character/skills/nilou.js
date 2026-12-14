@@ -16,24 +16,35 @@ function openingValue(player, card) {
 
 // 出尘代价很高：通常放弃；失拍时用低价值牌修正，或保留攻击牌尝试补刀。
 function chuchenDiscard(player, discard) {
-  const correctRhythm = player.hasSkill("sst_pianzhuan")
-    && player.hasSkill("sst_pianzhuan_yang") && !!player.storage.sst_pianzhuan;
+  const correctRhythm =
+    player.hasSkill("sst_pianzhuan") &&
+    player.hasSkill("sst_pianzhuan_yang") &&
+    !!player.storage.sst_pianzhuan;
   let score = correctRhythm ? 4 - get.value(discard, player) : -1;
   // 弃装备可能改变距离、伤害或响应限制，补刀估计只考虑弃手牌的稳定情况。
   if (get.position(discard) !== "h") return score;
-  const finisher = player.hasCard(card => card !== discard
-    && (get.name(card, player) === "sha" || get.type(card, null, player) === "trick")
-    && get.tag(card, "damage") > 0
-    && game.hasPlayer(target => target !== player && get.attitude(player, target) < 0
-      && target.hp <= 1 && !(target.hujia > 0)
-      // 额外出牌阶段会重置杀的阶段次数，但距离及目标合法性仍须满足。
-      && player.canUse(card, target, undefined, false)
-      && get.effect(target, card, player, player) > 0), "h");
+  const finisher = player.hasCard(
+    (card) =>
+      card !== discard &&
+      (get.name(card, player) === "sha" || get.type(card, null, player) === "trick") &&
+      get.tag(card, "damage") > 0 &&
+      game.hasPlayer(
+        (target) =>
+          target !== player &&
+          get.attitude(player, target) < 0 &&
+          target.hp <= 1 &&
+          !(target.hujia > 0) &&
+          // 额外出牌阶段会重置杀的阶段次数，但距离及目标合法性仍须满足。
+          player.canUse(card, target, undefined, false) &&
+          get.effect(target, card, player, player) > 0,
+      ),
+    "h",
+  );
   if (finisher) score = Math.max(score, 8 - get.value(discard, player));
   return score;
 }
 
-const targetedUse = evt => evt.sst_pianzhuan_targeted ?? !!evt.targets?.length;
+const targetedUse = (evt) => evt.sst_pianzhuan_targeted ?? !!evt.targets?.length;
 
 export default {
   sst_pianzhuan: {
@@ -45,7 +56,7 @@ export default {
     group: "sst_pianzhuan_record",
     mark: true,
     marktext: "☯",
-    intro: { content: storage => `下次执行：${storage ? "阴" : "阳"}` },
+    intro: { content: (storage) => `下次执行：${storage ? "阴" : "阳"}` },
     async content(event, trigger, player) {
       const yin = !!player.storage.sst_pianzhuan;
       // 旧效果在本次发动时到期，新效果在摸牌后生效。
@@ -75,21 +86,27 @@ export default {
         locked: true,
         mark: true,
         marktext: "阳",
-        intro: { content: "与其他角色的距离-1；每回合使用指定目标的第一张牌多结算一次，直到你下次发动【翩转】。" },
+        intro: {
+          content: "与其他角色的距离-1；每回合使用指定目标的第一张牌多结算一次，直到你下次发动【翩转】。",
+        },
         mod: {
-          globalFrom(from, to, distance) { if (from !== to) return distance - 1; },
+          globalFrom(from, to, distance) {
+            if (from !== to) return distance - 1;
+          },
           aiOrder(player, card, num) {
             // 按实际生效的阳效果挂载，不读取代表“下次分支”的转换状态。
-            if (num <= 0 || !player.isPhaseUsing()
-              || player.getHistory("useCard", targetedUse).length) return;
+            if (num <= 0 || !player.isPhaseUsing() || player.getHistory("useCard", targetedUse).length)
+              return;
             const value = openingValue(player, card);
             if (value > 0) {
               if (get.name(card, player) === "tao") return Math.max(num, 18);
               return Math.max(num, 12 + Math.min(value / 5, 4));
             }
             // 有当前即可使用的优质首牌时才延后装备；无目标、超次数的杀不算。
-            if (get.type(card, null, player) === "equip"
-              && player.hasCard(candidate => openingValue(player, candidate) > 0, "h")) {
+            if (
+              get.type(card, null, player) === "equip" &&
+              player.hasCard((candidate) => openingValue(player, candidate) > 0, "h")
+            ) {
               return Math.min(num, 0.5);
             }
           },
@@ -98,8 +115,7 @@ export default {
         forced: true,
         popup: false,
         filter(event, player) {
-          return !event.sst_pianzhuan_repeated && targetedUse(event)
-            && firstUse(player, event, targetedUse);
+          return !event.sst_pianzhuan_repeated && targetedUse(event) && firstUse(player, event, targetedUse);
         },
         audio: false,
         async content(event, trigger, player) {
@@ -107,7 +123,8 @@ export default {
           // 多目标牌只增加一次整牌结算；嵌套使用有各自独立的 useCard。
           use.sst_pianzhuan_repeated = true;
           use.effectCount++;
-          if (get.type(use.card, null, player) !== "equip") game.trySkillAudio("sst_pianzhuan_repeat_voice", player, true);
+          if (get.type(use.card, null, player) !== "equip")
+            game.trySkillAudio("sst_pianzhuan_repeat_voice", player, true);
         },
       },
       yin: {
@@ -115,8 +132,15 @@ export default {
         locked: true,
         mark: true,
         marktext: "阴",
-        intro: { content: "其他角色与你的距离+1；其他角色每回合使用有目标的第一张牌对你无效，直到你下次发动【翩转】。" },
-        mod: { globalTo(from, to, distance) { if (from !== to) return distance + 1; } },
+        intro: {
+          content:
+            "其他角色与你的距离+1；其他角色每回合使用有目标的第一张牌对你无效，直到你下次发动【翩转】。",
+        },
+        mod: {
+          globalTo(from, to, distance) {
+            if (from !== to) return distance + 1;
+          },
+        },
         ai: {
           effect: {
             target(card, source, target) {
@@ -129,8 +153,7 @@ export default {
         forced: true,
         popup: false,
         filter(event, player) {
-          return event.player !== player
-            && firstUse(event.player, event.getParent(), targetedUse);
+          return event.player !== player && firstUse(event.player, event.getParent(), targetedUse);
         },
         async content(event, trigger, player) {
           // excluded 属于 useCard，共享给每一次效果结算，不取消其他目标。
@@ -142,7 +165,15 @@ export default {
       },
     },
   },
-  sst_pianzhuan_convert_voice: { charlotte: true, audio: ["ext:原神/audio/nilou/skill/sst_pianzhuan_yang_voice.ogg", "ext:原神/audio/nilou/skill/sst_pianzhuan_yin_voice.ogg", "ext:原神/audio/nilou/skill/sst_pianzhuan_repeat_voice.ogg", "ext:原神/audio/nilou/skill/sst_pianzhuan_guard_voice.ogg"] },
+  sst_pianzhuan_convert_voice: {
+    charlotte: true,
+    audio: [
+      "ext:原神/audio/nilou/skill/sst_pianzhuan_yang_voice.ogg",
+      "ext:原神/audio/nilou/skill/sst_pianzhuan_yin_voice.ogg",
+      "ext:原神/audio/nilou/skill/sst_pianzhuan_repeat_voice.ogg",
+      "ext:原神/audio/nilou/skill/sst_pianzhuan_guard_voice.ogg",
+    ],
+  },
   sst_pianzhuan_yang_voice: { charlotte: true, audio: "ext:原神/audio/nilou/skill:true:ogg" },
   sst_pianzhuan_yin_voice: { charlotte: true, audio: "ext:原神/audio/nilou/skill:true:ogg" },
   sst_pianzhuan_repeat_voice: { charlotte: true, audio: "ext:原神/audio/nilou/skill:3:ogg" },
@@ -152,14 +183,17 @@ export default {
     trigger: { player: "phaseEnd" },
     direct: true,
     locked: false,
-    filter(event, player) { return player.countDiscardableCards(player, "he") > 0; },
+    filter(event, player) {
+      return player.countDiscardableCards(player, "he") > 0;
+    },
     async content(event, trigger, player) {
-      const result = await player.chooseToDiscard("he", 1)
+      const result = await player
+        .chooseToDiscard("he", 1)
         .set("prompt", "你可以弃置一张牌，发动【出尘】")
         .set("prompt2", false)
         .set("manualConfirm", true)
         .set("fanPairedConfirm", true)
-        .set("ai", card => chuchenDiscard(player, card))
+        .set("ai", (card) => chuchenDiscard(player, card))
         .forResult();
       if (!result.bool) return;
       if (!player.isIn()) return;

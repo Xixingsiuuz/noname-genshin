@@ -1,32 +1,32 @@
 const mirrorFacets = [
-  ['8% 28%, 30% 8%, 34% 33%', '#e2f8ffb5'],
-  ['38% 9%, 63% 24%, 40% 36%', '#91d7ff98'],
-  ['67% 15%, 91% 28%, 73% 46%', '#f2ecffa5'],
-  ['12% 39%, 33% 36%, 24% 63%', '#c8efff91'],
-  ['36% 40%, 61% 29%, 56% 57%', '#e8f7ff92'],
-  ['67% 45%, 91% 33%, 90% 58%', '#b9c7ff95'],
-  ['28% 64%, 53% 60%, 46% 81%', '#e2f8ffaf'],
-  ['57% 61%, 84% 64%, 64% 85%', '#d4bcff90'],
-  ['68% 86%, 92% 66%, 86% 91%', '#f2faff90'],
+  ["8% 28%, 30% 8%, 34% 33%", "#e2f8ffb5"],
+  ["38% 9%, 63% 24%, 40% 36%", "#91d7ff98"],
+  ["67% 15%, 91% 28%, 73% 46%", "#f2ecffa5"],
+  ["12% 39%, 33% 36%, 24% 63%", "#c8efff91"],
+  ["36% 40%, 61% 29%, 56% 57%", "#e8f7ff92"],
+  ["67% 45%, 91% 33%, 90% 58%", "#b9c7ff95"],
+  ["28% 64%, 53% 60%, 46% 81%", "#e2f8ffaf"],
+  ["57% 61%, 84% 64%, 64% 85%", "#d4bcff90"],
+  ["68% 86%, 92% 66%, 86% 91%", "#f2faff90"],
 ];
 
 export function applyCynoRarity(cardNode, rarity) {
-  if (rarity != null && !['gold', 'mirror', 'holo'].includes(rarity)) {
-    throw new RangeError('Unknown Cyno card rarity: ' + rarity);
+  if (rarity != null && !["gold", "mirror", "holo"].includes(rarity)) {
+    throw new RangeError("Unknown Cyno card rarity: " + rarity);
   }
-  cardNode.querySelector(':scope > .cyno-foil')?.remove();
+  cardNode.querySelector(":scope > .cyno-foil")?.remove();
   if (rarity == null) return;
 
-  const overlay = cardNode.ownerDocument.createElement('span');
-  overlay.className = 'cyno-foil cyno-foil--' + rarity;
-  overlay.setAttribute('aria-hidden', 'true');
-  if (rarity === 'mirror') {
+  const overlay = cardNode.ownerDocument.createElement("span");
+  overlay.className = "cyno-foil cyno-foil--" + rarity;
+  overlay.setAttribute("aria-hidden", "true");
+  if (rarity === "mirror") {
     mirrorFacets.forEach(([shape, glint], index) => {
-      const facet = cardNode.ownerDocument.createElement('span');
-      facet.className = 'cyno-foil__shard';
-      facet.style.setProperty('--shape', shape);
-      facet.style.setProperty('--glint', glint);
-      facet.style.setProperty('--delay', -(index * 0.47) + 's');
+      const facet = cardNode.ownerDocument.createElement("span");
+      facet.className = "cyno-foil__shard";
+      facet.style.setProperty("--shape", shape);
+      facet.style.setProperty("--glint", glint);
+      facet.style.setProperty("--delay", -(index * 0.47) + "s");
       overlay.append(facet);
     });
   }
@@ -104,7 +104,7 @@ const colorArtCards = new Set([
   "sst_zhenmoziyan",
   "sst_zhouyuleiqie",
   "sst_zhunwuweijian",
-  "sst_ziyan"
+  "sst_ziyan",
 ]);
 const rarityKey = "fanCynoRarity";
 const levels = ["normal", "gold", "mirror", "holo"];
@@ -126,8 +126,11 @@ function restore(card, rarity) {
   } else {
     card.style?.removeProperty("--fan-cyno-color-art");
   }
-  if (card[rarityKey] === rarity && (rarity === "normal" ||
-    card.querySelector(":scope > .cyno-foil--" + rarity))) return;
+  if (
+    card[rarityKey] === rarity &&
+    (rarity === "normal" || card.querySelector(":scope > .cyno-foil--" + rarity))
+  )
+    return;
   card[rarityKey] = rarity;
   applyCynoRarity(card, rarity === "normal" ? null : rarity);
 }
@@ -152,7 +155,8 @@ export function createCynoReward(game, source, ...args) {
 
 export function gainCynoPackCards(player, cards, animate, source) {
   for (const card of Array.isArray(cards) ? cards : [cards]) {
-    if (card[rarityKey] === undefined) restore(card, previewRarity() ?? inheritCynoRarity(rollCynoRarity(), source));
+    if (card[rarityKey] === undefined)
+      restore(card, previewRarity() ?? inheritCynoRarity(rollCynoRarity(), source));
   }
   return player.gain(cards, animate);
 }
@@ -198,17 +202,19 @@ export function installCynoRarity(get, lib, ui, game, getPreviewRarity) {
     const intro = nodeintro.call(this, node, ...args);
     const card = node?.link?.name ? node.link : node;
     const definition = lib.card[card?.name];
-    if (!definition?.fanDerivedCardPreview || !definition.type ||
-      !intro?.content) return intro;
+    if (!definition?.fanDerivedCardPreview || !definition.type || !intro?.content) return intro;
 
     const label = get.translation(definition.type) + "牌";
-    const typeLine = Array.from(intro.content.children).find(child =>
-      child.textContent.trim().startsWith(label) || child.textContent.trim().startsWith("特殊" + label));
+    const typeLine = Array.from(intro.content.children).find(
+      (child) =>
+        child.textContent.trim().startsWith(label) || child.textContent.trim().startsWith("特殊" + label),
+    );
     if (!typeLine || intro.content.querySelector(".fan-cyno-equip-preview")) return intro;
     const materials = card[card.cardSymbol]?.cards;
     if (definition.type === "equip" && intro.isNotCard) {
-      const materialsLabel = Array.from(intro.content.children).find(child =>
-        child.matches(".text.center") && child.textContent.trim() === "—— 对应实体牌 ——");
+      const materialsLabel = Array.from(intro.content.children).find(
+        (child) => child.matches(".text.center") && child.textContent.trim() === "—— 对应实体牌 ——",
+      );
       if (materialsLabel) {
         const materialsRow = materialsLabel.nextElementSibling;
         if (materialsRow?.classList.contains("buttons")) materialsRow.remove();

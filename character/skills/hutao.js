@@ -1,52 +1,73 @@
 import { lib, game, ui, get, _status } from "../../../../noname.js";
 
 const voicePath = "ext:原神/audio/hutao/skill:";
-const phaseOf = event => {
+const phaseOf = (event) => {
   const phase = event.getParent("phaseUse", true);
   return phase?.player === event.player ? phase : null;
 };
-const uses = (player, phase) => player.getHistory("custom", entry => entry.sst_qiyun_phase === phase && entry.sst_qiyun_used).length;
+const uses = (player, phase) =>
+  player.getHistory("custom", (entry) => entry.sst_qiyun_phase === phase && entry.sst_qiyun_used).length;
 // cards2 excludes judgment cards in 1.11.6; Wangsheng covers all discarded regional cards.
-const customerCount = event => Math.min(3, (event.cards || event.cards2 || []).filter(card => !card.destroyed).length);
+const customerCount = (event) =>
+  Math.min(3, (event.cards || event.cards2 || []).filter((card) => !card.destroyed).length);
 function matchingCards(player, use) {
-  const used = new Set(player.getHistory("useCard").map(event => get.name(event.card, player)));
+  const used = new Set(player.getHistory("useCard").map((event) => get.name(event.card, player)));
   // useCard history already includes this use. Save only facts at the specified useCard timing.
   used.add(get.name(use.card, player));
-  const type = get.type2(use.card, player), length = get.cardNameLength(use.card, player);
+  const type = get.type2(use.card, player),
+    length = get.cardNameLength(use.card, player);
   const available = [...ui.cardPile.childNodes, ...ui.discardPile.childNodes];
-  return available.filter(card => get.type2(card, player) === type
-    && get.cardNameLength(card, player) === length && !used.has(get.name(card, player)));
+  return available.filter(
+    (card) =>
+      get.type2(card, player) === type &&
+      get.cardNameLength(card, player) === length &&
+      !used.has(get.name(card, player)),
+  );
 }
 function voiceState(player) {
-  let state = player.getHistory("custom", entry => entry.sst_hutao_voice)[0];
-  if (!state) player.getHistory("custom").push(state = { sst_hutao_voice: true, customers: [] });
+  let state = player.getHistory("custom", (entry) => entry.sst_hutao_voice)[0];
+  if (!state) player.getHistory("custom").push((state = { sst_hutao_voice: true, customers: [] }));
   return state;
 }
-export function nextQiyunVoice(player, random = list => list.randomGet()) {
+export function nextQiyunVoice(player, random = (list) => list.randomGet()) {
   if (!player.storage.sst_qiyun_intro_played) {
     player.storage.sst_qiyun_intro_played = true;
     return "sst_qiyun_intro";
   }
-  return random(["sst_qiyun_sun", "sst_qiyun_morning", "sst_qiyun_name", "sst_qiyun_hilichurl", "sst_qiyun_ningguang"]);
+  return random([
+    "sst_qiyun_sun",
+    "sst_qiyun_morning",
+    "sst_qiyun_name",
+    "sst_qiyun_hilichurl",
+    "sst_qiyun_ningguang",
+  ]);
 }
 function playQiyun(player, id) {
-  game.broadcastAll((speaker, skill) => {
-    // Only this requested pool bypasses the native one-second identical-file guard.
-    // Native playback still handles volume, the voice switch and replay recording.
-    for (const file of get.Audio.skill({ skill, player: speaker }).fileList) {
-      _status.skillaudio.remove(file.replace(/^ext:/, "extension/"));
-    }
-    game.trySkillAudio(skill, speaker, true, true);
-  }, player, id);
+  game.broadcastAll(
+    (speaker, skill) => {
+      // Only this requested pool bypasses the native one-second identical-file guard.
+      // Native playback still handles volume, the voice switch and replay recording.
+      for (const file of get.Audio.skill({ skill, player: speaker }).fileList) {
+        _status.skillaudio.remove(file.replace(/^ext:/, "extension/"));
+      }
+      game.trySkillAudio(skill, speaker, true, true);
+    },
+    player,
+    id,
+  );
 }
 
 export default {
   sst_qiyun: {
-    audio: false, locked: false, forced: true,
+    audio: false,
+    locked: false,
+    forced: true,
     trigger: { player: "useCard" },
     filter(event, player) {
       const phase = phaseOf(event);
-      return !!phase && uses(player, phase) < player.getDamagedHp() && matchingCards(player, event).length > 0;
+      return (
+        !!phase && uses(player, phase) < player.getDamagedHp() && matchingCards(player, event).length > 0
+      );
     },
     async content(event, trigger, player) {
       const phase = phaseOf(trigger);
@@ -61,25 +82,33 @@ export default {
     },
     ai: {
       threaten: 1.5,
-      effect: { player(card, player) {
-        const phase = get.event().getParent("phaseUse", true);
-        if (!phase || phase.player !== player || uses(player, phase) >= player.getDamagedHp()) return;
-        const pool = matchingCards(player, { card });
-        if (!pool.length) return;
-        // Acquisition is mandatory: evaluate both helpful and harmful pools when choosing a card to use.
-        const mean = pool.reduce((sum, item) => sum + get.value(item, player), 0) / pool.length;
-        const pressure = player.needsToDiscard?.() > 0 ? 0.35 : 0;
-        return [1, Math.max(-1.5, Math.min(1.5, mean / 8 - pressure))];
-      } },
+      effect: {
+        player(card, player) {
+          const phase = get.event().getParent("phaseUse", true);
+          if (!phase || phase.player !== player || uses(player, phase) >= player.getDamagedHp()) return;
+          const pool = matchingCards(player, { card });
+          if (!pool.length) return;
+          // Acquisition is mandatory: evaluate both helpful and harmful pools when choosing a card to use.
+          const mean = pool.reduce((sum, item) => sum + get.value(item, player), 0) / pool.length;
+          const pressure = player.needsToDiscard?.() > 0 ? 0.35 : 0;
+          return [1, Math.max(-1.5, Math.min(1.5, mean / 8 - pressure))];
+        },
+      },
     },
   },
   sst_wangsheng: {
-    audio: false, locked: true, forced: true, silent: true, firstDo: true, priority: 1000,
+    audio: false,
+    locked: true,
+    forced: true,
+    silent: true,
+    firstDo: true,
+    priority: 1000,
     trigger: { global: ["discardBefore", "loseBefore"] },
     group: ["sst_wangsheng_voice"],
     filter(event) {
       if (event.sst_wangsheng) return false;
-      return event.name === "discard" ? !!event.cards?.length && (!event.position || event.position === ui.discardPile)
+      return event.name === "discard"
+        ? !!event.cards?.length && (!event.position || event.position === ui.discardPile)
         : event.type === "discard" && !!event.cards?.length && event.position === ui.discardPile;
     },
     async content(event, trigger) {
@@ -92,8 +121,12 @@ export default {
           // modedDiscard has its own successful-result payload; keep that contract.
           trigger.setContent(async (event, trigger, player) => {
             await lib.element.content.loseToDiscardpile(event, trigger, player);
-            event.result = { bool: event.cards.length > 0, cards: event.cards,
-              skills: event.skills, protected_cards: event.protected_cards };
+            event.result = {
+              bool: event.cards.length > 0,
+              cards: event.cards,
+              skills: event.skills,
+              protected_cards: event.protected_cards,
+            };
           });
         } else trigger.setContent("loseToDiscardpile");
       } else {
@@ -104,7 +137,10 @@ export default {
     },
     subSkill: {
       voice: {
-        locked: true, forced: true, silent: true, popup: false,
+        locked: true,
+        forced: true,
+        silent: true,
+        popup: false,
         trigger: { global: "loseAfter" },
         filter(event, player) {
           const replaced = event.sst_wangsheng || event.getParent()?.sst_wangsheng;
@@ -123,10 +159,17 @@ export default {
     },
   },
   sst_youdie: {
-    audio: false, locked: false, limited: true, skillAnimation: true, animationColor: "fire",
+    audio: false,
+    locked: false,
+    limited: true,
+    skillAnimation: true,
+    animationColor: "fire",
     trigger: { player: "dying" },
-    prompt: "你可以发动【幽蝶】，将体力回复至1点", prompt2: false,
-    filter(event, player) { return !player.storage.sst_youdie_used && player.hp < 1; },
+    prompt: "你可以发动【幽蝶】，将体力回复至1点",
+    prompt2: false,
+    filter(event, player) {
+      return !player.storage.sst_youdie_used && player.hp < 1;
+    },
     check: () => true,
     async content(event, trigger, player) {
       if (player.storage.sst_youdie_used || player.hp >= 1 || !player.isIn()) return;
@@ -137,20 +180,47 @@ export default {
       player.storage.sst_youdie_damage = true;
       player.addSkill("sst_youdie_damage");
     },
-    ai: { save: true, skillTagFilter(player) { return !player.storage.sst_youdie_used; } },
+    ai: {
+      save: true,
+      skillTagFilter(player) {
+        return !player.storage.sst_youdie_used;
+      },
+    },
   },
   sst_youdie_damage: {
-    audio: false, locked: false, forced: true, popup: false, sub: true, sourceSkill: "sst_youdie",
+    audio: false,
+    locked: false,
+    forced: true,
+    popup: false,
+    sub: true,
+    sourceSkill: "sst_youdie",
     trigger: { source: "damageBegin1" },
     filter(event, player) {
-      if (!player.storage.sst_youdie_damage || event.num <= 0 || !event.card || get.color(event.card, player) !== "red") return false;
+      if (
+        !player.storage.sst_youdie_damage ||
+        event.num <= 0 ||
+        !event.card ||
+        get.color(event.card, player) !== "red"
+      )
+        return false;
       const use = event.getParent("useCard", true);
       return use?.player === player && use.card === event.card;
     },
-    async content(event, trigger) { trigger.num++; },
+    async content(event, trigger) {
+      trigger.num++;
+    },
   },
-  ...Object.fromEntries(["intro", "sun", "morning", "name", "hilichurl", "ningguang"].map(id =>
-    [`sst_qiyun_${id}`, { audio: `ext:原神/audio/hutao/skill/sst_qiyun_${id}.${id === "hilichurl" ? "mp3" : "ogg"}`, charlotte: true }])),
-  ...Object.fromEntries([1, 2, 3].map(n => [`sst_wangsheng_customer${n}`, { audio: voicePath + "true:ogg", charlotte: true }])),
+  ...Object.fromEntries(
+    ["intro", "sun", "morning", "name", "hilichurl", "ningguang"].map((id) => [
+      `sst_qiyun_${id}`,
+      {
+        audio: `ext:原神/audio/hutao/skill/sst_qiyun_${id}.${id === "hilichurl" ? "mp3" : "ogg"}`,
+        charlotte: true,
+      },
+    ]),
+  ),
+  ...Object.fromEntries(
+    [1, 2, 3].map((n) => [`sst_wangsheng_customer${n}`, { audio: voicePath + "true:ogg", charlotte: true }]),
+  ),
   sst_youdie_burst: { audio: voicePath + "3:ogg", charlotte: true },
 };

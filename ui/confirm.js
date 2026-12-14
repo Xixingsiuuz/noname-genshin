@@ -8,17 +8,27 @@ export function installSelectionConfirm(ui, status, lib) {
   const original = ui.create.confirm;
   function confirm(...args) {
     const event = status?.event;
-    if(event?.sstKanpoId&&event.dialog?.buttons&&event.isMine?.()){
-      event.closeDialog=false;
-      (ui.sstKanpoPrivateDialogs||(ui.sstKanpoPrivateDialogs=new Map())).set(event.sstKanpoId,event.dialog);
+    if (event?.sstKanpoId && event.dialog?.buttons && event.isMine?.()) {
+      event.closeDialog = false;
+      (ui.sstKanpoPrivateDialogs || (ui.sstKanpoPrivateDialogs = new Map())).set(
+        event.sstKanpoId,
+        event.dialog,
+      );
     }
-    const soulChoice = event?.type === "chooseToUse_button"
-      && lib?.skill?.[event.getParent()?.buttoned]?.sst_cyno_open_choice;
-    const pairedSelection = (soulChoice || event?.fanPairedConfirm || lib?.skill?.[event?.skill]?.fanPairedConfirm || event?.skill === "muniu_skill_backup") && event.isMine?.()
-      && ["o", "c", "oc", "co"].includes(args[0]);
-    const clueSelection = (event?.sstKanpoQuestion || event?.sstLuxinHand) && event.isMine?.() && ["", "o"].includes(args[0]);
+    const soulChoice =
+      event?.type === "chooseToUse_button" && lib?.skill?.[event.getParent()?.buttoned]?.sst_cyno_open_choice;
+    const pairedSelection =
+      (soulChoice ||
+        event?.fanPairedConfirm ||
+        lib?.skill?.[event?.skill]?.fanPairedConfirm ||
+        event?.skill === "muniu_skill_backup") &&
+      event.isMine?.() &&
+      ["o", "c", "oc", "co"].includes(args[0]);
+    const clueSelection =
+      (event?.sstKanpoQuestion || event?.sstLuxinHand) && event.isMine?.() && ["", "o"].includes(args[0]);
     // 空字符串是原生关闭指令，回退/提交清理时不能把它改成确定按钮。
-    const backSelection = event?.fanBackToChoice && event.isMine?.() && ["o", "c", "oc", "co"].includes(args[0]);
+    const backSelection =
+      event?.fanBackToChoice && event.isMine?.() && ["o", "c", "oc", "co"].includes(args[0]);
     const disabled = (pairedSelection || clueSelection || backSelection) && !args[0].includes("o");
     if (pairedSelection) args[0] = "oc";
     if (clueSelection || backSelection) args[0] = "o";
@@ -26,7 +36,8 @@ export function installSelectionConfirm(ui, status, lib) {
     const control = ui.confirm;
     if (!control) return result;
     const buttons = Array.from(control.childNodes);
-    const paired = buttons.some(node => node.link === "ok") && buttons.some(node => node.link === "cancel");
+    const paired =
+      buttons.some((node) => node.link === "ok") && buttons.some((node) => node.link === "cancel");
     control.classList?.toggle("fan-paired-actions", !!pairedSelection && paired);
     for (const node of buttons) {
       const unavailable = node.link === "ok" && disabled;
@@ -90,9 +101,15 @@ export function installMuniuSelection(ui, status, lib) {
   function skill(id, ...args) {
     const event = status.event;
     const info = lib.skill.muniu_skill;
-    if (id === "muniu_skill" && !status.connectMode && event?.name === "chooseToUse"
-      && event.isMine?.() && event.muniu_skill?.length === 1
-      && info?.chooseButton?.backup && info.filter(event, event.player)) {
+    if (
+      id === "muniu_skill" &&
+      !status.connectMode &&
+      event?.name === "chooseToUse" &&
+      event.isMine?.() &&
+      event.muniu_skill?.length === 1 &&
+      info?.chooseButton?.backup &&
+      info.filter(event, event.player)
+    ) {
       const backup = info.chooseButton.backup(event.muniu_skill, event.player);
       lib.skill.muniu_skill_backup = {
         ...backup,
@@ -123,13 +140,20 @@ export function orderCharacterSkills(skills, player, lib) {
     if (seen.has(root)) return false;
     seen.add(root);
     const info = lib.skill?.[root];
-    const related = [info?.group, info?.derivation].flat().filter(value => typeof value === "string");
-    return related.some(child => owns(child, id, seen))
-      || (lib.skill?.[id]?.sourceSkill && owns(root, lib.skill[id].sourceSkill, seen));
+    const related = [info?.group, info?.derivation].flat().filter((value) => typeof value === "string");
+    return (
+      related.some((child) => owns(child, id, seen)) ||
+      (lib.skill?.[id]?.sourceSkill && owns(root, lib.skill[id].sourceSkill, seen))
+    );
   };
-  const rank = id => { const index = roots.findIndex(root => owns(root, id)); return index < 0 ? roots.length : index; };
-  return skills.map((id, index) => ({ id, index, rank: rank(id) }))
-    .sort((a, b) => a.rank - b.rank || a.index - b.index).map(item => item.id);
+  const rank = (id) => {
+    const index = roots.findIndex((root) => owns(root, id));
+    return index < 0 ? roots.length : index;
+  };
+  return skills
+    .map((id, index) => ({ id, index, rank: rank(id) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map((item) => item.id);
 }
 
 export function installSkillButtons(ui, status, lib) {
@@ -187,12 +211,16 @@ export function installSkillButtons(ui, status, lib) {
       if (!ui.control) return;
       const current = new Set();
       const controls = new Set([
-        ...["skills", "skills2", "skills3"].map(name => ui[name]),
+        ...["skills", "skills2", "skills3"].map((name) => ui[name]),
         ...Array.from(ui.control?.childNodes || []),
       ]);
       for (const control of controls) {
         const actions = control?.classList.contains("fan-paired-actions");
-        if ((!actions && !control?.classList.contains("fan-skill-buttons")) || control.style.display === "none") continue;
+        if (
+          (!actions && !control?.classList.contains("fan-skill-buttons")) ||
+          control.style.display === "none"
+        )
+          continue;
         if (control.classList.contains("removing")) continue;
         const buttons = Array.from(control.childNodes);
         for (const button of buttons) {
@@ -202,8 +230,10 @@ export function installSkillButtons(ui, status, lib) {
           current.add(button);
           if (!observed.has(button)) observer?.observe(button);
         }
-        const width = buttons.reduce((sum, node) => sum + node.offsetWidth, 0)
-          + (actions ? 0 : Math.max(0, buttons.length - 1) * 16) + 32;
+        const width =
+          buttons.reduce((sum, node) => sum + node.offsetWidth, 0) +
+          (actions ? 0 : Math.max(0, buttons.length - 1) * 16) +
+          32;
         // 原生 updatec 另加8px内边距；末尾32px是实际占位的组间留白。
         control.style.width = `${width}px`;
       }
@@ -216,33 +246,54 @@ export function installSkillButtons(ui, status, lib) {
     ui.updatec = update;
     document.fonts?.addEventListener("loadingdone", relayout);
   }
-  if (lib?.hooks?.checkEnd && !lib.hooks.checkEnd.some(hook => hook.fanXuanhuoButton)) {
-    const hook = event => {
-      if (event?.name !== "chooseToUse" || event.type !== "phase" || event.skill || !event.isMine?.()
-        || !event.player?.hasSkill?.("sst_xuanhuo") || ui.selected?.cards?.length || ui.selected?.targets?.length) return;
+  if (lib?.hooks?.checkEnd && !lib.hooks.checkEnd.some((hook) => hook.fanXuanhuoButton)) {
+    const hook = (event) => {
+      if (
+        event?.name !== "chooseToUse" ||
+        event.type !== "phase" ||
+        event.skill ||
+        !event.isMine?.() ||
+        !event.player?.hasSkill?.("sst_xuanhuo") ||
+        ui.selected?.cards?.length ||
+        ui.selected?.targets?.length
+      )
+        return;
       // Native check skips create.skills when every active skill is unavailable.
       if (!ui.skills || ui.skills.style.display === "none") ui.create.skills([]);
     };
-    hook.fanXuanhuoButton = true; lib.hooks.checkEnd.push(hook);
+    hook.fanXuanhuoButton = true;
+    lib.hooks.checkEnd.push(hook);
   }
   if (ui.click?.skill && !ui.click.skill.fanXuanhuoGate) {
     const originalClick = ui.click.skill;
-    const click = function(id, ...args) {
+    const click = function (id, ...args) {
       const event = status?.event;
-      if (id === "sst_xuanhuo_fire" && (!event?.player || !lib.skill.sst_xuanhuo_fire.filter(event, event.player))) return;
+      if (
+        id === "sst_xuanhuo_fire" &&
+        (!event?.player || !lib.skill.sst_xuanhuo_fire.filter(event, event.player))
+      )
+        return;
       return originalClick.call(this, id, ...args);
     };
-    click.fanXuanhuoGate = true; ui.click.skill = click;
+    click.fanXuanhuoGate = true;
+    ui.click.skill = click;
   }
   for (const name of ["skills", "skills2", "skills3"]) {
     const original = ui.create[name];
     if (!original || original.fanSkillButtons) continue;
     function create(...args) {
       // Keep the charge-gated option visible without making it a legal action.
-      const event = status?.event, player = event?.player;
-      if (name === "skills" && Array.isArray(args[0]) && event?.name === "chooseToUse"
-        && event.type === "phase" && player?.hasSkill?.("sst_xuanhuo")
-        && !args[0].includes("sst_xuanhuo_fire")) args[0] = [...args[0], "sst_xuanhuo_fire"];
+      const event = status?.event,
+        player = event?.player;
+      if (
+        name === "skills" &&
+        Array.isArray(args[0]) &&
+        event?.name === "chooseToUse" &&
+        event.type === "phase" &&
+        player?.hasSkill?.("sst_xuanhuo") &&
+        !args[0].includes("sst_xuanhuo_fire")
+      )
+        args[0] = [...args[0], "sst_xuanhuo_fire"];
       args[0] = orderCharacterSkills(args[0], status?.event?.player, lib);
       const result = original.apply(this, args);
       const control = ui[name];
@@ -250,8 +301,9 @@ export function installSkillButtons(ui, status, lib) {
         // 原生缓存仅比较成员，不比较顺序；保留节点与回调，修正缓存命中后的排列。
         if (Array.isArray(args[0]) && control.appendChild) {
           const nodes = Array.from(control.childNodes);
-          const ordered = args[0].map(id => nodes.find(node => node.link === id)).filter(Boolean);
-          if (ordered.some((node, index) => node !== nodes[index])) for (const node of ordered) control.appendChild(node);
+          const ordered = args[0].map((id) => nodes.find((node) => node.link === id)).filter(Boolean);
+          if (ordered.some((node, index) => node !== nodes[index]))
+            for (const node of ordered) control.appendChild(node);
           if (control.skills) control.skills = args[0].slice();
         }
         for (const node of Array.from(control.childNodes)) {
@@ -277,8 +329,8 @@ export function installSkillButtons(ui, status, lib) {
 // 夏祭沿用原生小型数量控件；不足的数量保留显示并禁用。
 export function installXiajiControls(ui, status) {
   if (!ui.create.control || !ui.click?.control || ui.create.control.fanXiajiControls) return;
-  const isChoice = () => status?.event?.name === "chooseControl"
-    && status.event.sst_xiaji_count_choice === true;
+  const isChoice = () =>
+    status?.event?.name === "chooseControl" && status.event.sst_xiaji_count_choice === true;
   const originalControl = ui.create.control;
   const originalClick = ui.click.control;
   function update(control) {

@@ -3,19 +3,23 @@ import { game, get, lib, ui } from "../../../../noname.js";
 const unfinished = "sst_weijing_cards";
 const audio = "ext:原神/audio/durin/skill:3:ogg";
 const silent = ["tao", "wuzhong", "taoyuan", "wugu"];
-const ordering = card => get.position(card, true) === "o";
+const ordering = (card) => get.position(card, true) === "o";
 
-const matching = (use, player) => player.getExpansions(unfinished)
-  .filter(card => get.color(card, false) === get.color(use.card));
+const matching = (use, player) =>
+  player.getExpansions(unfinished).filter((card) => get.color(card, false) === get.color(use.card));
 
 function extraTarget(use, player, target) {
   const { card, targets } = use;
   const info = get.info(card);
   if (!target.isIn() || targets.includes(target) || info.allowMultiple === false) return false;
-  if (!lib.filter.targetEnabled(card, player, target) || !lib.filter.targetInRange(card, player, target)) return false;
+  if (!lib.filter.targetEnabled(card, player, target) || !lib.filter.targetInRange(card, player, target))
+    return false;
   // The native use-card pipeline supplies the corresponding target after the primary target is added.
-  return !info.singleCard || !info.filterAddedTarget ||
-    game.hasPlayer(other => other.isIn() && info.filterAddedTarget(card, player, other, target));
+  return (
+    !info.singleCard ||
+    !info.filterAddedTarget ||
+    game.hasPlayer((other) => other.isIn() && info.filterAddedTarget(card, player, other, target))
+  );
 }
 
 export default {
@@ -25,8 +29,11 @@ export default {
     direct: true,
     group: unfinished,
     async content(event, trigger, player) {
-      const confirm = await player.chooseBool("未竟：亮出牌堆顶两张牌，获得一张，将另一张置于武将牌上")
-        .set("prompt2", false).set("choice", true).forResult();
+      const confirm = await player
+        .chooseBool("未竟：亮出牌堆顶两张牌，获得一张，将另一张置于武将牌上")
+        .set("prompt2", false)
+        .set("choice", true)
+        .forResult();
       if (!confirm.bool || !player.isIn()) return;
       player.logSkill("sst_weijing");
       const cards = get.cards(2);
@@ -49,13 +56,27 @@ export default {
             });
           }
         }
-        const next = player.chooseButton([prompt, available], true)
+        const next = player
+          .chooseButton([prompt, available], true)
           .set("manualConfirm", true)
-          .set("filterButton", button => get.position(button.link, true) === "o")
-          .set("ai", button => get.value(button.link, player) +
-            available.filter(card => card !== button.link).reduce((sum, card) =>
-              sum + 2 / (1 + player.getExpansions(unfinished).filter(stored =>
-                get.color(stored, false) === get.color(card, false)).length), 0));
+          .set("filterButton", (button) => get.position(button.link, true) === "o")
+          .set(
+            "ai",
+            (button) =>
+              get.value(button.link, player) +
+              available
+                .filter((card) => card !== button.link)
+                .reduce(
+                  (sum, card) =>
+                    sum +
+                    2 /
+                      (1 +
+                        player
+                          .getExpansions(unfinished)
+                          .filter((stored) => get.color(stored, false) === get.color(card, false)).length),
+                  0,
+                ),
+          );
         if (dialog) {
           next.set("createDialog", null).set("dialog", reveal.videoId);
         }
@@ -66,14 +87,15 @@ export default {
       }
       if (!player.isIn() || !available.includes(chosen) || !ordering(chosen)) return;
       await player.gain(chosen, "gain2");
-      const rest = available.filter(card => card !== chosen && ordering(card));
+      const rest = available.filter((card) => card !== chosen && ordering(card));
       if (rest.length && player.isIn()) {
         await player.addToExpansion({ cards: rest, source: player, animate: "gain2", gaintag: [unfinished] });
       }
     },
   },
   sst_weijing_cards: {
-    charlotte: true, marktext: "未",
+    charlotte: true,
+    marktext: "未",
     intro: { name: "未竟", content: "expansion", markcount: "expansion" },
     onremove(player) {
       const cards = player.getExpansions(unfinished);
@@ -86,34 +108,46 @@ export default {
     audio: false,
     trigger: { player: "useCard2" },
     filter(use, player) {
-      return use.targets?.length > 0 && ["basic", "trick"].includes(get.type(use.card))
-        && matching(use, player).length > 0;
+      return (
+        use.targets?.length > 0 &&
+        ["basic", "trick"].includes(get.type(use.card)) &&
+        matching(use, player).length > 0
+      );
     },
     async content(event, trigger, player) {
       const cards = matching(trigger, player);
       if (!cards.length) return;
-      const resultCard = await player.chooseButton(["混沌：移去一张同色牌", cards], true)
-        .set("manualConfirm", true).set("ai", button => 8 - get.value(button.link, player)).forResult();
+      const resultCard = await player
+        .chooseButton(["混沌：移去一张同色牌", cards], true)
+        .set("manualConfirm", true)
+        .set("ai", (button) => 8 - get.value(button.link, player))
+        .forResult();
       const chosen = resultCard.links?.[0];
       if (!matching(trigger, player).includes(chosen)) return;
       await player.loseToDiscardpile(chosen);
       if (!silent.includes(trigger.card.name)) game.trySkillAudio("sst_hundun_voice", player, true);
       if (!player.isIn()) return;
-      if (!game.hasPlayer(target => extraTarget(trigger, player, target))) {
+      if (!game.hasPlayer((target) => extraTarget(trigger, player, target))) {
         trigger.effectCount++;
         return;
       }
-      const result = await player.chooseTarget("混沌：选择额外目标", true,
-        (card, owner, target) => extraTarget(trigger, owner, target))
+      const result = await player
+        .chooseTarget("混沌：选择额外目标", true, (card, owner, target) =>
+          extraTarget(trigger, owner, target),
+        )
         .set("manualConfirm", true)
-        .set("ai", target => get.effect(target, trigger.card, player, player)).forResult();
+        .set("ai", (target) => get.effect(target, trigger.card, player, player))
+        .forResult();
       const target = result.targets?.[0];
       if (target && extraTarget(trigger, player, target)) trigger.targets.push(target);
     },
   },
   sst_hundun_voice: { audio },
   sst_zixu: {
-    audio: false, enable: "phaseUse", usable: 1,sst_ceshi_auto: true,
+    audio: false,
+    enable: "phaseUse",
+    usable: 1,
+    sst_ceshi_auto: true,
     filter(event, player) {
       return player.getExpansions(unfinished).length > 0 || player.countCards("he") > 0;
     },
@@ -124,11 +158,14 @@ export default {
           `<div class="text" style="width:fit-content;margin:0 auto;text-align:left;">
             选项一，获得武将牌上的一张牌；<br>
             选项二，将一张手牌或装备牌置于武将牌上。
-          </div>`
+          </div>`,
         );
-        const allowed = label => label === "选项一"
-          ? player.getExpansions(unfinished).length > 0
-          : label === "选项二" ? player.countCards("he") > 0 : true;
+        const allowed = (label) =>
+          label === "选项一"
+            ? player.getExpansions(unfinished).length > 0
+            : label === "选项二"
+              ? player.countCards("he") > 0
+              : true;
         const refresh = () => {
           for (const node of ui.control.querySelectorAll("[data-zixu-option], .control > div")) {
             if (!["选项一", "选项二"].includes(node.link)) continue;
@@ -140,7 +177,7 @@ export default {
             node.setAttribute("aria-disabled", String(disabled));
           }
         };
-        const guard = event => {
+        const guard = (event) => {
           const node = event.target.closest?.("[data-zixu-option]");
           if (node && !allowed(node.link)) {
             event.preventDefault();
@@ -165,9 +202,15 @@ export default {
         }
         return dialog;
       },
-      chooseControl() { return ["选项一", "选项二", "cancel2"]; },
+      chooseControl() {
+        return ["选项一", "选项二", "cancel2"];
+      },
       check(event, player) {
-        return player.getExpansions(unfinished).length ? "选项一" : player.countCards("he") ? "选项二" : "cancel2";
+        return player.getExpansions(unfinished).length
+          ? "选项一"
+          : player.countCards("he")
+            ? "选项二"
+            : "cancel2";
       },
       backup(result) {
         const gain = result.control === "选项一";
@@ -209,30 +252,24 @@ export default {
                 return;
               }
 
-              const result = await player.chooseButton(
-                ["自叙：获得一张“未竟”", cards],
-                1
-              )
+              const result = await player
+                .chooseButton(["自叙：获得一张“未竟”", cards], 1)
                 .set("manualConfirm", true)
                 .set("fanPairedConfirm", true)
-                .set("filterButton", button =>
-                  player.getExpansions(unfinished).includes(button.link)
-                )
-                .set("ai", button => get.value(button.link, player))
+                .set("filterButton", (button) => player.getExpansions(unfinished).includes(button.link))
+                .set("ai", (button) => get.value(button.link, player))
                 .forResult();
 
               card = result.links?.[0];
 
-              if (!result.bool || !player.isIn() ||
-                  !player.getExpansions(unfinished).includes(card)) {
+              if (!result.bool || !player.isIn() || !player.getExpansions(unfinished).includes(card)) {
                 refund();
                 return;
               }
             } else {
               card = event.cards?.[0];
 
-              if (!player.isIn() ||
-                  !player.getCards("he").includes(card)) {
+              if (!player.isIn() || !player.getCards("he").includes(card)) {
                 refund();
                 return;
               }
@@ -247,7 +284,7 @@ export default {
                 cards: [card],
                 source: player,
                 animate: "give",
-                gaintag: [unfinished]
+                gaintag: [unfinished],
               });
             }
           },
@@ -257,10 +294,22 @@ export default {
         return result.control === "选项一" ? "自叙：选择获得的一张“未竟”" : "自叙：选择放置的一张牌";
       },
     },
-    ai: { order: 7, result: { player(player) {
-      return player.getExpansions(unfinished).length ? 1 : Math.max(0,
-        ...player.getCards("he").map(card => (6 - get.value(card, player)) / 3));
-    } } },
+    ai: {
+      order: 7,
+      result: {
+        player(player) {
+          return player.getExpansions(unfinished).length
+            ? 1
+            : Math.max(0, ...player.getCards("he").map((card) => (6 - get.value(card, player)) / 3));
+        },
+      },
+    },
   },
-  sst_zixu_voice: { audio: ["ext:原神/audio/durin/skill/sst_zixu1.ogg", "ext:原神/audio/durin/skill/sst_zixu2.ogg", "ext:原神/audio/durin/skill/sst_zixu3.ogg"] },
+  sst_zixu_voice: {
+    audio: [
+      "ext:原神/audio/durin/skill/sst_zixu1.ogg",
+      "ext:原神/audio/durin/skill/sst_zixu2.ogg",
+      "ext:原神/audio/durin/skill/sst_zixu3.ogg",
+    ],
+  },
 };

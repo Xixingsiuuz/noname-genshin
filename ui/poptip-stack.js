@@ -32,7 +32,7 @@ export function installPoptipStack(lib, game, get, status) {
         const layer = parent.nextElementSibling;
         if (layer?.classList.contains("poplayer")) stack.push({ dialog: parent, layer, root: true });
       }
-      const existing = stack.find(entry => entry.marker === marker);
+      const existing = stack.find((entry) => entry.marker === marker);
       if (existing) return;
       const dialog = get.poptipIntro(marker.dialog, marker.getAttribute("poptip"), event);
       const layer = status.poptip[1];
@@ -50,7 +50,11 @@ export function installPoptipStack(lib, game, get, status) {
   document.addEventListener("click", handleClick, true);
   document.addEventListener("touchstart", handleClick, true);
   document.addEventListener("touchend", handleClick, true);
-  document.addEventListener("mouseleave", event => {
-    if (stack.some(({ dialog }) => dialog === event.target)) event.stopImmediatePropagation();
-  }, true);
+  document.addEventListener(
+    "mouseleave",
+    (event) => {
+      if (stack.some(({ dialog }) => dialog === event.target)) event.stopImmediatePropagation();
+    },
+    true,
+  );
 }

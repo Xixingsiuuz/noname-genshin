@@ -12,7 +12,7 @@ export function sampleHeroes(random = Math.random) {
     if (!Number.isFinite(n) || n < 0 || n >= 1) throw new RangeError("随机数须在[0,1)内");
     return n;
   };
-  const count = roll() < .5 ? 2 : 3;
+  const count = roll() < 0.5 ? 2 : 3;
   const result = [];
   for (let i = 0; i < count; i++) result.push({ source: "pile", kind: roll() < 2 / 3 ? "sha" : "equip" });
   for (let i = count; i < 5; i++) {

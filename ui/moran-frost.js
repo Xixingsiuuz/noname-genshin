@@ -1,9 +1,6 @@
 // 跟随原生逐牌标签更新；不改变卡牌选择、布局或技能结算。
 export function installMoranFrost(lib) {
-  if (
-    typeof document === "undefined" ||
-    lib.element.card.addGaintag.fanMoranFrost
-  ) {
+  if (typeof document === "undefined" || lib.element.card.addGaintag.fanMoranFrost) {
     return;
   }
 
@@ -108,13 +105,10 @@ export function installMoranFrost(lib) {
         typeof overlay.animate === "function" &&
         !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches
       ) {
-        const appearance = overlay.animate(
-          [{ opacity: 0 }, { opacity: 1 }],
-          {
-            duration: 1000,
-            easing: "ease-out",
-          }
-        );
+        const appearance = overlay.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: 1000,
+          easing: "ease-out",
+        });
         appearance.onfinish = () => appearance.cancel();
       }
     } else if (!active) {

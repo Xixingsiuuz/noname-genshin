@@ -8,22 +8,42 @@ function crystalCards(event, player) {
     if (ordering?.name !== "orderingDiscard") return [];
     const compare = ordering.relatedEvent || ordering.getParent();
     if (!compare?.name?.startsWith("chooseToCompare")) return [];
-    cards = compare.lose_list?.find(entry => entry[0] === player)?.[1] || [];
-    cards = cards.filter(card => event.cards.includes(card));
+    cards = compare.lose_list?.find((entry) => entry[0] === player)?.[1] || [];
+    cards = cards.filter((card) => event.cards.includes(card));
   } else {
     // 批量弃置只在 loseAsyncAfter 处理，跳过其内部单人失牌事件。
     if (event.getlx === false) return [];
     if (event.type !== "discard") return [];
     cards = event.getl?.(player)?.cards2 || (event.player === player ? event.cards : []) || [];
   }
-  return cards.filter(card => get.position(card, true) === "d");
+  return cards.filter((card) => get.position(card, true) === "d");
 }
 
 export default {
-  sst_cijue_start: { audio: ["ext:原神/audio/navia/skill/sst_cijue_start1.mp3", "ext:原神/audio/navia/skill/sst_cijue_start2.mp3", "ext:原神/audio/navia/skill/sst_cijue_start3.mp3", "ext:原神/audio/navia/skill/sst_cijue_start4.ogg", "ext:原神/audio/navia/skill/sst_cijue_start5.ogg"] },
+  sst_cijue_start: {
+    audio: [
+      "ext:原神/audio/navia/skill/sst_cijue_start1.mp3",
+      "ext:原神/audio/navia/skill/sst_cijue_start2.mp3",
+      "ext:原神/audio/navia/skill/sst_cijue_start3.mp3",
+      "ext:原神/audio/navia/skill/sst_cijue_start4.ogg",
+      "ext:原神/audio/navia/skill/sst_cijue_start5.ogg",
+    ],
+  },
   sst_cijue_win: { audio: "ext:原神/audio/navia/skill:2" },
-  sst_xianjing_damage: { audio: ["ext:原神/audio/navia/skill/sst_xianjing_damage1.ogg", "ext:原神/audio/navia/skill/sst_xianjing_damage2.ogg", "ext:原神/audio/navia/skill/sst_xianjing_damage3.ogg"] },
-  sst_xianjing_other: { audio: ["ext:原神/audio/navia/skill/sst_xianjing_other1.ogg", "ext:原神/audio/navia/skill/sst_xianjing_other2.ogg", "ext:原神/audio/navia/skill/sst_xianjing_other3.ogg"] },
+  sst_xianjing_damage: {
+    audio: [
+      "ext:原神/audio/navia/skill/sst_xianjing_damage1.ogg",
+      "ext:原神/audio/navia/skill/sst_xianjing_damage2.ogg",
+      "ext:原神/audio/navia/skill/sst_xianjing_damage3.ogg",
+    ],
+  },
+  sst_xianjing_other: {
+    audio: [
+      "ext:原神/audio/navia/skill/sst_xianjing_other1.ogg",
+      "ext:原神/audio/navia/skill/sst_xianjing_other2.ogg",
+      "ext:原神/audio/navia/skill/sst_xianjing_other3.ogg",
+    ],
+  },
   sst_cijue: {
     audio: false,
     trigger: { global: "damageBegin4" },
@@ -44,8 +64,15 @@ export default {
       // 原生编译器每步结束调用 handler；获胜结果确定即播，不等拼点弃牌的霰晶结算。
       compare.pushHandler("onChooseToCompare", (current, { state }) => {
         const result = current.result;
-        if (state !== "end" || winVoiced || !result?.bool || result.cancelled
-          || typeof result.num1 !== "number" || typeof result.num2 !== "number") return;
+        if (
+          state !== "end" ||
+          winVoiced ||
+          !result?.bool ||
+          result.cancelled ||
+          typeof result.num1 !== "number" ||
+          typeof result.num2 !== "number"
+        )
+          return;
         winVoiced = true;
         game.trySkillAudio("sst_cijue_win", player, true);
       });
@@ -80,16 +107,19 @@ export default {
     trigger: { player: "loseAfter", global: ["loseAsyncAfter", "cardsDiscardAfter"] },
     direct: true,
     filter(event, player) {
-      return crystalCards(event, player).some(card => player.hasUseTarget(card));
+      return crystalCards(event, player).some((card) => player.hasUseTarget(card));
     },
     async content(event, trigger, player) {
       const cards = crystalCards(trigger, player);
       // 与闻授一致：触发后直接展示牌，不经过技能按钮或发动确认。
-      const result = await player.chooseCardButton("霰晶：你可以使用其中的一张牌", cards)
+      const result = await player
+        .chooseCardButton("霰晶：你可以使用其中的一张牌", cards)
         .set("prompt2", false)
-        .set("filterButton", button => get.position(button.link, true) === "d"
-          && player.hasUseTarget(button.link))
-        .set("ai", button => player.getUseValue(button.link))
+        .set(
+          "filterButton",
+          (button) => get.position(button.link, true) === "d" && player.hasUseTarget(button.link),
+        )
+        .set("ai", (button) => player.getUseValue(button.link))
         .forResult();
       if (!result.bool || !result.links?.length) return;
       const card = result.links[0];
@@ -97,8 +127,10 @@ export default {
       const info = get.info(card);
       const range = lib.filter.selectTarget(card, player);
       // 无须手选目标的牌选中后直接使用，避免再次询问“是否使用”。
-      const automatic = !info.complexTarget && !info.complexSelect
-        && (info.notarget || range?.[1] === -1 || (range?.[0] === 0 && range?.[1] === 0));
+      const automatic =
+        !info.complexTarget &&
+        !info.complexSelect &&
+        (info.notarget || range?.[1] === -1 || (range?.[0] === 0 && range?.[1] === 0));
       let voiced = false;
       await player.chooseUseTarget({
         card,
@@ -110,7 +142,11 @@ export default {
         oncard(usedCard, user) {
           if (voiced) return;
           voiced = true;
-          game.trySkillAudio(get.tag(usedCard, "damage") ? "sst_xianjing_damage" : "sst_xianjing_other", user, true);
+          game.trySkillAudio(
+            get.tag(usedCard, "damage") ? "sst_xianjing_damage" : "sst_xianjing_other",
+            user,
+            true,
+          );
         },
         prompt: "霰晶：选择" + get.translation(card) + "的目标",
         prompt2: false,

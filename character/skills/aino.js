@@ -1,26 +1,29 @@
 import { game, get, lib, ui, _status } from "../../../../noname.js";
 import { duck, duckOf, canReceiveDuck } from "../../card/aino.js";
 
-const fieldDuck = () => game.findPlayer(player => duckOf(player));
+const fieldDuck = () => game.findPlayer((player) => duckOf(player));
 const cost = (player, target) => Math.max(1, get.distance(player, target));
 const canPay = (card, player) => lib.filter.cardDiscardable(card, player, "sst_chongya");
 
-const inDiscardPile = card => !card._selfDestroyed && get.position(card, true) === "d";
+const inDiscardPile = (card) => !card._selfDestroyed && get.position(card, true) === "d";
 
-const payableCards = player => player.getCards("he", card => card.name !== duck && canPay(card, player));
+const payableCards = (player) => player.getCards("he", (card) => card.name !== duck && canPay(card, player));
 
 function moveValue(player, target) {
   const attitude = get.attitude(player, target);
   const next = target.getNext();
-  const nextAttitude = next !== player && canReceiveDuck(next, { name: duck }) ? get.attitude(player, next) : 0;
+  const nextAttitude =
+    next !== player && canReceiveDuck(next, { name: duck }) ? get.attitude(player, next) : 0;
   const harm = 2 + target.countCards("e") + (target.hp + (target.hujia || 0) <= 2 ? 1 : 0);
-  return -attitude * harm / 3 - nextAttitude / 6;
+  return (-attitude * harm) / 3 - nextAttitude / 6;
 }
 
 function preferredCost(player) {
   const holder = fieldDuck();
   if (!holder) return 0;
-  const cards = payableCards(player).map(card => Math.max(0.2, get.value(card, player) / 3)).sort((a, b) => a - b);
+  const cards = payableCards(player)
+    .map((card) => Math.max(0.2, get.value(card, player) / 3))
+    .sort((a, b) => a - b);
   let best = 0;
   let count = 0;
   for (const target of game.filterPlayer()) {
@@ -42,7 +45,8 @@ function roundDiscardedEquips(player) {
   for (const move of game.getGlobalHistory("cardMove")) {
     if (move.name !== "cardsDiscard" && move.position !== ui.discardPile) continue;
     for (const card of move.cards || move.cards2 || []) {
-      if (inDiscardPile(card) && get.type(card, null, false) === "equip" && player.hasUseTarget(card)) cards.add(card);
+      if (inDiscardPile(card) && get.type(card, null, false) === "equip" && player.hasUseTarget(card))
+        cards.add(card);
     }
   }
   return [...cards];
@@ -58,13 +62,17 @@ export default {
     async content(event, trigger, player) {
       const cards = roundDiscardedEquips(player);
       if (!cards.length) return;
-      const choice = await player.chooseButton(["妙械：使用任意张装备牌", [cards, "card"]], [1, Infinity])
-        .set("manualConfirm", true).set("fanPairedConfirm", true)
-        .set("filterButton", button => inDiscardPile(button.link) && player.hasUseTarget(button.link))
-        .set("ai", button => {
-          if (ui.selected.buttons.some(other => get.subtype(other.link) === get.subtype(button.link))) return 0;
+      const choice = await player
+        .chooseButton(["妙械：使用任意张装备牌", [cards, "card"]], [1, Infinity])
+        .set("manualConfirm", true)
+        .set("fanPairedConfirm", true)
+        .set("filterButton", (button) => inDiscardPile(button.link) && player.hasUseTarget(button.link))
+        .set("ai", (button) => {
+          if (ui.selected.buttons.some((other) => get.subtype(other.link) === get.subtype(button.link)))
+            return 0;
           return player.getUseValue(button.link);
-        }).forResult();
+        })
+        .forResult();
       if (!choice.bool || !choice.links?.length) return;
       player.logSkill("sst_miaoxie");
       // Native chooseButton preserves click order; never sort this queue by subtype or seat.
@@ -81,9 +89,14 @@ export default {
     locked: true,
     trigger: { player: "phaseZhunbeiBegin" },
     forced: true,
-    filter: (event, player) => !fieldDuck() && canReceiveDuck(player, { name: duck }, true) && player.hasUseTarget({ name: duck }),
+    filter: (event, player) =>
+      !fieldDuck() && canReceiveDuck(player, { name: duck }, true) && player.hasUseTarget({ name: duck }),
     async content(event, trigger, player) {
-      if (!fieldDuck() && canReceiveDuck(player, { name: duck }, true) && player.hasUseTarget({ name: duck })) {
+      if (
+        !fieldDuck() &&
+        canReceiveDuck(player, { name: duck }, true) &&
+        player.hasUseTarget({ name: duck })
+      ) {
         const card = game.createCard(duck, "spade", 5);
         card.sst_duck_creatingUse = true;
         try {
@@ -127,23 +140,42 @@ export default {
         selectTarget: [0, 1],
         filter(event, player) {
           const holder = fieldDuck();
-          return holder && game.hasPlayer(target => target !== player && target !== holder
-            && canReceiveDuck(target, duckOf(holder)) && payableCards(player).length >= cost(player, target));
+          return (
+            holder &&
+            game.hasPlayer(
+              (target) =>
+                target !== player &&
+                target !== holder &&
+                canReceiveDuck(target, duckOf(holder)) &&
+                payableCards(player).length >= cost(player, target),
+            )
+          );
         },
         filterCard(card, player) {
           const target = ui.selected.targets[0];
-          return (!(_status.event.isMine?.()) || !!target) && card.name !== duck && canPay(card, player)
-            && (!target || ui.selected.cards.length < cost(player, target));
+          return (
+            (!_status.event.isMine?.() || !!target) &&
+            card.name !== duck &&
+            canPay(card, player) &&
+            (!target || ui.selected.cards.length < cost(player, target))
+          );
         },
         filterTarget(card, player, target) {
           const holder = fieldDuck();
-          return holder && target !== player && target !== holder && canReceiveDuck(target, duckOf(holder))
-            && ui.selected.cards.length <= cost(player, target)
-            && payableCards(player).length >= cost(player, target);
+          return (
+            holder &&
+            target !== player &&
+            target !== holder &&
+            canReceiveDuck(target, duckOf(holder)) &&
+            ui.selected.cards.length <= cost(player, target) &&
+            payableCards(player).length >= cost(player, target)
+          );
         },
         filterOk() {
-          return ui.selected.targets.length === 1
-            && ui.selected.cards.length === cost(_status.event.player, ui.selected.targets[0]);
+          return (
+            ui.selected.targets.length === 1 &&
+            ui.selected.cards.length === cost(_status.event.player, ui.selected.targets[0])
+          );
         },
         prompt: '<span class="fan-chongya-prompt">请选择一名其他角色</span>',
         prompt2: false,
@@ -151,11 +183,21 @@ export default {
           const { target, cards } = event;
           const holder = fieldDuck();
           const card = holder && duckOf(holder);
-          if (!card || !canReceiveDuck(target, card) || cards.length !== cost(player, target)
-            || cards.some(item => !player.getCards("he").includes(item) || !canPay(item, player))) return;
+          if (
+            !card ||
+            !canReceiveDuck(target, card) ||
+            cards.length !== cost(player, target) ||
+            cards.some((item) => !player.getCards("he").includes(item) || !canPay(item, player))
+          )
+            return;
           const payment = player.discard(cards);
           await payment;
-          if (payment.done?.cards2?.length === cards.length && duckOf(holder) === card && canReceiveDuck(target, card)) await target.equip(card);
+          if (
+            payment.done?.cards2?.length === cards.length &&
+            duckOf(holder) === card &&
+            canReceiveDuck(target, card)
+          )
+            await target.equip(card);
         },
         check(card) {
           const player = _status.event.player;
@@ -164,7 +206,9 @@ export default {
         ai: {
           order: 7,
           result: {
-            player(player) { return preferredCost(player) ? 1 : 0; },
+            player(player) {
+              return preferredCost(player) ? 1 : 0;
+            },
             target(player, target) {
               if (ui.selected.cards.length !== cost(player, target)) return 0;
               return moveValue(player, target) / (get.attitude(player, target) || 1);

@@ -1,25 +1,31 @@
 import { game, get } from "../../../../noname.js";
-export const remembered = player => player.storage.sst_zhencha || [];
-export const eligible = (player, target) => target.getCards("h").filter(card => remembered(player).includes(card));
+export const remembered = (player) => player.storage.sst_zhencha || [];
+export const eligible = (player, target) =>
+  target.getCards("h").filter((card) => remembered(player).includes(card));
 export default {
   sst_zhencha: {
-    audio: false, locked: false, enable: "phaseUse", usable: 1,
+    audio: false,
+    locked: false,
+    enable: "phaseUse",
+    usable: 1,
     filterTarget: (card, player, target) => target !== player && target.countCards("h") > 0,
     async content(event, trigger, player) {
       const target = event.targets[0];
       if (!target.isIn()) return;
       const count = Math.min(target.countCards("h"), player.getAttackRange());
       if (count <= 0) return;
-      const viewed = await player.choosePlayerCard(target, "h", [1, count], "侦察：选择要观看的手牌")
-        .set("ai", button => remembered(player).includes(button.link) ? 2 : 1).forResult();
+      const viewed = await player
+        .choosePlayerCard(target, "h", [1, count], "侦察：选择要观看的手牌")
+        .set("ai", (button) => (remembered(player).includes(button.link) ? 2 : 1))
+        .forResult();
       if (!viewed.bool || !target.isIn()) return;
-      const cards = viewed.cards.filter(card => target.getCards("h").includes(card));
+      const cards = viewed.cards.filter((card) => target.getCards("h").includes(card));
       if (!cards.length) return;
       // 先保存观看前的标记，首次观看的牌不在本次弃置。
-      const marked = cards.filter(card => remembered(player).includes(card));
+      const marked = cards.filter((card) => remembered(player).includes(card));
       game.trySkillAudio("sst_zhencha_view_voice", player, true);
       await player.viewCards("侦察", cards);
-      const discards = marked.filter(card => target.getCards("h").includes(card));
+      const discards = marked.filter((card) => target.getCards("h").includes(card));
       if (discards.length && target.isIn()) {
         game.trySkillAudio("sst_zhencha_discard_voice", player, true);
         const next = target.discard(discards);
@@ -41,7 +47,9 @@ export default {
   sst_zhencha_view_voice: { audio: "ext:原神/audio/amber/skill:3:ogg" },
   sst_zhencha_discard_voice: { audio: "ext:原神/audio/amber/skill:3:ogg" },
   sst_guanjun: {
-    audio: "ext:原神/audio/amber/skill:3:ogg", locked: true, forced: true,
+    audio: "ext:原神/audio/amber/skill:3:ogg",
+    locked: true,
+    forced: true,
     trigger: { global: "roundStart" },
     async content(event, trigger, player) {
       if (player.isIn()) await player.phase("sst_guanjun");

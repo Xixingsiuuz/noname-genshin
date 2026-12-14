@@ -9,7 +9,10 @@ export function showSulvQueue(action, records = [], index = 0, owner = "columbin
     if (!root) return;
     const cards = [...root.fanCards.values()];
     for (const card of cards) card.classList.add("fan-sulv-card-done");
-    setTimeout(() => { for (const card of cards) card.remove(); root.remove(); }, 900);
+    setTimeout(() => {
+      for (const card of cards) card.remove();
+      root.remove();
+    }, 900);
     return;
   }
   if (action === "settle") {
@@ -61,12 +64,15 @@ export function showSulvQueue(action, records = [], index = 0, owner = "columbin
   if (!root || !["start", "advance"].includes(action)) return;
   const end = Math.min(root.fanRecords.length, index + 6);
   for (const [key, card] of root.fanCards) {
-    if (key < index || key >= end) { card.remove(); root.fanCards.delete(key); }
+    if (key < index || key >= end) {
+      card.remove();
+      root.fanCards.delete(key);
+    }
   }
   const hostWidth = root.fanHost.clientWidth || document.documentElement.clientWidth;
   const scale = Math.min(1, hostWidth / (9.5 * root.fanNativeWidth));
   const width = root.fanNativeWidth * scale;
-  const step = width * .66;
+  const step = width * 0.66;
   for (let n = index; n < end; n++) {
     let card = root.fanCards.get(n);
     if (!card) {

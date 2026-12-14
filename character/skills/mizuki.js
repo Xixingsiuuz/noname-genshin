@@ -3,7 +3,7 @@ import { lib, game, get, ui } from "../../../../noname.js";
 const soup = "sst_anshen_tang";
 
 function lastCard(target) {
-  const history = target.getHistory("useCard", evt => ["basic", "trick"].includes(get.type2(evt.card)));
+  const history = target.getHistory("useCard", (evt) => ["basic", "trick"].includes(get.type2(evt.card)));
   const card = history[history.length - 1]?.card;
   return card && { name: card.name, nature: card.nature, storage: { sst_chanyi: true } };
 }
@@ -18,7 +18,7 @@ export default {
     audio: false,
     enable: "phaseUse",
     filter(event, player) {
-      return game.hasPlayer(target => target !== player && !target.hasMark(soup));
+      return game.hasPlayer((target) => target !== player && !target.hasMark(soup));
     },
     filterTarget(card, player, target) {
       return target !== player && !target.hasMark(soup);
@@ -39,7 +39,9 @@ export default {
         trigger: { global: "phaseBefore", player: "enterGame" },
         forced: true,
         audio: false,
-        filter(event) { return event.name !== "phase" || game.phaseNumber === 0; },
+        filter(event) {
+          return event.name !== "phase" || game.phaseNumber === 0;
+        },
         async content(event, trigger, player) {
           player.storage.sst_anshen_self = true;
           player.addSkill(soup);
@@ -53,8 +55,12 @@ export default {
     ai: {
       order: 6,
       result: {
-        target(player, target) { return target.isDamaged() ? 2.5 : 1.5; },
-        player(player) { return player.hp <= 1 ? -10 : player.hp === 2 ? -3 : -1; },
+        target(player, target) {
+          return target.isDamaged() ? 2.5 : 1.5;
+        },
+        player(player) {
+          return player.hp <= 1 ? -10 : player.hp === 2 ? -3 : -1;
+        },
       },
     },
   },
@@ -66,7 +72,9 @@ export default {
     onremove: true,
     intro: { content: "手牌上限+1；摸牌阶段多摸1张牌；结束阶段回复1点体力。其他角色受到伤害后失去此标记。" },
     mod: {
-      maxHandcard(player, num) { if (player.hasMark(soup)) return num + 1; },
+      maxHandcard(player, num) {
+        if (player.hasMark(soup)) return num + 1;
+      },
     },
     trigger: { player: ["phaseDrawBegin2", "phaseJieshuBegin", "damageEnd"] },
     forced: true,
@@ -83,7 +91,9 @@ export default {
         const before = player.hp;
         await player.recover();
         if (player.hp > before && !player.storage.sst_anshen_self) {
-          const owner = [...game.players, ...game.dead].find(current => current.playerid === player.storage.sst_anshen_voice_owner);
+          const owner = [...game.players, ...game.dead].find(
+            (current) => current.playerid === player.storage.sst_anshen_voice_owner,
+          );
           if (owner) game.trySkillAudio("sst_anshen_heal_voice", owner, true);
         }
       }
@@ -94,13 +104,19 @@ export default {
     trigger: { global: "phaseJieshuBegin" },
     direct: true,
     filter(event, player) {
-      return event.player !== player && event.player.hasMark(soup)
-        && player.countCards("hes") > 0 && !!lastCard(event.player);
+      return (
+        event.player !== player &&
+        event.player.hasMark(soup) &&
+        player.countCards("hes") > 0 &&
+        !!lastCard(event.player)
+      );
     },
     async content(event, trigger, player) {
       const card = lastCard(trigger.player);
       if (!card) return;
-      game.broadcastAll(card => { lib.skill.sst_chanyi_backup.viewAs = card; }, card);
+      game.broadcastAll((card) => {
+        lib.skill.sst_chanyi_backup.viewAs = card;
+      }, card);
       const next = player.chooseToUse();
       next.set("openskilldialog", `缠忆：将一张牌当${get.translation(card)}使用`);
       next.set("norestore", true);
@@ -111,7 +127,9 @@ export default {
       await next;
     },
     mod: {
-      targetInRange(card) { if (card.storage?.sst_chanyi) return true; },
+      targetInRange(card) {
+        if (card.storage?.sst_chanyi) return true;
+      },
     },
     subSkill: {
       backup: {
@@ -121,10 +139,15 @@ export default {
         filterCard(card, player) {
           return game.checkMod(card, player, "unchanged", "cardEnabled2", player) !== false;
         },
-        filterOk() { return ui.selected.cards.length === 1; },
-        check: card => 6 - get.value(card),
+        filterOk() {
+          return ui.selected.cards.length === 1;
+        },
+        check: (card) => 6 - get.value(card),
         popname: true,
-        precontent(event, trigger, player) { player.logSkill("sst_chanyi"); game.trySkillAudio("sst_chanyi_voice", player, true); },
+        precontent(event, trigger, player) {
+          player.logSkill("sst_chanyi");
+          game.trySkillAudio("sst_chanyi_voice", player, true);
+        },
       },
     },
   },

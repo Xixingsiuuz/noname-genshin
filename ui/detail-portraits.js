@@ -10,7 +10,10 @@ export function installDetailPortraits(ui, lib, game) {
   if (!game.getExtensionConfig("原神", "lisa_skin_number_v2")) {
     const selected = lib.config.skin?.sst_lisa;
     if (selected?.[0] === "1.png") {
-      lib.config.skin.sst_lisa = ["2.png", `${lib.assetURL || ""}extension/原神/image/skin/sst_lisa/arena/2.png`];
+      lib.config.skin.sst_lisa = [
+        "2.png",
+        `${lib.assetURL || ""}extension/原神/image/skin/sst_lisa/arena/2.png`,
+      ];
       game.saveConfig("skin", lib.config.skin);
     }
     game.saveExtensionConfig("原神", "lisa_skin_number_v2", true);
@@ -122,13 +125,16 @@ export function installPortraitDialogOpening(ui, lib) {
   function open(...args) {
     const stable = !this.noopen && this.querySelector?.(".sst-collected-character");
     if (!stable) return original.apply(this, args);
-    const position = lib.config.remember_dialog && lib.config.dialog_transform && !this.classList.contains("fixed")
-      ? `translate(${lib.config.dialog_transform[0]}px,${lib.config.dialog_transform[1]}px)` : "none";
+    const position =
+      lib.config.remember_dialog && lib.config.dialog_transform && !this.classList.contains("fixed")
+        ? `translate(${lib.config.dialog_transform[0]}px,${lib.config.dialog_transform[1]}px)`
+        : "none";
     this.style.setProperty("--sst-dialog-opening-position", position);
     this.classList.add("sst-stable-portrait-opening");
     clearTimeout(this._sstPortraitOpeningTimer);
-    try { return original.apply(this, args); }
-    finally {
+    try {
+      return original.apply(this, args);
+    } finally {
       this._sstPortraitOpeningTimer = setTimeout(() => {
         this.classList.remove("sst-stable-portrait-opening");
         this.style.removeProperty("--sst-dialog-opening-position");
@@ -152,7 +158,8 @@ export function installSkinSelectPreviews(get, lib) {
   function nodeintro(...args) {
     const result = original.apply(this, args);
     const dialog = args[3] || result;
-    if (!dialog?.querySelectorAll || typeof MutationObserver === "undefined" || dialog._sstSkinSelectObserver) return result;
+    if (!dialog?.querySelectorAll || typeof MutationObserver === "undefined" || dialog._sstSkinSelectObserver)
+      return result;
     const refresh = () => {
       for (const button of dialog.querySelectorAll(".buttons .button.character.pointerdiv, .avatars > div")) {
         const background = button.style.backgroundImage;
@@ -167,7 +174,12 @@ export function installSkinSelectPreviews(get, lib) {
     };
     refresh();
     const observer = new MutationObserver(refresh);
-    observer.observe(dialog, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
+    observer.observe(dialog, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["style"],
+    });
     dialog._sstSkinSelectObserver = observer;
     return result;
   }

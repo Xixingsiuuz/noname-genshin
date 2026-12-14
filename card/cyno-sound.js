@@ -20,8 +20,12 @@ const equipConversion = /(?:^|_)sst_(?:kaiyiya|chongzhuangkaiyi)_(?:sha|shan)$/;
 
 function equippedDerivation(player, skill) {
   if (!skill) return;
-  return player.getVCards("e").find(card => lib.card[card.name]?.derivation &&
-    game.expandSkills(get.skillsFromEquips([card])).includes(skill));
+  return player
+    .getVCards("e")
+    .find(
+      (card) =>
+        lib.card[card.name]?.derivation && game.expandSkills(get.skillsFromEquips([card])).includes(skill),
+    );
 }
 
 export function installDerivedEquipSubtitle() {
@@ -38,13 +42,22 @@ export function installDerivedEquipSubtitle() {
 }
 
 function playsUseSound(event) {
-  return event.card?.name === "sst_yuzhouyaobian" ||
-    event.player.getHistory("lose", loss => loss.getParent() === event &&
-      loss.hs?.some(card => event.cards?.includes(card) && isCynoCard(card))).length > 0;
+  return (
+    event.card?.name === "sst_yuzhouyaobian" ||
+    event.player.getHistory(
+      "lose",
+      (loss) =>
+        loss.getParent() === event &&
+        loss.hs?.some((card) => event.cards?.includes(card) && isCynoCard(card)),
+    ).length > 0
+  );
 }
 
 export const cynoSoundSkill = {
-  charlotte: true, silent: true, forced: true, popup: false,
+  charlotte: true,
+  silent: true,
+  forced: true,
+  popup: false,
   trigger: { global: ["useCard1", "respond", "eventNeutralized"] },
   filter(event, player, timing) {
     if (played.has(event)) return false;

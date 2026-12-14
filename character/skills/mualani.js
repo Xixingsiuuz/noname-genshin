@@ -7,14 +7,20 @@ export default {
     audio: false,
     // 直接询问选项，取消即跳过本次，不再询问是否发动。
     popup: false,
-    filter(event) { return get.tag(event.card, "damage") > 0; },
+    filter(event) {
+      return get.tag(event.card, "damage") > 0;
+    },
     marktext: "浪",
     onremove: true,
     intro: { name: "浪势", content: "mark" },
     async content(event, trigger, player) {
       const count = player.countMark("sst_polang");
-      const result = await player.chooseControl("选项一", "选项二", "背水", "cancel2")
-        .set("prompt", `破浪：${get.translation(trigger.card)}指定${get.translation(trigger.target)}为目标（浪势：${count}）`)
+      const result = await player
+        .chooseControl("选项一", "选项二", "背水", "cancel2")
+        .set(
+          "prompt",
+          `破浪：${get.translation(trigger.card)}指定${get.translation(trigger.target)}为目标（浪势：${count}）`,
+        )
         .set("displayIndex", false)
         .set("choiceList", [
           "选项一：获得1个“浪势”标记（至多3个）",
@@ -22,7 +28,10 @@ export default {
           "背水：依次执行前两项，然后失去3-X点体力（X为此次移除的标记数）",
         ])
         .set("ai", () => {
-          const value = trigger.targets.reduce((sum, target) => sum + get.effect(target, trigger.card, player, player), 0);
+          const value = trigger.targets.reduce(
+            (sum, target) => sum + get.effect(target, trigger.card, player, player),
+            0,
+          );
           if (value > 0 && count >= 2) return 2;
           if (count < 3) return 0;
           return value > 0 ? 1 : 3;
@@ -43,7 +52,8 @@ export default {
         if (removed > 0) {
           player.removeMark("sst_polang", removed);
           if (removed === 3) game.trySkillAudio("sst_polang_release_voice", player, true, true);
-          else if (removed === 1 || removed === 2) game.trySkillAudio("sst_polang_heavy_voice", player, true, true);
+          else if (removed === 1 || removed === 2)
+            game.trySkillAudio("sst_polang_heavy_voice", player, true, true);
           await player.draw(removed);
           // 本次整张牌共用基础伤害，逐目标发动时可以累加。
           trigger.getParent("useCard").baseDamage += removed;
@@ -53,7 +63,31 @@ export default {
       if (both && removed < 3) await player.loseHp(3 - removed);
     },
   },
-  sst_polang_gain_voice: { audio: ["ext:原神/audio/mualani/skill/sst_polang_gain_voice1.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice2.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice3.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice4.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice5.ogg", "ext:原神/audio/mualani/skill/sst_polang_gain_voice6.ogg"], charlotte: true },
-  sst_polang_release_voice: { audio: ["ext:原神/audio/mualani/skill/sst_polang_release_voice1.ogg", "ext:原神/audio/mualani/skill/sst_polang_release_voice2.ogg", "ext:原神/audio/mualani/skill/sst_polang_release_voice3.ogg"], charlotte: true },
-  sst_polang_heavy_voice: { audio: ["ext:原神/audio/mualani/skill/sst_polang_heavy_voice1.ogg", "ext:原神/audio/mualani/skill/sst_polang_heavy_voice2.ogg", "ext:原神/audio/mualani/skill/sst_polang_heavy_voice3.ogg"], charlotte: true },
+  sst_polang_gain_voice: {
+    audio: [
+      "ext:原神/audio/mualani/skill/sst_polang_gain_voice1.ogg",
+      "ext:原神/audio/mualani/skill/sst_polang_gain_voice2.ogg",
+      "ext:原神/audio/mualani/skill/sst_polang_gain_voice3.ogg",
+      "ext:原神/audio/mualani/skill/sst_polang_gain_voice4.ogg",
+      "ext:原神/audio/mualani/skill/sst_polang_gain_voice5.ogg",
+      "ext:原神/audio/mualani/skill/sst_polang_gain_voice6.ogg",
+    ],
+    charlotte: true,
+  },
+  sst_polang_release_voice: {
+    audio: [
+      "ext:原神/audio/mualani/skill/sst_polang_release_voice1.ogg",
+      "ext:原神/audio/mualani/skill/sst_polang_release_voice2.ogg",
+      "ext:原神/audio/mualani/skill/sst_polang_release_voice3.ogg",
+    ],
+    charlotte: true,
+  },
+  sst_polang_heavy_voice: {
+    audio: [
+      "ext:原神/audio/mualani/skill/sst_polang_heavy_voice1.ogg",
+      "ext:原神/audio/mualani/skill/sst_polang_heavy_voice2.ogg",
+      "ext:原神/audio/mualani/skill/sst_polang_heavy_voice3.ogg",
+    ],
+    charlotte: true,
+  },
 };

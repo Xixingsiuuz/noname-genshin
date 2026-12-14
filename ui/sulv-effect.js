@@ -71,7 +71,7 @@ export function setSulvEffect(active, owner = "columbina") {
   layer.id = id;
   layer.setAttribute("aria-hidden", "true");
   layer.fanOwners = new Set([owner]);
-  const add = className => {
+  const add = (className) => {
     const node = document.createElement("div");
     node.className = className;
     layer.appendChild(node);
@@ -87,10 +87,10 @@ export function setSulvEffect(active, owner = "columbina") {
     const node = add(i % 7 === 0 ? "fan-sulv-thread" : "fan-sulv-star");
     const edge = 0.8 + ((i * 37) % 100) / 11;
     node.style.setProperty("--x", `${i % 2 ? 100 - edge : edge}%`);
-    node.style.setProperty("--size", `${1.5 + i % 3}px`);
-    node.style.setProperty("--duration", `${6 + i % 8}s`);
+    node.style.setProperty("--size", `${1.5 + (i % 3)}px`);
+    node.style.setProperty("--duration", `${6 + (i % 8)}s`);
     node.style.setProperty("--delay", `${-i * 1.37}s`);
-    node.style.setProperty("--drift", `${(i % 2 ? -1 : 1) * (8 + i % 15)}px`);
+    node.style.setProperty("--drift", `${(i % 2 ? -1 : 1) * (8 + (i % 15))}px`);
   }
   document.body.appendChild(layer);
 }

@@ -1,7 +1,9 @@
 // 太平要术原生定义快照：本地 v1.11.6 card/guozhan.js。
 // 避免旧引擎 game.import 异步注册及牌包缓存清理影响扩展加载。
 import { game, get } from "../../../noname.js";
-export default {card:{taipingyaoshu:{
+export default {
+  card: {
+    taipingyaoshu: {
       audio: true,
       fullskin: true,
       type: "equip",
@@ -24,8 +26,8 @@ export default {card:{taipingyaoshu:{
           return 6;
         },
         basic: {
-          equipValue: 6
-        }
+          equipValue: 6,
+        },
       },
       filterLose(card, player) {
         if (player.hasSkillTag("unequip2")) {
@@ -36,8 +38,11 @@ export default {card:{taipingyaoshu:{
       loseDelay: false,
       async onLose(event, trigger, player) {
         player.addTempSkill("taipingyaoshu_lose");
-      }
-    }},skill:{taipingyaoshu:{
+      },
+    },
+  },
+  skill: {
+    taipingyaoshu: {
       equipSkill: true,
       mod: {
         maxHandcard(player, num) {
@@ -48,18 +53,21 @@ export default {card:{taipingyaoshu:{
             return num + game.countPlayer((current) => current.isFriendOf(player));
           }
           return num + game.countGroup() - 1;
-        }
+        },
       },
       trigger: { player: "damageBegin4" },
       filter(event, player) {
         if (player.hasSkillTag("unequip2")) {
           return false;
         }
-        if (event.source && event.source.hasSkillTag("unequip", false, {
-          name: event.card ? event.card.name : null,
-          target: player,
-          card: event.card
-        })) {
+        if (
+          event.source &&
+          event.source.hasSkillTag("unequip", false, {
+            name: event.card ? event.card.name : null,
+            target: player,
+            card: event.card,
+          })
+        ) {
           return false;
         }
         if (event.nature) {
@@ -78,15 +86,18 @@ export default {card:{taipingyaoshu:{
             if (target.hasSkillTag("unequip2")) {
               return;
             }
-            if (player.hasSkillTag("unequip", false, {
-              name: card ? card.name : null,
-              target,
-              card
-            }) || player.hasSkillTag("unequip_ai", false, {
-              name: card ? card.name : null,
-              target,
-              card
-            })) {
+            if (
+              player.hasSkillTag("unequip", false, {
+                name: card ? card.name : null,
+                target,
+                card,
+              }) ||
+              player.hasSkillTag("unequip_ai", false, {
+                name: card ? card.name : null,
+                target,
+                card,
+              })
+            ) {
               return;
             }
             if (get.tag(card, "natureDamage")) {
@@ -95,7 +106,13 @@ export default {card:{taipingyaoshu:{
             if (card.name === "tiesuo") {
               return 0.01;
             }
-          }
-        }
-      }
-}},translate:{taipingyaoshu_info: "锁定技。①当你即将受到属性伤害时，取消之。②你的手牌上限+X（X为场上势力数-1）。③当你失去装备区里的【太平要术】时，你摸两张牌，然后若你的体力值大于1，你失去1点体力。",}};
+          },
+        },
+      },
+    },
+  },
+  translate: {
+    taipingyaoshu_info:
+      "锁定技。①当你即将受到属性伤害时，取消之。②你的手牌上限+X（X为场上势力数-1）。③当你失去装备区里的【太平要术】时，你摸两张牌，然后若你的体力值大于1，你失去1点体力。",
+  },
+};

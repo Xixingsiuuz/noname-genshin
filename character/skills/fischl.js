@@ -2,27 +2,40 @@ import { playRuzhenSummon } from "../../ui/effects/ruzhen/summon.js";
 import { lib, game, get, ui, _status } from "../../../../noname.js";
 
 export const bottomFour = () => Array.from(ui.cardPile.childNodes).slice(-4).reverse();
-const pending = player => !player.storage.sst_simeng_result;
+const pending = (player) => !player.storage.sst_simeng_result;
 const thunderSha = () => ({ name: "sha", nature: "thunder", isCard: true });
 export function pileBackup(card, selection = _status.event) {
   // _wuxie uses nouse=true: it runs precontent later under _wuxie, after
   // chooseToUse has finished. Preserve that original selection context/filter.
   const sourceChoice = ["chooseToUse", "chooseToRespond"].includes(selection?.name) ? selection : null;
-  const sourceFilter = sourceChoice ? (sourceChoice._backup?.filterCard || sourceChoice.filterCard) : null;
+  const sourceFilter = sourceChoice ? sourceChoice._backup?.filterCard || sourceChoice.filterCard : null;
   return {
-    audio: false, sourceSkill: "sst_ruzhen", log: false, sstRuzhenCard: card,
-    filterCard: () => false, selectCard: -1, manualConfirm: true,
+    audio: false,
+    sourceSkill: "sst_ruzhen",
+    log: false,
+    sstRuzhenCard: card,
+    filterCard: () => false,
+    selectCard: -1,
+    manualConfirm: true,
     viewAs: { name: card.name, nature: card.nature, suit: card.suit, number: card.number, isCard: true },
-    filterOk() { return bottomFour().includes(card); },
+    filterOk() {
+      return bottomFour().includes(card);
+    },
     async precontent(event, trigger, player) {
       const parent = event.getParent();
       const choice = sourceChoice || parent;
       const filter = sourceFilter || choice._backup?.filterCard || choice.filterCard;
-      const wrongWuxie = parent.name === "_wuxie" && (card.name !== "wuxie"
-        || (choice.id != null && parent.id != null && choice.id !== parent.id));
-      if (!bottomFour().includes(card) || !player.hasSkill("sst_ruzhen") || wrongWuxie
-        || (choice.player && choice.player !== player) || typeof filter !== "function"
-        || !filter.call(choice, card, player, choice)) {
+      const wrongWuxie =
+        parent.name === "_wuxie" &&
+        (card.name !== "wuxie" || (choice.id != null && parent.id != null && choice.id !== parent.id));
+      if (
+        !bottomFour().includes(card) ||
+        !player.hasSkill("sst_ruzhen") ||
+        wrongWuxie ||
+        (choice.player && choice.player !== player) ||
+        typeof filter !== "function" ||
+        !filter.call(choice, card, player, choice)
+      ) {
         event.result.bool = false;
         event.result.cancel = true;
         return;
@@ -72,7 +85,9 @@ export function showRuzhenSuccess(player) {
 }
 export function installFischlReplay() {
   if (typeof document !== "undefined") installRuzhenCardStyle();
-  game.videoContent.sstRuzhenSuccess = player => { if (player) showRuzhenSuccess(player); };
+  game.videoContent.sstRuzhenSuccess = (player) => {
+    if (player) showRuzhenSuccess(player);
+  };
   game.videoContent.sstRuzhenView = (player, infos) => {
     if (!player) return;
     player.storage.sst_ruzhen_replay_cards = get.infoCards(infos);
@@ -95,15 +110,28 @@ export function startView(player) {
   const summonStops = new Map();
   const nativeMaterialWindow = () => {
     const choice = _status.event;
-    return choice?.player === player && ["chooseToUse", "chooseToRespond"].includes(choice.name)
-      && choice.skill && choice.skill !== "sst_ruzhen_direct" && !!lib.skill[choice.skill]?.viewAs
-      && typeof choice.position === "string" && choice.position.includes("s");
+    return (
+      choice?.player === player &&
+      ["chooseToUse", "chooseToRespond"].includes(choice.name) &&
+      choice.skill &&
+      choice.skill !== "sst_ruzhen_direct" &&
+      !!lib.skill[choice.skill]?.viewAs &&
+      typeof choice.position === "string" &&
+      choice.position.includes("s")
+    );
   };
   function selectable(card) {
     const choice = _status.event;
-    if (game.me !== player || !player.hasSkill("sst_ruzhen") || !bottomFour().includes(card)
-      || choice?.player !== player || !["chooseToUse", "chooseToRespond"].includes(choice.name)
-      || !choice.isMine() || (choice.skill && choice.skill !== "sst_ruzhen_direct" && !nativeMaterialWindow())) return false;
+    if (
+      game.me !== player ||
+      !player.hasSkill("sst_ruzhen") ||
+      !bottomFour().includes(card) ||
+      choice?.player !== player ||
+      !["chooseToUse", "chooseToRespond"].includes(choice.name) ||
+      !choice.isMine() ||
+      (choice.skill && choice.skill !== "sst_ruzhen_direct" && !nativeMaterialWindow())
+    )
+      return false;
     const filter = choice.skill === "sst_ruzhen_direct" ? choice._backup?.filterCard : choice.filterCard;
     if (!filter?.(card, player, choice)) return false;
     // Use this window's filters, exactly as native hand selection does. A response
@@ -111,14 +139,18 @@ export function startView(player) {
     return lib.filter.cardRespondable(card, player, choice);
   }
   function updateSelection() {
-    const bound = _status.event?.skill === "sst_ruzhen_direct" ? lib.skill.sst_ruzhen_direct?.sstRuzhenCard : null;
+    const bound =
+      _status.event?.skill === "sst_ruzhen_direct" ? lib.skill.sst_ruzhen_direct?.sstRuzhenCard : null;
     for (const [card, copy] of copies) {
       const valid = selectable(card);
       copy.classList.toggle("selectable", valid);
       copy.classList.toggle("selected", valid && (bound === card || ui.selected.cards.includes(card)));
       copy.setAttribute("aria-disabled", String(!valid));
       copy.style.cursor = valid ? "pointer" : "default";
-      if (copy._transform) copy.style.transform = copy._transform + (valid && (bound === card || ui.selected.cards.includes(card)) ? " translateY(-20px)" : "");
+      if (copy._transform)
+        copy.style.transform =
+          copy._transform +
+          (valid && (bound === card || ui.selected.cards.includes(card)) ? " translateY(-20px)" : "");
     }
   }
   const ownIterator = Object.getOwnPropertyDescriptor(player, "iterableGetCards");
@@ -129,18 +161,29 @@ export function startView(player) {
     }
     const choice = _status.event;
     // Like 铃, offer these as special hand materials, never as h-zone cards.
-    if (typeof position === "string" && position.includes("s") && choice?.player === player
-      && ["chooseToUse", "chooseToRespond"].includes(choice.name) && player.hasSkill("sst_ruzhen")) {
+    if (
+      typeof position === "string" &&
+      position.includes("s") &&
+      choice?.player === player &&
+      ["chooseToUse", "chooseToRespond"].includes(choice.name) &&
+      player.hasSkill("sst_ruzhen")
+    ) {
       for (const card of bottomFour()) {
         let matches = true;
         if (typeof filter === "function") matches = filter(card);
         else if (typeof filter === "string") matches = get.name(card) === filter;
         else if (Array.isArray(filter)) matches = filter.includes(get.name(card));
-        else if (filter && typeof filter === "object") matches = Object.entries(filter).every(([key, value]) => {
-          const actual = ["name", "type", "subtype", "color", "suit", "number"].includes(key) ? get[key](card) : card[key];
-          return Array.isArray(value) ? value.includes(actual) : value == actual;
-        });
-        if (matches) { materialCards.add(card); yield card; }
+        else if (filter && typeof filter === "object")
+          matches = Object.entries(filter).every(([key, value]) => {
+            const actual = ["name", "type", "subtype", "color", "suit", "number"].includes(key)
+              ? get[key](card)
+              : card[key];
+            return Array.isArray(value) ? value.includes(actual) : value == actual;
+          });
+        if (matches) {
+          materialCards.add(card);
+          yield card;
+        }
       }
     }
   }
@@ -150,13 +193,20 @@ export function startView(player) {
     if (refreshing) return;
     refreshing = true;
     try {
-      const active = game.me === player && player.isIn() && (_status.video
-        ? Array.isArray(player.storage.sst_ruzhen_replay_cards) : player.hasSkill("sst_ruzhen"));
+      const active =
+        game.me === player &&
+        player.isIn() &&
+        (_status.video
+          ? Array.isArray(player.storage.sst_ruzhen_replay_cards)
+          : player.hasSkill("sst_ruzhen"));
       const cards = active ? (_status.video ? player.storage.sst_ruzhen_replay_cards : bottomFour()) : [];
       if (active && !_status.video) {
         const infos = get.cardsInfo(cards);
         const key = JSON.stringify(infos);
-        if (key !== lastVideoSnapshot) { lastVideoSnapshot = key; game.addVideo("sstRuzhenView", player, infos); }
+        if (key !== lastVideoSnapshot) {
+          lastVideoSnapshot = key;
+          game.addVideo("sstRuzhenView", player, infos);
+        }
       }
       const hand = get.is.singleHandcard() ? player.node.handcards1 : player.node.handcards2;
       let changed = false;
@@ -169,9 +219,12 @@ export function startView(player) {
           if (active && get.position(card, true) !== "c") departures.set(card, copy);
           const index = ui.selected.cards.indexOf(card);
           if (index >= 0) {
-            ui.selected.cards.splice(index, 1); card.classList.remove("selected");
+            ui.selected.cards.splice(index, 1);
+            card.classList.remove("selected");
             const choice = _status.event;
-            queueMicrotask(() => { if (_status.event === choice && choice?.player === player) game.check(); });
+            queueMicrotask(() => {
+              if (_status.event === choice && choice?.player === player) game.check();
+            });
           }
           summonStops.get(copy)?.();
           summonStops.delete(copy);
@@ -188,7 +241,7 @@ export function startView(player) {
         copy.addGaintag("牌堆底");
         copy.title = "如真：点击使用或打出（最左为牌堆底）";
         previews.add(copy);
-        copy.addEventListener(lib.config.touchscreen ? "touchend" : "click", e => {
+        copy.addEventListener(lib.config.touchscreen ? "touchend" : "click", (e) => {
           e.stopPropagation();
           const choice = _status.event;
           if (!selectable(card)) return;
@@ -198,7 +251,11 @@ export function startView(player) {
             return;
           }
           if (choice.skill === "sst_ruzhen_direct") {
-            if (lib.skill.sst_ruzhen_direct?.sstRuzhenCard === card) { ui.click.cancel(); updateSelection(); return; }
+            if (lib.skill.sst_ruzhen_direct?.sstRuzhenCard === card) {
+              ui.click.cancel();
+              updateSelection();
+              return;
+            }
             choice.restore();
           }
           lib.skill.sst_ruzhen_direct = pileBackup(card);
@@ -212,8 +269,10 @@ export function startView(player) {
         changed = true;
       }
       // Keep previews after ordinary hands AND native special cards, in bottom-first pile order.
-      const ordered = cards.map(card => copies.get(card));
-      const tail = Array.from(hand.childNodes).filter(node => !node.classList.contains("removing")).slice(-ordered.length);
+      const ordered = cards.map((card) => copies.get(card));
+      const tail = Array.from(hand.childNodes)
+        .filter((node) => !node.classList.contains("removing"))
+        .slice(-ordered.length);
       if (ordered.length && !ordered.every((copy, i) => tail[i] === copy)) {
         for (const copy of ordered) hand.appendChild(copy);
         changed = true;
@@ -233,10 +292,16 @@ export function startView(player) {
               copy.style.opacity = "1";
               if (!reduced && game.me === player && (_status.video || player.hasSkill("sst_ruzhen"))) {
                 summonStops.get(copy)?.();
-                summonStops.set(copy, playRuzhenSummon(copy, {
-                  duration: 720, host: ui.arena, zIndex: 3,
-                  isActive: () => game.me === player && player.isIn() && (_status.video || player.hasSkill("sst_ruzhen")),
-                }));
+                summonStops.set(
+                  copy,
+                  playRuzhenSummon(copy, {
+                    duration: 720,
+                    host: ui.arena,
+                    zIndex: 3,
+                    isActive: () =>
+                      game.me === player && player.isIn() && (_status.video || player.hasSkill("sst_ruzhen")),
+                  }),
+                );
               }
             }
           }, 30);
@@ -244,7 +309,9 @@ export function startView(player) {
         }
       }
       updateSelection();
-    } finally { refreshing = false; }
+    } finally {
+      refreshing = false;
+    }
   }
   const observer = new MutationObserver(refresh);
   observer.observe(ui.cardPile, { childList: true });
@@ -254,13 +321,19 @@ export function startView(player) {
     for (let i = ui.selected.cards.length - 1; i >= 0; i--) {
       const card = ui.selected.cards[i];
       if (materialCards.has(card) && (!player.hasSkill("sst_ruzhen") || !bottomFour().includes(card))) {
-        ui.selected.cards.splice(i, 1); card.classList.remove("selected");
+        ui.selected.cards.splice(i, 1);
+        card.classList.remove("selected");
       }
     }
   };
   lib.hooks.checkBegin.push(beforeCheck);
-  const checkHook = () => { refresh(); updateSelection(); };
-  const uncheckHook = () => { for (const copy of copies.values()) copy.classList.remove("selectable", "selected"); };
+  const checkHook = () => {
+    refresh();
+    updateSelection();
+  };
+  const uncheckHook = () => {
+    for (const copy of copies.values()) copy.classList.remove("selectable", "selected");
+  };
   lib.hooks.checkEnd.push(checkHook);
   lib.hooks.uncheckEnd.push(uncheckHook);
   function route(event) {
@@ -277,7 +350,7 @@ export function startView(player) {
       }
     } else {
       // Only actual recipients from this movement; no source or rule state changes.
-      for (const target of game.filterPlayer(current => event.getg(current).length > 0)) {
+      for (const target of game.filterPlayer((current) => event.getg(current).length > 0)) {
         for (const card of event.getg(target)) {
           const copy = departures.get(card);
           if (!copy) continue;
@@ -289,7 +362,21 @@ export function startView(player) {
     }
   }
   const timer = setInterval(refresh, 100);
-  views.set(player, { observer, timer, copies, departures, appearanceTimers, summonStops, refresh, beforeCheck, route, checkHook, uncheckHook, ownIterator, iterate });
+  views.set(player, {
+    observer,
+    timer,
+    copies,
+    departures,
+    appearanceTimers,
+    summonStops,
+    refresh,
+    beforeCheck,
+    route,
+    checkHook,
+    uncheckHook,
+    ownIterator,
+    iterate,
+  });
   refresh();
 }
 export function stopView(player) {
@@ -301,7 +388,11 @@ export function stopView(player) {
   for (const stop of view.summonStops.values()) stop();
   view.summonStops.clear();
   for (const timer of view.appearanceTimers) clearTimeout(timer);
-  for (const [hooks, hook] of [[lib.hooks.checkBegin, view.beforeCheck], [lib.hooks.checkEnd, view.checkHook], [lib.hooks.uncheckEnd, view.uncheckHook]]) {
+  for (const [hooks, hook] of [
+    [lib.hooks.checkBegin, view.beforeCheck],
+    [lib.hooks.checkEnd, view.checkHook],
+    [lib.hooks.uncheckEnd, view.uncheckHook],
+  ]) {
     const index = hooks.indexOf(hook);
     if (index >= 0) hooks.splice(index, 1);
   }
@@ -311,25 +402,46 @@ export function stopView(player) {
     else delete player.iterableGetCards;
   }
   views.delete(player);
-  if (game.me === player) { ui.updatehl(); ui.updateh(true); }
+  if (game.me === player) {
+    ui.updatehl();
+    ui.updateh(true);
+  }
 }
 
 export default {
   sst_yexun_voice: { audio: "ext:原神/audio/fischl/skill:4:ogg" },
   sst_simeng_success_voice: { audio: "ext:原神/audio/fischl/skill:2:ogg" },
   sst_simeng_failure_voice: { audio: "ext:原神/audio/fischl/skill:2:ogg" },
-  sst_ruzhen_use_voice: { audio: ["ext:原神/audio/fischl/skill/sst_ruzhen_voice1.ogg", "ext:原神/audio/fischl/skill/sst_ruzhen_voice2.ogg", "ext:原神/audio/fischl/skill/sst_ruzhen_voice3.ogg", "ext:原神/audio/fischl/skill/sst_ruzhen_voice4.ogg", "ext:原神/audio/fischl/skill/sst_ruzhen_voice5.ogg"] },
+  sst_ruzhen_use_voice: {
+    audio: [
+      "ext:原神/audio/fischl/skill/sst_ruzhen_voice1.ogg",
+      "ext:原神/audio/fischl/skill/sst_ruzhen_voice2.ogg",
+      "ext:原神/audio/fischl/skill/sst_ruzhen_voice3.ogg",
+      "ext:原神/audio/fischl/skill/sst_ruzhen_voice4.ogg",
+      "ext:原神/audio/fischl/skill/sst_ruzhen_voice5.ogg",
+    ],
+  },
   sst_yexun: {
-    audio: false, locked: false, direct: true,
+    audio: false,
+    locked: false,
+    direct: true,
     trigger: { global: "useCardToTargeted" },
     filter(event, player) {
-      return event.card.name === "sha" && event.card.isCard === true && event.cards?.length === 1 && event.target.isIn()
-        && player.canUse(thunderSha(), event.target, true, false);
+      return (
+        event.card.name === "sha" &&
+        event.card.isCard === true &&
+        event.cards?.length === 1 &&
+        event.target.isIn() &&
+        player.canUse(thunderSha(), event.target, true, false)
+      );
     },
     async content(event, trigger, player) {
       const target = trigger.target;
-      const result = await player.chooseBool(`发动【夜巡】：视为对${get.translation(trigger.target)}使用雷【杀】`)
-        .set("prompt2", false).set("choice", get.effect(target, thunderSha(), player, player) > 0).forResult();
+      const result = await player
+        .chooseBool(`发动【夜巡】：视为对${get.translation(trigger.target)}使用雷【杀】`)
+        .set("prompt2", false)
+        .set("choice", get.effect(target, thunderSha(), player, player) > 0)
+        .forResult();
       if (!result.bool || !target.isIn() || !player.canUse(thunderSha(), target, true, false)) return;
       player.logSkill("sst_yexun", target);
       game.trySkillAudio("sst_yexun_voice", player, true);
@@ -339,20 +451,28 @@ export default {
     ai: { threaten: 1.5 },
   },
   sst_simeng: {
-    audio: false, locked: false, forced: true, dutySkill: true,
+    audio: false,
+    locked: false,
+    forced: true,
+    dutySkill: true,
     derivation: "sst_ruzhen",
     mod: {
       aiOrder(player, card, order) {
         if (order <= 0 || !pending(player) || player.getHandcardLimit() !== 0) return;
         const hand = player.getCards("h");
         const materials = card.cards?.length ? card.cards : [card];
-        if (!materials.some(item => hand.includes(item))) return;
+        if (!materials.some((item) => hand.includes(item))) return;
         if (get.tag(card, "damage")) {
           // A last-hand attack can complete the mission immediately. Otherwise
           // delay damage only while another useful hand card can be consumed.
-          if (hand.every(item => materials.includes(item))) return order + 10;
-          const setup = hand.some(item => !materials.includes(item) && !get.tag(item, "damage")
-            && player.hasUseTarget(item) && player.getUseValue(item) > 0);
+          if (hand.every((item) => materials.includes(item))) return order + 10;
+          const setup = hand.some(
+            (item) =>
+              !materials.includes(item) &&
+              !get.tag(item, "damage") &&
+              player.hasUseTarget(item) &&
+              player.getUseValue(item) > 0,
+          );
           if (setup) return Math.max(0.1, order * 0.25);
         } else if (player.hasUseTarget(card) && player.getUseValue(card) > 0) {
           return order + 10;
@@ -370,7 +490,9 @@ export default {
     subSkill: {
       draw_voice: {
         audio: "ext:原神/audio/fischl/skill:3:ogg",
-        locked: false, forced: true, popup: false,
+        locked: false,
+        forced: true,
+        popup: false,
         trigger: { player: "gainAfter" },
         filter(event, player) {
           const draw = event.getParent();
@@ -384,9 +506,12 @@ export default {
         },
       },
       reduce: {
-        audio: false, locked: false, forced: true, popup: false,
+        audio: false,
+        locked: false,
+        forced: true,
+        popup: false,
         trigger: { player: "phaseDrawEnd" },
-        filter: event => event.sst_simeng_reduce === true,
+        filter: (event) => event.sst_simeng_reduce === true,
         async content(event, trigger, player) {
           delete trigger.sst_simeng_reduce;
           player.addSkill("sst_simeng_limit");
@@ -394,14 +519,24 @@ export default {
         },
       },
       limit: {
-        charlotte: true, locked: false, mark: true, marktext: "幻",
+        charlotte: true,
+        locked: false,
+        mark: true,
+        marktext: "幻",
         intro: { content: "手牌上限永久减少#" },
-        mod: { maxHandcard(player, num) { return num - player.countMark("sst_simeng_limit"); } },
+        mod: {
+          maxHandcard(player, num) {
+            return num - player.countMark("sst_simeng_limit");
+          },
+        },
       },
       success: {
-        audio: false, locked: false, forced: true,
+        audio: false,
+        locked: false,
+        forced: true,
         trigger: { source: "damageSource" },
-        filter: (event, player) => pending(player) && player.countCards("h") === 0 && player.getHandcardLimit() === 0,
+        filter: (event, player) =>
+          pending(player) && player.countCards("h") === 0 && player.getHandcardLimit() === 0,
         async content(event, trigger, player) {
           if (!pending(player)) return;
           player.storage.sst_simeng_result = "success";
@@ -417,7 +552,9 @@ export default {
         },
       },
       failure: {
-        audio: false, locked: false, forced: true,
+        audio: false,
+        locked: false,
+        forced: true,
         trigger: { player: "dying" },
         filter: (event, player) => pending(player),
         async content(event, trigger, player) {
@@ -430,43 +567,70 @@ export default {
     },
   },
   sst_ruzhen: {
-    audio: false, locked: true,
-    mark: true, marktext: "真",
+    audio: false,
+    locked: true,
+    mark: true,
+    marktext: "真",
     intro: { content: "菲谢尔可以如手牌般使用或打出牌堆底的四张牌。" },
     enable: ["chooseToUse", "chooseToRespond"],
-    init: startView, onremove: stopView,
+    init: startView,
+    onremove: stopView,
     group: ["sst_ruzhen_movement", "sst_ruzhen_voice_record", "sst_ruzhen_voice"],
     subSkill: {
       voice_record: {
-        audio: false, locked: true, forced: true, popup: false,
+        audio: false,
+        locked: true,
+        forced: true,
+        popup: false,
         trigger: { player: ["useCardBefore", "respondBefore"] },
-        filter: event => event.cards?.some(card => bottomFour().includes(card)),
-        async content(event, trigger, player) { trigger.sst_ruzhen_voice_pending = true; },
+        filter: (event) => event.cards?.some((card) => bottomFour().includes(card)),
+        async content(event, trigger, player) {
+          trigger.sst_ruzhen_voice_pending = true;
+        },
       },
       voice: {
-        audio: false, locked: true, forced: true, popup: false,
+        audio: false,
+        locked: true,
+        forced: true,
+        popup: false,
         trigger: { player: ["useCard1", "respond"] },
-        filter: event => event.sst_ruzhen_voice_pending && !event.sst_ruzhen_voice_played,
+        filter: (event) => event.sst_ruzhen_voice_pending && !event.sst_ruzhen_voice_played,
         async content(event, trigger, player) {
           trigger.sst_ruzhen_voice_played = true;
           game.trySkillAudio("sst_ruzhen_use_voice", player, true);
         },
       },
       movement: {
-        audio: false, locked: true, forced: true, popup: false,
-        trigger: { global: ["gainAfter", "loseAsyncAfter", "cardsDiscardAfter", "useCardAfter", "respondAfter"] },
-        filter(event, player) { return views.has(player) && (["cardsDiscard", "useCard", "respond"].includes(event.name) || typeof event.getg === "function"); },
-        async content(event, trigger, player) { views.get(player)?.route(trigger); },
+        audio: false,
+        locked: true,
+        forced: true,
+        popup: false,
+        trigger: {
+          global: ["gainAfter", "loseAsyncAfter", "cardsDiscardAfter", "useCardAfter", "respondAfter"],
+        },
+        filter(event, player) {
+          return (
+            views.has(player) &&
+            (["cardsDiscard", "useCard", "respond"].includes(event.name) || typeof event.getg === "function")
+          );
+        },
+        async content(event, trigger, player) {
+          views.get(player)?.route(trigger);
+        },
       },
     },
     // Human players select the persistent bottom cards directly. Keep the
     // virtual skill entry only for native AI choice, which cannot click previews.
     filter(event, player) {
-      return !event.isMine() && bottomFour().some(card => event.filterCard(card, player, event));
+      return !event.isMine() && bottomFour().some((card) => event.filterCard(card, player, event));
     },
-    hiddenCard(player, name) { return bottomFour().some(card => card.name === name); },
+    hiddenCard(player, name) {
+      return bottomFour().some((card) => card.name === name);
+    },
     chooseButton: {
-      dialog() { return ui.create.dialog("如真：选择牌堆底的牌", bottomFour(), "hidden"); },
+      dialog() {
+        return ui.create.dialog("如真：选择牌堆底的牌", bottomFour(), "hidden");
+      },
       filter(button, player) {
         const event = _status.event.getParent();
         return bottomFour().includes(button.link) && event.filterCard(button.link, player, event);
@@ -480,8 +644,13 @@ export default {
       },
       prompt: () => "如真：使用或打出此牌",
     },
-    ai: { order: 9, respondSha: true, respondShan: true,
-      skillTagFilter(player, tag) { return bottomFour().some(card => card.name === (tag === "respondSha" ? "sha" : "shan")); },
+    ai: {
+      order: 9,
+      respondSha: true,
+      respondShan: true,
+      skillTagFilter(player, tag) {
+        return bottomFour().some((card) => card.name === (tag === "respondSha" ? "sha" : "shan"));
+      },
     },
   },
 };

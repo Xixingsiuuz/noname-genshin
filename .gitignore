@@ -32,6 +32,7 @@ Thumbs.db
 /developer-mode.local.js
 
 # Local development helpers (not required by the extension runtime)
+.gitignore
 /tools/
 /docs/*
 !/docs/release-*.md

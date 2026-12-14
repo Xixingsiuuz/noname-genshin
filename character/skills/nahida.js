@@ -4,13 +4,17 @@ import { lib, game, get, ui, _status } from "../../../../noname.js";
 const pendingHuanjing = new WeakSet();
 function confirmHuanjing() {
   const event = _status.event;
-  if (event?.name !== "chooseToUse" || event.skill !== "sst_huanjing_backup"
-    || !event.isMine() || pendingHuanjing.has(event)) return true;
+  if (
+    event?.name !== "chooseToUse" ||
+    event.skill !== "sst_huanjing_backup" ||
+    !event.isMine() ||
+    pendingHuanjing.has(event)
+  )
+    return true;
   pendingHuanjing.add(event);
   queueMicrotask(() => {
     try {
-      if (_status.event === event && event.skill === "sst_huanjing_backup"
-        && game.check()) ui.click.ok();
+      if (_status.event === event && event.skill === "sst_huanjing_backup" && game.check()) ui.click.ok();
     } finally {
       pendingHuanjing.delete(event);
     }
@@ -18,24 +22,40 @@ function confirmHuanjing() {
   return true;
 }
 
-const memories = player => player.storage.sst_wenshou_names || [];
+const memories = (player) => player.storage.sst_wenshou_names || [];
 // 提示中保留“界”“SP”等武将身份前缀，仅省略“手杀”版本标识。
-const promptName = player => get.translation(player).replace(/^手杀/, "");
-const records = player => player.storage.sst_wenshou_cards || [];
-const departures = record => record.target.getAllHistory("lose").slice(record.lossIndex)
-  .filter(loss => loss.cards?.includes(record.card));
-const matchesUse = (record, event) => !record.used && event.player === record.target
-  && event.cards?.length === 1 && event.cards[0] === record.card && !event.skill
-  && (event.card === record.card || (event.card?.isCard && event.card.cardid === record.card.cardid))
-  && departures(record).every(loss => (loss.relatedEvent || loss.getParent()) === event);
-const options = (event, player) => memories(player)
-  .filter(name => get.type(name) === "trick" && player.hasUseTarget({ name, isCard: true })
-    && (typeof event.filterCard !== "function" || event.filterCard({ name, isCard: true }, player, event)))
-  .map(name => ["锦囊", "", name]);
+const promptName = (player) => get.translation(player).replace(/^手杀/, "");
+const records = (player) => player.storage.sst_wenshou_cards || [];
+const departures = (record) =>
+  record.target
+    .getAllHistory("lose")
+    .slice(record.lossIndex)
+    .filter((loss) => loss.cards?.includes(record.card));
+const matchesUse = (record, event) =>
+  !record.used &&
+  event.player === record.target &&
+  event.cards?.length === 1 &&
+  event.cards[0] === record.card &&
+  !event.skill &&
+  (event.card === record.card || (event.card?.isCard && event.card.cardid === record.card.cardid)) &&
+  departures(record).every((loss) => (loss.relatedEvent || loss.getParent()) === event);
+const options = (event, player) =>
+  memories(player)
+    .filter(
+      (name) =>
+        get.type(name) === "trick" &&
+        player.hasUseTarget({ name, isCard: true }) &&
+        (typeof event.filterCard !== "function" || event.filterCard({ name, isCard: true }, player, event)),
+    )
+    .map((name) => ["锦囊", "", name]);
 function canReplace(event, player, target) {
-  return target !== player && target.group === "wu" && target.isIn()
-    && lib.filter.targetEnabled2(event.card, event.player, target)
-    && lib.filter.targetInRange(event.card, event.player, target);
+  return (
+    target !== player &&
+    target.group === "wu" &&
+    target.isIn() &&
+    lib.filter.targetEnabled2(event.card, event.player, target) &&
+    lib.filter.targetInRange(event.card, event.player, target)
+  );
 }
 
 export default {
@@ -65,7 +85,9 @@ export default {
         silent: true,
         firstDo: true,
         filter: (event, player) => game.roundNumber <= 2 && player.isTurnedOver(),
-        async content(event, trigger) { trigger.cancel(); },
+        async content(event, trigger) {
+          trigger.cancel();
+        },
       },
       damage: {
         audio: false,
@@ -99,13 +121,23 @@ export default {
     filter: (event, player) => event.player !== player && event.player.countCards("h") > 0,
     async content(event, trigger, player) {
       // visible 只向选择者展示手牌；不调用 showCards，不公开选牌结果。
-      const result = await player.choosePlayerCard(trigger.player, "h", "visible", `闻授：你可以秘密选择${promptName(trigger.player)}的一张手牌`)
-        .set("ai", button => {
+      const result = await player
+        .choosePlayerCard(
+          trigger.player,
+          "h",
+          "visible",
+          `闻授：你可以秘密选择${promptName(trigger.player)}的一张手牌`,
+        )
+        .set("ai", (button) => {
           const suit = get.suit(button.link, trigger.player);
           const attitude = get.attitude(player, trigger.player);
           // 红色牌能直接使用时，对手可主动兑现增益；负分允许不选牌。
-          if (attitude < 0 && (suit === "heart" || suit === "diamond")
-            && trigger.player.hasUseTarget(button.link, undefined, true)) return -10;
+          if (
+            attitude < 0 &&
+            (suit === "heart" || suit === "diamond") &&
+            trigger.player.hasUseTarget(button.link, undefined, true)
+          )
+            return -10;
           if (suit === "heart") return attitude > 0 && trigger.player.isDamaged() ? 8 : 1;
           if (suit === "diamond") return attitude > 0 ? 9 : 1;
           if (suit === "club" || suit === "spade") return attitude < 0 ? 8 : 0;
@@ -115,11 +147,15 @@ export default {
       if (!result.bool || !result.cards?.length) return;
       game.trySkillAudio("sst_wenshou_select_voice", player);
       const card = result.cards[0];
-      ((player.storage.sst_wenshou_cards || (player.storage.sst_wenshou_cards = []))).push({ card, target: trigger.player,
-        suit: get.suit(card, trigger.player), lossIndex: trigger.player.getAllHistory("lose").length });
+      (player.storage.sst_wenshou_cards || (player.storage.sst_wenshou_cards = [])).push({
+        card,
+        target: trigger.player,
+        suit: get.suit(card, trigger.player),
+        lossIndex: trigger.player.getAllHistory("lose").length,
+      });
       const name = get.name(card, trigger.player);
       if (get.type(name) === "trick") {
-        const names = (player.storage.sst_wenshou_names || (player.storage.sst_wenshou_names = []));
+        const names = player.storage.sst_wenshou_names || (player.storage.sst_wenshou_names = []);
         if (!names.includes(name)) names.push(name);
       }
     },
@@ -130,9 +166,9 @@ export default {
         trigger: { global: "useCard1" },
         forced: true,
         popup: false,
-        filter: (event, player) => records(player).some(record => matchesUse(record, event)),
+        filter: (event, player) => records(player).some((record) => matchesUse(record, event)),
         async content(event, trigger, player) {
-          const selected = records(player).filter(record => matchesUse(record, trigger));
+          const selected = records(player).filter((record) => matchesUse(record, trigger));
           for (const record of selected) record.used = trigger;
           for (const { suit } of selected) {
             const user = trigger.player;
@@ -154,14 +190,19 @@ export default {
         trigger: { global: "phaseJieshuBegin" },
         forced: true,
         popup: false,
-        filter: (event, player) => records(player).some(record => record.target === event.player && !record.collected),
+        filter: (event, player) =>
+          records(player).some((record) => record.target === event.player && !record.collected),
         async content(event, trigger, player) {
-          const selected = records(player).filter(record => record.target === trigger.player && !record.collected);
+          const selected = records(player).filter(
+            (record) => record.target === trigger.player && !record.collected,
+          );
           for (const record of selected) {
             record.collected = true;
             const { card, target } = record;
             // 转交、暂存后拿回均失效；直接使用装备牌后仍可在装备区收取。
-            const intact = departures(record).every(loss => record.used && (loss.relatedEvent || loss.getParent()) === record.used);
+            const intact = departures(record).every(
+              (loss) => record.used && (loss.relatedEvent || loss.getParent()) === record.used,
+            );
             if (intact && player.isIn() && target.isIn() && target.getCards("hej").includes(card)) {
               game.trySkillAudio("sst_wenshou_gain_voice", player);
               await player.gain(card, target, "giveAuto");
@@ -173,9 +214,11 @@ export default {
         trigger: { global: "phaseAfter" },
         forced: true,
         silent: true,
-        filter: (event, player) => records(player).some(record => record.target === event.player),
+        filter: (event, player) => records(player).some((record) => record.target === event.player),
         async content(event, trigger, player) {
-          player.storage.sst_wenshou_cards = records(player).filter(record => record.target !== trigger.player);
+          player.storage.sst_wenshou_cards = records(player).filter(
+            (record) => record.target !== trigger.player,
+          );
           if (!records(player).length) delete player.storage.sst_wenshou_cards;
         },
       },
@@ -190,13 +233,15 @@ export default {
     filter: (event, player) => options(event, player).length > 0,
     chooseButton: {
       dialog: (event, player) => ui.create.dialog("幻景：选择锦囊牌", [options(event, player), "vcard"]),
-      check: button => get.player().getUseValue({ name: button.link[2], isCard: true }),
+      check: (button) => get.player().getUseValue({ name: button.link[2], isCard: true }),
       backup(links, player) {
         const card = { name: links[0][2], isCard: true };
         const info = get.info(card);
         const range = lib.filter.selectTarget(card, player);
-        const automatic = !info.complexTarget && !info.complexSelect
-          && (info.notarget || range?.[1] === -1 || (range?.[0] === 0 && range?.[1] === 0));
+        const automatic =
+          !info.complexTarget &&
+          !info.complexSelect &&
+          (info.notarget || range?.[1] === -1 || (range?.[0] === 0 && range?.[1] === 0));
         return {
           audio: false,
           precontent(event, trigger, player) {
@@ -212,7 +257,7 @@ export default {
           popname: true,
         };
       },
-      prompt: links => `幻景：使用${get.translation(links[0][2])}`,
+      prompt: (links) => `幻景：使用${get.translation(links[0][2])}`,
     },
     ai: { order: 8, result: { player: 1 } },
   },
@@ -222,17 +267,29 @@ export default {
     direct: true,
     trigger: { target: "useCardToTarget" },
     filter(event, player) {
-      return player.hasZhuSkill("sst_lanyin") && event.player !== player
-        && event.targets.length === 1 && event.targets[0] === player
-        && game.hasPlayer(target => canReplace(event, player, target));
+      return (
+        player.hasZhuSkill("sst_lanyin") &&
+        event.player !== player &&
+        event.targets.length === 1 &&
+        event.targets[0] === player &&
+        game.hasPlayer((target) => canReplace(event, player, target))
+      );
     },
     async content(event, trigger, player) {
-      const candidates = game.filterPlayer(target => canReplace(trigger, player, target)).sortBySeat(player);
+      const candidates = game
+        .filterPlayer((target) => canReplace(trigger, player, target))
+        .sortBySeat(player);
       for (const target of candidates) {
         if (!canReplace(trigger, player, target)) continue;
-        const result = await target.chooseBool(`兰荫：是否替${promptName(player)}成为${get.translation(trigger.card)}的目标？`)
-          .set("ai", () => get.attitude(target, player) > 0
-            && get.effect(target, trigger.card, trigger.player, target) >= get.effect(player, trigger.card, trigger.player, target))
+        const result = await target
+          .chooseBool(`兰荫：是否替${promptName(player)}成为${get.translation(trigger.card)}的目标？`)
+          .set(
+            "ai",
+            () =>
+              get.attitude(target, player) > 0 &&
+              get.effect(target, trigger.card, trigger.player, target) >=
+                get.effect(player, trigger.card, trigger.player, target),
+          )
           .forResult();
         if (!result.bool) continue;
         if (!canReplace(trigger, player, target) || !player.isIn()) continue;

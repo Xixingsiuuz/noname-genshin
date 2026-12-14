@@ -22,4 +22,3 @@ export function sampleDarkMagician(random = Math.random) {
   }
   return result;
 }
-

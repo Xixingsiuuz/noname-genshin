@@ -4,8 +4,7 @@ import { get } from "../../../../noname.js";
 function xixinValue(target, player, num = 1, nature) {
   const damage = get.damageEffect(target, player, player, nature) * num;
   const draw = 2 * get.effect(target, { name: "draw" }, player, player);
-  const cost = player.hasSkill("sst_tiaoting")
-    && player.countDiscardableCards(player, "h") > 0 ? 3 : 0;
+  const cost = player.hasSkill("sst_tiaoting") && player.countDiscardableCards(player, "h") > 0 ? 3 : 0;
   return draw - damage - cost;
 }
 
@@ -25,25 +24,37 @@ function tiaotingValue(trigger, player) {
 
 export default {
   sst_tiaoting: {
-    audio: ["ext:原神/audio/chasca/skill/sst_tiaoting1.ogg", "ext:原神/audio/chasca/skill/sst_tiaoting2.ogg", "ext:原神/audio/chasca/skill/sst_tiaoting3.ogg", "ext:原神/audio/chasca/skill/sst_tiaoting4.ogg", "ext:原神/audio/chasca/skill/sst_tiaoting5.ogg"],
+    audio: [
+      "ext:原神/audio/chasca/skill/sst_tiaoting1.ogg",
+      "ext:原神/audio/chasca/skill/sst_tiaoting2.ogg",
+      "ext:原神/audio/chasca/skill/sst_tiaoting3.ogg",
+      "ext:原神/audio/chasca/skill/sst_tiaoting4.ogg",
+      "ext:原神/audio/chasca/skill/sst_tiaoting5.ogg",
+    ],
     locked: false,
     trigger: { global: "useCardToTarget" },
     direct: true,
     filter(event, player) {
       const use = event.getParent();
-      return !player.hasSkill("sst_tiaoting_blocked") && !use.all_excluded
-        && use.targets?.length === 1 && use.targets[0] === event.target
-        && event.target.isIn() && get.tag(event.card, "damage") > 0
-        && player.countDiscardableCards(player, "h") > 0;
+      return (
+        !player.hasSkill("sst_tiaoting_blocked") &&
+        !use.all_excluded &&
+        use.targets?.length === 1 &&
+        use.targets[0] === event.target &&
+        event.target.isIn() &&
+        get.tag(event.card, "damage") > 0 &&
+        player.countDiscardableCards(player, "h") > 0
+      );
     },
     async content(event, trigger, player) {
       if (player.hasSkill("sst_tiaoting_blocked")) return;
-      const source = trigger.player, target = trigger.target;
-      const result = await player.chooseToDiscard("h", 1,
-        "调停：弃置一张手牌？"
-      ).set("prompt2", false).set("ai", card =>
-        tiaotingValue(trigger, player) - Math.max(0, get.value(card))
-      ).forResult();
+      const source = trigger.player,
+        target = trigger.target;
+      const result = await player
+        .chooseToDiscard("h", 1, "调停：弃置一张手牌？")
+        .set("prompt2", false)
+        .set("ai", (card) => tiaotingValue(trigger, player) - Math.max(0, get.value(card)))
+        .forResult();
       if (!result.bool) return;
       player.logSkill("sst_tiaoting", source === target ? [source] : [source, target]);
       trigger.getParent().all_excluded = true;
@@ -59,13 +70,19 @@ export default {
         mark: true,
         marktext: "停",
         intro: { content: "【调停】暂时失效，直到本轮结束或者你下次受到伤害后。" },
-        init(player) { player.disableSkill("sst_tiaoting_blocked", "sst_tiaoting"); },
-        onremove(player) { player.enableSkill("sst_tiaoting_blocked"); },
+        init(player) {
+          player.disableSkill("sst_tiaoting_blocked", "sst_tiaoting");
+        },
+        onremove(player) {
+          player.enableSkill("sst_tiaoting_blocked");
+        },
         trigger: { player: "damageEnd", global: "roundEnd" },
         forced: true,
         popup: false,
         firstDo: true,
-        filter(event, player, name) { return name === "roundEnd" || event.num > 0; },
+        filter(event, player, name) {
+          return name === "roundEnd" || event.num > 0;
+        },
         async content(event, trigger, player) {
           player.removeSkill("sst_tiaoting_blocked");
         },
@@ -73,7 +90,11 @@ export default {
     },
   },
   sst_xixin: {
-    audio: ["ext:原神/audio/chasca/skill/sst_xixin1.ogg", "ext:原神/audio/chasca/skill/sst_xixin2.ogg", "ext:原神/audio/chasca/skill/sst_xixin3.ogg"],
+    audio: [
+      "ext:原神/audio/chasca/skill/sst_xixin1.ogg",
+      "ext:原神/audio/chasca/skill/sst_xixin2.ogg",
+      "ext:原神/audio/chasca/skill/sst_xixin3.ogg",
+    ],
     locked: false,
     trigger: { source: "damageBegin4" },
     direct: true,
@@ -83,10 +104,11 @@ export default {
     async content(event, trigger, player) {
       const target = trigger.player;
       if (target === player || !target.isIn() || trigger.num <= 0) return;
-      const result = await player.chooseBool(
-        get.prompt("sst_xixin", target)
-      ).set("prompt2", false)
-        .set("ai", () => xixinValue(target, player, trigger.num, trigger.nature) > 0).forResult();
+      const result = await player
+        .chooseBool(get.prompt("sst_xixin", target))
+        .set("prompt2", false)
+        .set("ai", () => xixinValue(target, player, trigger.num, trigger.nature) > 0)
+        .forResult();
       if (!result.bool) return;
       player.logSkill("sst_xixin", target);
       trigger.cancel();

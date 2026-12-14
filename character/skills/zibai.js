@@ -9,25 +9,39 @@ const formSkills = { yun: "sst_yunjian", yan: "sst_yanjian", ren: "sst_renjian" 
 const voicePath = "ext:原神/audio/zibai/skill:";
 function playVoice(player, formSkill, branch) {
   const suffix = player.storage.sst_zibai_complete ? "full_" : "";
-  game.broadcastAll(signalZibaiEyes, player, "flash", { sst_yunjian: "yun", sst_yanjian: "yan", sst_renjian: "ren" }[formSkill]);
+  game.broadcastAll(
+    signalZibaiEyes,
+    player,
+    "flash",
+    { sst_yunjian: "yun", sst_yanjian: "yan", sst_renjian: "ren" }[formSkill],
+  );
   game.trySkillAudio(`${formSkill}_${suffix}${branch}`, player, true);
 }
-const shown = card => get.is.shownCard(card) || card.hasGaintag("faceup_tag");
-const visibleTag = tag => tag === "faceup_tag" || tag.startsWith("visible_") || tag.startsWith("eternal_visible_");
-const level = player => player.storage.sst_nichi_level || 1;
-const isPrime = n => {
+const shown = (card) => get.is.shownCard(card) || card.hasGaintag("faceup_tag");
+const visibleTag = (tag) =>
+  tag === "faceup_tag" || tag.startsWith("visible_") || tag.startsWith("eternal_visible_");
+const level = (player) => player.storage.sst_nichi_level || 1;
+const isPrime = (n) => {
   if (!Number.isInteger(n) || n < 2) return false;
   for (let i = 2; i * i <= n; i++) if (n % i === 0) return false;
   return true;
 };
-const nextPrime = count => { let n = count + 1; while (!isPrime(n)) n++; return n; };
-const useCount = player => player.storage.sst_yunjian_session?.count || 0;
-const primeNumbers = player => player.storage.sst_yunjian_session?.numbers || [];
-const availableForms = player => forms.filter(form => form !== player.storage.sst_zibai_form
-  && !(player.storage.sst_zibai_lost_forms || []).includes(form));
-const nextForm = player => {
+const nextPrime = (count) => {
+  let n = count + 1;
+  while (!isPrime(n)) n++;
+  return n;
+};
+const useCount = (player) => player.storage.sst_yunjian_session?.count || 0;
+const primeNumbers = (player) => player.storage.sst_yunjian_session?.numbers || [];
+const availableForms = (player) =>
+  forms.filter(
+    (form) =>
+      form !== player.storage.sst_zibai_form && !(player.storage.sst_zibai_lost_forms || []).includes(form),
+  );
+const nextForm = (player) => {
   const current = player.storage.sst_zibai_form;
-  if (!forms.includes(current) || player.storage.sst_zibai_complete || !player.hasSkill("sst_sanxiang")) return;
+  if (!forms.includes(current) || player.storage.sst_zibai_complete || !player.hasSkill("sst_sanxiang"))
+    return;
   const available = availableForms(player);
   for (let step = 1; step < forms.length; step++) {
     const next = forms[(forms.indexOf(current) + step) % forms.length];
@@ -39,7 +53,12 @@ function refreshCount(player) {
   else player.unmarkSkill("sst_yunjian_count");
 }
 function refreshForm(player) {
-  game.broadcastAll(signalZibaiEyes, player, "state", player.storage.sst_zibai_complete ? "full" : player.storage.sst_zibai_form);
+  game.broadcastAll(
+    signalZibaiEyes,
+    player,
+    "state",
+    player.storage.sst_zibai_complete ? "full" : player.storage.sst_zibai_form,
+  );
   if (player.storage.sst_zibai_form) player.markSkill("sst_sanxiang");
   else player.unmarkSkill("sst_sanxiang");
   refreshCount(player);
@@ -49,7 +68,7 @@ function changeForm(player, next) {
   const old = player.storage.sst_zibai_form;
   if (old === next || player.storage.sst_zibai_complete) return false;
   if (forms.includes(old)) {
-    (player.storage.sst_zibai_lost_forms || (player.storage.sst_zibai_lost_forms = []));
+    player.storage.sst_zibai_lost_forms || (player.storage.sst_zibai_lost_forms = []);
     if (!player.storage.sst_zibai_lost_forms.includes(old)) player.storage.sst_zibai_lost_forms.push(old);
   }
   player.storage.sst_zibai_form = next;
@@ -63,10 +82,15 @@ function changeForm(player, next) {
 function advance(player, from) {
   // 当前仍有真实形象时，先升级，再尝试变形；不能变形不撤销升级。
   // 无形象的复制者、完全体不执行此步骤；同一形象的任务只奖励一次。
-  if (!["yun", "yan"].includes(from) || player.storage.sst_zibai_form !== from
-    || !player.hasSkill("sst_sanxiang") || player.storage.sst_zibai_complete
-    || (player.storage.sst_zibai_upgraded_forms || []).includes(from)) return false;
-  (player.storage.sst_zibai_upgraded_forms || (player.storage.sst_zibai_upgraded_forms = []));
+  if (
+    !["yun", "yan"].includes(from) ||
+    player.storage.sst_zibai_form !== from ||
+    !player.hasSkill("sst_sanxiang") ||
+    player.storage.sst_zibai_complete ||
+    (player.storage.sst_zibai_upgraded_forms || []).includes(from)
+  )
+    return false;
+  player.storage.sst_zibai_upgraded_forms || (player.storage.sst_zibai_upgraded_forms = []);
   player.storage.sst_zibai_upgraded_forms.push(from);
   player.storage.sst_nichi_level = Math.min(3, level(player) + 1);
   if (player.hasSkill("sst_nichi")) player.markSkill("sst_nichi");
@@ -76,10 +100,13 @@ function advance(player, from) {
 }
 async function revealOne(player, skill) {
   if (!player.isIn()) return;
-  const cards = player.getCards("h", card => !shown(card));
+  const cards = player.getCards("h", (card) => !shown(card));
   if (!cards.length) return;
-  const result = await player.chooseCard("h", true, "明置1张手牌", card => !shown(card))
-    .set("prompt2", false).set("ai", card => 6 - get.value(card)).forResult();
+  const result = await player
+    .chooseCard("h", true, "明置1张手牌", (card) => !shown(card))
+    .set("prompt2", false)
+    .set("ai", (card) => 6 - get.value(card))
+    .forResult();
   if (result.bool) await player.addShownCards(result.cards, "visible_" + skill);
 }
 async function drawReveal(player) {
@@ -90,7 +117,7 @@ async function drawReveal(player) {
 function shownMaterials(event, player) {
   const cards = event.cards || [];
   const result = new Set();
-  for (const loss of player.getHistory("lose", loss => loss.getParent() === event)) {
+  for (const loss of player.getHistory("lose", (loss) => loss.getParent() === event)) {
     for (const card of loss.hs || []) {
       if (cards.includes(card) && (loss.gaintag_map?.[card.cardid] || []).some(visibleTag)) result.add(card);
     }
@@ -106,7 +133,9 @@ function giftCards(event, player) {
   if (ordering?.name !== "orderingDiscard") return [];
   const use = ordering.relatedEvent || ordering.getParent?.();
   if (use?.name !== "useCard" || use.player !== player) return [];
-  return (use.sst_zibai_shown || []).filter(card => event.cards?.includes(card) && get.position(card, true) === "d");
+  return (use.sst_zibai_shown || []).filter(
+    (card) => event.cards?.includes(card) && get.position(card, true) === "d",
+  );
 }
 
 export default {
@@ -124,26 +153,49 @@ export default {
     direct: true,
     async content(event, trigger, player) {
       const current = level(player);
-      let payHp = current < 3 || !player.hasCard(card => lib.filter.cardDiscardable(card, player, "sst_nichi"), "he");
+      let payHp =
+        current < 3 || !player.hasCard((card) => lib.filter.cardDiscardable(card, player, "sst_nichi"), "he");
       if (!payHp) {
-        const cost = await player.chooseControl("失去体力", "弃置牌", "取消")
-          .set("prompt", "逆敕：选择代价").set("prompt2", false)
-          .set("ai", () => get.attitude(player, trigger.player) > 0 ? 1 : 2).forResult();
-        if (cost.index === 2) { player.getStat("triggerSkill").sst_nichi--; return; }
+        const cost = await player
+          .chooseControl("失去体力", "弃置牌", "取消")
+          .set("prompt", "逆敕：选择代价")
+          .set("prompt2", false)
+          .set("ai", () => (get.attitude(player, trigger.player) > 0 ? 1 : 2))
+          .forResult();
+        if (cost.index === 2) {
+          player.getStat("triggerSkill").sst_nichi--;
+          return;
+        }
         payHp = cost.index === 0;
       }
       if (payHp) {
-        const result = await player.chooseBool(`是否发动【逆敕】，失去1点体力保护${get.translation(trigger.player)}？`)
-          .set("prompt2", false).set("ai", () => get.attitude(player, trigger.player) > 0 && (player.hp > 1 || trigger.player === player)).forResult();
-        if (!result.bool) { player.getStat("triggerSkill").sst_nichi--; return; }
+        const result = await player
+          .chooseBool(`是否发动【逆敕】，失去1点体力保护${get.translation(trigger.player)}？`)
+          .set("prompt2", false)
+          .set(
+            "ai",
+            () => get.attitude(player, trigger.player) > 0 && (player.hp > 1 || trigger.player === player),
+          )
+          .forResult();
+        if (!result.bool) {
+          player.getStat("triggerSkill").sst_nichi--;
+          return;
+        }
         player.logSkill("sst_nichi", trigger.player);
         // 即使代价导致兹白死亡，当前已发动技能仍防止这次完整伤害。
         await player.loseHp();
       } else {
-        const result = await player.chooseToDiscard("he", 1, `逆敕：弃置1张牌，保护${get.translation(trigger.player)}`)
-          .set("prompt2", false).set("fanPairedConfirm", true).set("manualConfirm", true)
-          .set("ai", card => get.attitude(player, trigger.player) > 0 ? 7 - get.value(card) : 0).forResult();
-        if (!result.bool) { player.getStat("triggerSkill").sst_nichi--; return; }
+        const result = await player
+          .chooseToDiscard("he", 1, `逆敕：弃置1张牌，保护${get.translation(trigger.player)}`)
+          .set("prompt2", false)
+          .set("fanPairedConfirm", true)
+          .set("manualConfirm", true)
+          .set("ai", (card) => (get.attitude(player, trigger.player) > 0 ? 7 - get.value(card) : 0))
+          .forResult();
+        if (!result.bool) {
+          player.getStat("triggerSkill").sst_nichi--;
+          return;
+        }
         player.logSkill("sst_nichi", trigger.player);
       }
       trigger.cancel();
@@ -165,11 +217,17 @@ export default {
     },
     derivation: ["sst_yunjian", "sst_yanjian", "sst_renjian"],
     marktext: "相",
-    intro: { content: (storage, player) => `当前形象：${formNames[player.storage.sst_zibai_form] || "兹白"}` },
+    intro: {
+      content: (storage, player) => `当前形象：${formNames[player.storage.sst_zibai_form] || "兹白"}`,
+    },
     async content(event, trigger, player) {
       player.storage.sst_zibai_initialized = true;
-      const result = await player.chooseControl(...forms.map(f => formNames[f]))
-        .set("prompt", "三相：选择初始形象").set("prompt2", false).set("ai", () => forms.indexOf(forms.randomGet())).forResult();
+      const result = await player
+        .chooseControl(...forms.map((f) => formNames[f]))
+        .set("prompt", "三相：选择初始形象")
+        .set("prompt2", false)
+        .set("ai", () => forms.indexOf(forms.randomGet()))
+        .forResult();
       changeForm(player, forms[result.index] || "ren");
     },
     onremove(player) {
@@ -199,8 +257,8 @@ export default {
         const count = useCount(player);
         const counter = `已使用牌数：${count}；<br>下一个质数：${nextPrime(count)}`;
         if (player.storage.sst_zibai_complete) return counter;
-        const remaining = primes.filter(n => !primeNumbers(player).includes(n));
-        return `${counter}；<br>未使用的质数点数：${remaining.map(n => ({ 11: "J", 13: "K" })[n] || n).join("、") || "无"}`;
+        const remaining = primes.filter((n) => !primeNumbers(player).includes(n));
+        return `${counter}；<br>未使用的质数点数：${remaining.map((n) => ({ 11: "J", 13: "K" })[n] || n).join("、") || "无"}`;
       },
       markcount: (storage, player) => useCount(player),
     },
@@ -221,20 +279,30 @@ export default {
       player.unmarkSkill("sst_yunjian_count");
     },
     filter(event, player) {
-      if (!event.sst_yunjian_session || event.sst_yunjian_session !== player.storage.sst_yunjian_session) return false;
-      return isPrime(event.sst_yunjian_index) || primes.includes(event.sst_zibai_number ?? get.number(event.card))
-        || player.hasSkill("sst_sanxiang") && player.storage.sst_zibai_form === "yun"
-          && !(player.storage.sst_zibai_upgraded_forms || []).includes("yun") && primeNumbers(player).length === primes.length;
+      if (!event.sst_yunjian_session || event.sst_yunjian_session !== player.storage.sst_yunjian_session)
+        return false;
+      return (
+        isPrime(event.sst_yunjian_index) ||
+        primes.includes(event.sst_zibai_number ?? get.number(event.card)) ||
+        (player.hasSkill("sst_sanxiang") &&
+          player.storage.sst_zibai_form === "yun" &&
+          !(player.storage.sst_zibai_upgraded_forms || []).includes("yun") &&
+          primeNumbers(player).length === primes.length)
+      );
     },
     async content(event, trigger, player) {
       const number = trigger.sst_zibai_number ?? get.number(trigger.card);
       const amount = Number(isPrime(trigger.sst_yunjian_index)) + Number(primes.includes(number));
       if (amount && number >= 1 && number < 13) {
         // 每项条件各提供一张，随机抽取不重复实体牌；不足则全取。13+1 无对应牌。
-        const cards = Array.from(ui.cardPile.childNodes).filter(card => get.number(card) === number + 1);
+        const cards = Array.from(ui.cardPile.childNodes).filter((card) => get.number(card) === number + 1);
         if (cards.length) {
           game.broadcastAll(signalZibaiEyes, player, "flash", "yun");
-          game.trySkillAudio(player.storage.sst_zibai_complete ? "sst_yunjian_full" : "sst_yunjian_form", player, true);
+          game.trySkillAudio(
+            player.storage.sst_zibai_complete ? "sst_yunjian_full" : "sst_yunjian_form",
+            player,
+            true,
+          );
           await player.gain(cards.randomGets(amount), "gain2");
         }
       }
@@ -242,7 +310,12 @@ export default {
     },
     subSkill: {
       form: { audio: voicePath + "8", charlotte: true },
-      full: { audio: [1,2,3,4].map(i => `ext:原神/audio/zibai/skill/sst_yunjian_full${i}.${i === 1 ? "ogg" : "mp3"}`), charlotte: true },
+      full: {
+        audio: [1, 2, 3, 4].map(
+          (i) => `ext:原神/audio/zibai/skill/sst_yunjian_full${i}.${i === 1 ? "ogg" : "mp3"}`,
+        ),
+        charlotte: true,
+      },
       record: {
         trigger: { player: "useCard1" },
         locked: true,
@@ -250,8 +323,8 @@ export default {
         silent: true,
         firstDo: true,
         priority: 1000,
-        filter: (event, player) => player.hasSkill("sst_yunjian")
-          && event.sst_yunjian_session !== player.storage.sst_yunjian_session,
+        filter: (event, player) =>
+          player.hasSkill("sst_yunjian") && event.sst_yunjian_session !== player.storage.sst_yunjian_session,
         async content(event, trigger, player) {
           const session = player.storage.sst_yunjian_session;
           if (!session) return;
@@ -266,7 +339,9 @@ export default {
   },
   sst_yanjian: {
     audio: false,
-    onChooseToUse(event) { event.set("fanPairedConfirm", true).set("manualConfirm", true); },
+    onChooseToUse(event) {
+      event.set("fanPairedConfirm", true).set("manualConfirm", true);
+    },
     enable: "phaseUse",
     usable: 1,
     selectTarget: 1,
@@ -283,12 +358,19 @@ export default {
         if (player.awakenedSkills.includes("sst_yanjian_control")) player.restoreSkill("sst_yanjian_control");
       }
     },
-    onremove(player) { delete player.storage.sst_yanjian_control_used; },
+    onremove(player) {
+      delete player.storage.sst_yanjian_control_used;
+    },
     group: "sst_yanjian_control",
     ai: { order: 8, result: { target: -1 }, tag: { damage: 1, fireDamage: 1, natureDamage: 1 } },
     subSkill: {
       damage: { audio: voicePath + "2", charlotte: true },
-      full_damage: { audio: [1,2,3].map(i => `ext:原神/audio/zibai/skill/sst_yanjian_full_damage${i}.${i <= 2 ? "ogg" : "mp3"}`), charlotte: true },
+      full_damage: {
+        audio: [1, 2, 3].map(
+          (i) => `ext:原神/audio/zibai/skill/sst_yanjian_full_damage${i}.${i <= 2 ? "ogg" : "mp3"}`,
+        ),
+        charlotte: true,
+      },
       control_voice: { audio: voicePath + "2", charlotte: true },
       full_control_voice: { audio: voicePath + "true", charlotte: true },
       control: {
@@ -297,9 +379,9 @@ export default {
         limited: true,
         skillAnimation: true,
         animationColor: "fire",
-        filter: (event, player) => !player.storage.sst_yanjian_control_used
-          && event.player !== player && !event.player._trueMe,
-        prompt: event => `是否发动【岩间】，操控${get.translation(event.player)}的本回合？`,
+        filter: (event, player) =>
+          !player.storage.sst_yanjian_control_used && event.player !== player && !event.player._trueMe,
+        prompt: (event) => `是否发动【岩间】，操控${get.translation(event.player)}的本回合？`,
         prompt2: false,
         check: (event, player) => get.attitude(player, event.player) < 0,
         logTarget: "player",
@@ -327,7 +409,9 @@ export default {
           next.forceDie = true;
           event.next.remove(next);
           trigger.after.push(next);
-          next.setContent(async event => { advance(event.player, "yan"); });
+          next.setContent(async (event) => {
+            advance(event.player, "yan");
+          });
         },
       },
     },
@@ -340,7 +424,9 @@ export default {
     silent: true,
     lastDo: true,
     trigger: { player: ["phaseAfter", "dieAfter"], global: "phaseBeforeStart" },
-    init(player, skill) { player.addSkillBlocker(skill); },
+    init(player, skill) {
+      player.addSkillBlocker(skill);
+    },
     skillBlocker(skill, player) {
       if (lib.skill[skill]?.charlotte) return false;
       // 全部武将技能（含锁定技）失效，装备技能保留。
@@ -348,8 +434,14 @@ export default {
       game.expandSkills(skills);
       return skills.includes(skill);
     },
-    mod: { cardUsable() { return Infinity; } },
-    async content(event, trigger, player) { player.removeSkill("sst_zibai_controlled"); },
+    mod: {
+      cardUsable() {
+        return Infinity;
+      },
+    },
+    async content(event, trigger, player) {
+      player.removeSkill("sst_zibai_controlled");
+    },
     onremove(player, skill) {
       player.removeSkillBlocker(skill);
       const controller = player._trueMe;
@@ -365,11 +457,13 @@ export default {
   },
   sst_renjian: {
     audio: false,
-    onChooseToUse(event) { event.set("fanPairedConfirm", true).set("manualConfirm", true); },
+    onChooseToUse(event) {
+      event.set("fanPairedConfirm", true).set("manualConfirm", true);
+    },
     enable: "phaseUse",
     usable: 1,
-    filter: (event, player) => player.hasCard(card => !shown(card), "h"),
-    filterCard: card => !shown(card),
+    filter: (event, player) => player.hasCard((card) => !shown(card), "h"),
+    filterCard: (card) => !shown(card),
     selectCard: 1,
     position: "h",
     discard: false,
@@ -377,7 +471,7 @@ export default {
     delay: false,
     prompt: "明置1张手牌",
     async content(event, trigger, player) {
-      const cards = event.cards.filter(card => player.getCards("h").includes(card) && !shown(card));
+      const cards = event.cards.filter((card) => player.getCards("h").includes(card) && !shown(card));
       if (!cards.length) return;
       playVoice(player, "sst_renjian", "reveal");
       await player.addShownCards(cards, "visible_sst_renjian");
@@ -393,12 +487,17 @@ export default {
         audio: false,
         trigger: { global: "cardsDiscardAfter" },
         direct: true,
-        filter: (event, player) => giftCards(event, player).length > 0 && game.hasPlayer(target => target !== player),
+        filter: (event, player) =>
+          giftCards(event, player).length > 0 && game.hasPlayer((target) => target !== player),
         async content(event, trigger, player) {
           const cards = giftCards(trigger, player);
-          const result = await player.chooseTarget("人间：将牌交给一名其他角色", (card, player, target) => target !== player)
-            .set("prompt2", get.translation(cards)).set("fanPairedConfirm", true).set("manualConfirm", true)
-            .set("ai", target => get.attitude(player, target)).forResult();
+          const result = await player
+            .chooseTarget("人间：将牌交给一名其他角色", (card, player, target) => target !== player)
+            .set("prompt2", get.translation(cards))
+            .set("fanPairedConfirm", true)
+            .set("manualConfirm", true)
+            .set("ai", (target) => get.attitude(player, target))
+            .forResult();
           if (result.bool) {
             player.logSkill("sst_renjian", result.targets);
             const remaining = giftCards(trigger, player);
@@ -413,12 +512,18 @@ export default {
         audio: false,
         trigger: { player: "phaseZhunbeiBegin" },
         direct: true,
-        filter: (event, player) => player.storage.sst_zibai_form === "ren" && player.hasSkill("sst_sanxiang")
-          && !player.storage.sst_zibai_complete && (level(player) === 3 || availableForms(player).length > 0),
+        filter: (event, player) =>
+          player.storage.sst_zibai_form === "ren" &&
+          player.hasSkill("sst_sanxiang") &&
+          !player.storage.sst_zibai_complete &&
+          (level(player) === 3 || availableForms(player).length > 0),
         async content(event, trigger, player) {
           if (level(player) === 3) {
-            const result = await player.chooseBool("人间：是否令兹蹻消失？")
-              .set("prompt2", false).set("ai", () => true).forResult();
+            const result = await player
+              .chooseBool("人间：是否令兹蹻消失？")
+              .set("prompt2", false)
+              .set("ai", () => true)
+              .forResult();
             if (!result.bool) return;
             game.broadcastAll(signalZibaiEyes, player, "flash", "ren");
             player.logSkill("sst_renjian");
@@ -437,10 +542,13 @@ export default {
           }
           const available = availableForms(player);
           if (!available.length) return;
-          const result = await player.chooseControl(...available.map(form => formNames[form]), "取消")
+          const result = await player
+            .chooseControl(...available.map((form) => formNames[form]), "取消")
             // 未到完全体时推进形象任务，优先云间获取资源；不可返回已失去的形象。
-            .set("prompt", "人间：是否变为其他形象？").set("prompt2", false)
-            .set("ai", () => Math.max(0, available.indexOf("yun"))).forResult();
+            .set("prompt", "人间：是否变为其他形象？")
+            .set("prompt2", false)
+            .set("ai", () => Math.max(0, available.indexOf("yun")))
+            .forResult();
           if (result.index >= 0 && result.index < available.length) {
             game.broadcastAll(signalZibaiEyes, player, "flash", "ren");
             player.logSkill("sst_renjian");

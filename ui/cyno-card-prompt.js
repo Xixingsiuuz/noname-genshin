@@ -1,5 +1,5 @@
 export function installCynoCardPrompt(lib, ui, get, status) {
-  if (lib.hooks.checkEnd.some(hook => hook.fanCynoCardPrompt)) return;
+  if (lib.hooks.checkEnd.some((hook) => hook.fanCynoCardPrompt)) return;
 
   let activePrompt;
   let finishReturn;
@@ -21,22 +21,31 @@ export function installCynoCardPrompt(lib, ui, get, status) {
 
   async function updatePrompt(event, clear = false) {
     const version = ++revision;
-    const selected = !clear && event === status.event && event?.name === "chooseToUse" &&
-      event.isMine() && ui.selected.cards.length === 1 ? ui.selected.cards[0] : undefined;
+    const selected =
+      !clear &&
+      event === status.event &&
+      event?.name === "chooseToUse" &&
+      event.isMine() &&
+      ui.selected.cards.length === 1
+        ? ui.selected.cards[0]
+        : undefined;
     const name = selected && get.card()?.name;
     const card = name && lib.card[name];
-    const description = card?.derivation === "sst_cyno" &&
-      lib.translate[name + "_info"];
+    const description = card?.derivation === "sst_cyno" && lib.translate[name + "_info"];
     const dialog = event?.dialog;
     const caption = description && dialog?.content?.querySelector(".caption");
     const current = activePrompt;
     if (caption && current?.caption === caption && current.name === name && !current.leaving) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reduced ? 0 : selected
-      ? opacityDuration(selected) : current?.duration ?? 0;
+    const duration = reduced ? 0 : selected ? opacityDuration(selected) : (current?.duration ?? 0);
     if (caption || (current && current.dialog !== dialog)) finishReturn?.();
-    if (!caption && duration && current?.caption.isConnected &&
-        current.dialog === dialog && current.preview.parentNode === current.caption) {
+    if (
+      !caption &&
+      duration &&
+      current?.caption.isConnected &&
+      current.dialog === dialog &&
+      current.preview.parentNode === current.caption
+    ) {
       const { caption: container, original, preview } = current;
       const opacity = getComputedStyle(preview).opacity;
       const { offsetTop, offsetLeft, offsetWidth, offsetHeight } = preview;
@@ -118,15 +127,15 @@ export function installCynoCardPrompt(lib, ui, get, status) {
 
   function opacityDuration(card) {
     const style = getComputedStyle(card, "::after");
-    const properties = style.transitionProperty.split(",").map(value => value.trim());
-    const index = properties.findLastIndex(value => value === "opacity" || value === "all");
+    const properties = style.transitionProperty.split(",").map((value) => value.trim());
+    const index = properties.findLastIndex((value) => value === "opacity" || value === "all");
     if (index < 0) return 0;
     const durations = style.transitionDuration.split(",");
     const time = durations[index % durations.length].trim();
     return (parseFloat(time) || 0) * (time.endsWith("ms") ? 1 : 1000);
   }
 
-  const checkPrompt = event => void updatePrompt(event);
+  const checkPrompt = (event) => void updatePrompt(event);
   checkPrompt.fanCynoCardPrompt = true;
   lib.hooks.checkEnd.push(checkPrompt);
   lib.hooks.uncheckEnd.push((event, types) => {

@@ -7,17 +7,31 @@ export function matchesCharacterFilter(button, dialog, element, search, lib, get
   if (dialog.currentcapt && button.capt !== dialog.getCurrentCapt(id, button.capt)) return false;
   if (dialog.currentcapt2 && button.capt !== dialog.getCurrentCapt(id, button.capt, true)) return false;
   const group = dialog.currentgroup;
-  if (group === "double" ? !button._changeGroup : group === "ye" ? button.group !== "ye" : group && (button._changeGroup || button.group !== group)) return false;
+  if (
+    group === "double"
+      ? !button._changeGroup
+      : group === "ye"
+        ? button.group !== "ye"
+        : group && (button._changeGroup || button.group !== group)
+  )
+    return false;
   if (!search) return true;
   let regex;
-  try { regex = new RegExp(search); } catch { return false; }
+  try {
+    regex = new RegExp(search);
+  } catch {
+    return false;
+  }
   const skills = lib.character[id]?.skills || lib.character[id]?.[3] || [];
-  return regex.test(get.translation(id)) || regex.test(get.translation(id + "_ab")) ||
-    skills.some(skill => skill === search || regex.test(lib.translate[skill] || ""));
+  return (
+    regex.test(get.translation(id)) ||
+    regex.test(get.translation(id + "_ab")) ||
+    skills.some((skill) => skill === search || regex.test(lib.translate[skill] || ""))
+  );
 }
 
 export function attachElementFilter(dialog, lib, get, fixedPack = null) {
-  if (!dialog?.buttons?.some(button => characterElements[button.link]) || dialog.sstElementFilter) return;
+  if (!dialog?.buttons?.some((button) => characterElements[button.link]) || dialog.sstElementFilter) return;
   const caption = dialog.querySelector(".caption.pointerspan");
   if (!caption) return;
   const doc = caption.ownerDocument;
@@ -34,12 +48,15 @@ export function attachElementFilter(dialog, lib, get, fixedPack = null) {
   bar.setAttribute("aria-label", "原神角色元素筛选；再次点击取消筛选");
   caption.after(bar);
   let selected = null;
-  const factionButton = [...caption.querySelectorAll(".tdnode")].find(node =>
-    ["wei", "shu", "wu", "qun", "jin", "ye"].includes(node.link));
+  const factionButton = [...caption.querySelectorAll(".tdnode")].find((node) =>
+    ["wei", "shu", "wu", "qun", "jin", "ye"].includes(node.link),
+  );
   const syncSpacing = () => {
     if (bar.hidden || !factionButton) return;
-    const alphabet = [...caption.children].find(node => node.alphabet);
-    const firstCard = dialog.buttons.find(button => !button.classList.contains("nodisplay") && button.style.display !== "none");
+    const alphabet = [...caption.children].find((node) => node.alphabet);
+    const firstCard = dialog.buttons.find(
+      (button) => !button.classList.contains("nodisplay") && button.style.display !== "none",
+    );
     if (!alphabet || !bar.offsetWidth || !bar.firstChild) return;
     const scale = bar.getBoundingClientRect().width / bar.offsetWidth;
     if (!scale) return;
@@ -50,12 +67,14 @@ export function attachElementFilter(dialog, lib, get, fixedPack = null) {
     // The pack chooser expands inside the caption. Its height must remain in flow;
     // aligning back to the faction row would cancel that height with a negative margin.
     const packChooser = caption.querySelector(".pointernode");
-    const anchorBottom = Math.max(factionButton.getBoundingClientRect().bottom,
-      packChooser?.getClientRects().length ? packChooser.getBoundingClientRect().bottom : -Infinity);
+    const anchorBottom = Math.max(
+      factionButton.getBoundingClientRect().bottom,
+      packChooser?.getClientRects().length ? packChooser.getBoundingClientRect().bottom : -Infinity,
+    );
     const currentTop = bar.firstChild.getBoundingClientRect().top - anchorBottom;
     bar.style.marginTop = (gap - currentTop) / scale + "px";
     if (firstCard) {
-      const elementBottom = Math.max(...[...bar.children].map(node => node.getBoundingClientRect().bottom));
+      const elementBottom = Math.max(...[...bar.children].map((node) => node.getBoundingClientRect().bottom));
       const currentBottom = firstCard.getBoundingClientRect().top - elementBottom;
       bar.style.marginBottom = (gap - currentBottom) / scale + "px";
     }
@@ -74,7 +93,9 @@ export function attachElementFilter(dialog, lib, get, fixedPack = null) {
     if (!active) selected = null;
     // 筛选时读取当前输入，不能保留此前搜索词；清空输入后切换卡包也须恢复。
     const search = dialog.querySelector(".searcher input")?.value || "";
-    const allowed = dialog.buttons.filter(button => matchesCharacterFilter(button, dialog, selected, search, lib, get));
+    const allowed = dialog.buttons.filter((button) =>
+      matchesCharacterFilter(button, dialog, selected, search, lib, get),
+    );
     const accepted = new Set(allowed);
     for (const button of dialog.buttons) button.classList.toggle("nodisplay", !accepted.has(button));
     const container = dialog.content?.querySelector(".buttons");
@@ -108,7 +129,7 @@ export function attachElementFilter(dialog, lib, get, fixedPack = null) {
     label.className = "sst-element-label";
     label.textContent = factionButton?.textContent || "魏";
     button.appendChild(label);
-    button.addEventListener("keydown", event => {
+    button.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         button.click();
@@ -122,7 +143,7 @@ export function attachElementFilter(dialog, lib, get, fixedPack = null) {
     icon.src = `${lib.assetURL || ""}extension/原神/image/ui/elements/${id}.png`;
     icon.alt = name;
     button.appendChild(icon);
-    button.addEventListener("click", event => {
+    button.addEventListener("click", (event) => {
       event.stopPropagation();
       selected = selected === id ? null : id;
       refresh();
@@ -139,7 +160,9 @@ export function attachElementFilter(dialog, lib, get, fixedPack = null) {
   const find = dialog.querySelector(".searcher .button");
   const commitSearch = () => refresh();
   find?.addEventListener("click", commitSearch);
-  input?.addEventListener("keydown", event => { if (event.key === "Enter") commitSearch(); });
+  input?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") commitSearch();
+  });
   dialog.sstElementFilter = { refresh, bar };
   refresh();
 }
@@ -150,7 +173,7 @@ export function installElementFilter(ui, lib, get) {
   const wrapped = function (...args) {
     const dialog = native.apply(this, args);
     if (!args.includes("thisiscard")) {
-      const onlypack = args.find(arg => typeof arg === "string" && arg.startsWith("onlypack:"));
+      const onlypack = args.find((arg) => typeof arg === "string" && arg.startsWith("onlypack:"));
       attachElementFilter(dialog, lib, get, onlypack?.slice(9));
     }
     return dialog;

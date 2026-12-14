@@ -19,9 +19,13 @@ export default {
     },
     ai: {
       order: 6,
-      check(card) { return 7 - get.value(card); },
+      check(card) {
+        return 7 - get.value(card);
+      },
       result: {
-        target(player, target) { return target.isDamaged() ? 2 : 1; },
+        target(player, target) {
+          return target.isDamaged() ? 2 : 1;
+        },
       },
     },
   },
@@ -34,7 +38,9 @@ export default {
     onremove: true,
     trigger: { player: "phaseZhunbeiBegin" },
     forced: true,
-    filter(event, player) { return player.hasMark(care) && player.isDamaged(); },
+    filter(event, player) {
+      return player.hasMark(care) && player.isDamaged();
+    },
     async content(event, trigger, player) {
       await player.recover();
     },
@@ -45,27 +51,34 @@ export default {
     direct: true,
     filter(event, player) {
       // 与遗计同为伤后时机：若伤害引发濒死，先完成濒死结算。
-      return event.num > 0 && !event.unreal
-        && event.player.isIn() && event.player.hasMark(care);
+      return event.num > 0 && !event.unreal && event.player.isIn() && event.player.hasMark(care);
     },
     async content(event, trigger, player) {
       const target = trigger.player;
       const num = trigger.num;
-      const result = await player.chooseTarget(get.prompt("sst_jiyu", target),
-        `移除一名角色的“呵护”，令${get.translation(target)}回复或失去${num}点体力`,
-        (card, player, current) => current.hasMark(care)
-      ).set("ai", current => {
-        const attitude = get.attitude(player, target);
-        const effect = attitude > 0 ? get.recoverEffect(target, player, player)
-          : get.effect(target, { name: "losehp" }, player, player);
-        return effect > 0 ? effect - Math.max(0, get.attitude(player, current)) / 10 : 0;
-      }).forResult();
+      const result = await player
+        .chooseTarget(
+          get.prompt("sst_jiyu", target),
+          `移除一名角色的“呵护”，令${get.translation(target)}回复或失去${num}点体力`,
+          (card, player, current) => current.hasMark(care),
+        )
+        .set("ai", (current) => {
+          const attitude = get.attitude(player, target);
+          const effect =
+            attitude > 0
+              ? get.recoverEffect(target, player, player)
+              : get.effect(target, { name: "losehp" }, player, player);
+          return effect > 0 ? effect - Math.max(0, get.attitude(player, current)) / 10 : 0;
+        })
+        .forResult();
       if (!result.bool || !target.isIn() || !target.hasMark(care)) return;
       const holder = result.targets[0];
       if (!holder.hasMark(care)) return;
-      const choice = await player.chooseControl("回复体力", "失去体力")
+      const choice = await player
+        .chooseControl("回复体力", "失去体力")
         .set("prompt", `激愈：令${get.translation(target)}回复或失去${num}点体力`)
-        .set("ai", () => get.attitude(player, target) > 0 ? 0 : 1).forResult();
+        .set("ai", () => (get.attitude(player, target) > 0 ? 0 : 1))
+        .forResult();
       player.logSkill("sst_jiyu", [holder, target]);
       holder.removeMark(care, holder.countMark(care));
       holder.removeSkill(care);

@@ -9,7 +9,7 @@ export default [
   "ext:原神/audio/xinyan/rock/rock07.wav",
   "ext:原神/audio/xinyan/rock/rock08.wav",
   "ext:原神/audio/xinyan/rock/rock09.wav",
-  "ext:原神/audio/xinyan/rock/rock10.wav"
+  "ext:原神/audio/xinyan/rock/rock10.wav",
 ];
 
 // 文件名和曲名的对应。
@@ -23,5 +23,5 @@ export const rockTrackTitles = {
   "ext:原神/audio/xinyan/rock/rock07.wav": "U.N. Owen Was Her",
   "ext:原神/audio/xinyan/rock/rock08.wav": "Maiden's Capriccio",
   "ext:原神/audio/xinyan/rock/rock09.wav": "Love-Colored Master Spark",
-  "ext:原神/audio/xinyan/rock/rock10.wav": "Faith is for the Transient People"
+  "ext:原神/audio/xinyan/rock/rock10.wav": "Faith is for the Transient People",
 };
