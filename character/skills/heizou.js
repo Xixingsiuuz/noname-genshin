@@ -69,15 +69,14 @@ function answerScore(button, question, target, player) {
   const confidence = known === null ? 0.35 : (question.negative ? !known : known) ? 1 : 0;
   return confidence * 20 + get.value({ name: button.link[2], suit: button.link[0], number: button.link[1] }, player) / 20;
 }
-const phase = event => event.name === "phaseUse" ? event : event.getParent("phaseUse", true);
-function phaseState(player, event) {
-  const current = phase(event);
-  if (player.sst_kanpo_phase !== current) {
-    player.sst_kanpo_phase = current;
-    player.storage.sst_kanpo_count = 0;
-    player.storage.sst_luxin_count = 0;
-  }
-  return current;
+function luxinTarget(event, player) {
+  const target = event.target;
+  return event.card?.name === "sha" && player.isIn() && target?.isIn()
+    && event.targets.includes(target) && target.countCards("h") > 0;
+}
+function solved(event, player, target) {
+  const phase = event.getParent("phaseUse", true);
+  return phase?.sstKanpoSolved?.get(player)?.has(target) === true;
 }
 export function luxinScore(player, target) {
   const attitude = get.attitude(player, target);
@@ -88,8 +87,8 @@ export function luxinScore(player, target) {
 }
 export default {
   sst_kanpo_start_voice: { audio: "ext:原神/audio/heizou/skill:3:ogg" },
-  sst_kanpo_success_voice: { audio: "ext:原神/audio/heizou/skill:3:ogg" },
-  sst_kanpo_failure_voice: { audio: "ext:原神/audio/heizou/skill:3:ogg" },
+  sst_kanpo_success_voice: { audio: "ext:原神/audio/heizou/skill:2:ogg" },
+  sst_kanpo_failure_voice: { audio: "ext:原神/audio/heizou/skill:2:ogg" },
   sst_kanpo: {
     privateAudience(data) {return renderPrivateClue(data,ui);},
     audience(owner,data) {
@@ -100,7 +99,6 @@ export default {
     group: "sst_kanpo_pool",
     filter: (event, player) => game.hasPlayer(target => target !== player),
     async content(event, trigger, player) {
-      phaseState(player, trigger);
       const result = await player.chooseTarget("勘破：选择一名其他角色，破解线索", (card, owner, target) => target !== owner)
         .set("selectTarget", [0, 1]).set("filterOk", () => ui.selected.targets.length === 1 && ui.selected.targets[0] !== player && ui.selected.targets[0].isIn())
         .set("prompt2", false).set("manualConfirm", true).set("fanPairedConfirm", true)
@@ -124,10 +122,14 @@ export default {
           game.trySkillAudio("sst_kanpo_failure_voice", player, true); break;
         }
         count++; won.push(question.options[index]);
-        player.storage.sst_kanpo_count = count;
         game.log(player, "破解了第", get.cnNumber(count), "条线索");
       }
-      if (count === 3) game.trySkillAudio("sst_kanpo_success_voice", player, true);
+      if (count === 3) {
+        const solvedTargets = trigger.sstKanpoSolved ??= new Map();
+        if (!solvedTargets.has(player)) solvedTargets.set(player, new Set());
+        solvedTargets.get(player).add(target);
+        game.trySkillAudio("sst_kanpo_success_voice", player, true);
+      }
       // A single gain event only after the entire quiz; recheck current locations.
       const cards = uniqueCards(won).filter(card => obtainable(card, player));
       if (cards.length && player.isIn()) {
@@ -147,38 +149,49 @@ export default {
       },
     },
   },
+  sst_luxin_burst_voice: { audio: "ext:原神/audio/heizou/skill:3:ogg" },
   sst_luxin: {
     audio: "ext:原神/audio/heizou/skill:3:ogg", locked: false, direct: true,
-    trigger: { player: "useCard" },
-    filter(event, player) {
-      if (!phaseState(player, event) || _status.currentPhase !== player) return false;
-      return (player.storage.sst_luxin_count || 0) < (player.storage.sst_kanpo_count || 0) + 1 && game.hasPlayer(target => target !== player && target.countCards("h") > 0);
-    },
+    trigger: { player: "useCardToPlayer" },
+    filter: luxinTarget,
     async content(event, trigger, player) {
-      const current = phaseState(player, trigger);
-      const choice = await player.chooseTarget("戮心：观看一名其他角色的手牌", (card, owner, target) => target !== owner && target.countCards("h") > 0)
-        .set("selectTarget", [0, 1]).set("filterOk", () => ui.selected.targets.length === 1 && ui.selected.targets[0] !== player && ui.selected.targets[0].isIn() && ui.selected.targets[0].countCards("h") > 0)
-        .set("prompt2", false).set("manualConfirm", true).set("fanPairedConfirm", true)
-        .set("ai", target => luxinScore(player, target)).forResult();
-      const target = choice.targets?.[0];
-      if (!choice.bool || !target?.isIn() || !target.countCards("h") || !player.isIn() || current !== phaseState(player, trigger)) return;
-      if ((player.storage.sst_luxin_count || 0) >= (player.storage.sst_kanpo_count || 0) + 1) return;
-      player.storage.sst_luxin_count = (player.storage.sst_luxin_count || 0) + 1;
+      if (!luxinTarget(trigger, player)) return;
+      const target = trigger.target;
+      const choice = await player.chooseBool(`你可以对${get.translation(target)}发动【戮心】`)
+        .set("prompt2", false).set("ai", () => luxinScore(player, target) > 0).forResult();
+      if (!choice.bool || !luxinTarget(trigger, player)) return;
       player.logSkill("sst_luxin", target);
+      const enhanced = solved(trigger, player, target);
       const hand=target.getCards("h");
-      const legal=card=>target.isIn()&&target.getCards("h").includes(card)&&lib.filter.canBeDiscarded(card,player,target);
+      const legal=card=>player.isIn()&&target.isIn()&&target.getCards("h").includes(card)&&lib.filter.canBeDiscarded(card,player,target);
       if(!hand.some(legal)){
         await player.viewCards("戮心：观看手牌（无可弃置的牌）",hand);
         return;
       }
       game.addCardKnower(hand,player);
-      const result=await player.chooseButton(["戮心：观看手牌并弃置一张",[hand,"card"]],true)
+      const sameColor = color => target.getCards("he", card =>
+        (color === "red" || color === "black") && get.color(card, target) === color
+        && lib.filter.canBeDiscarded(card, player, target));
+      const result=await player.chooseButton([enhanced ? "戮心：弃置一张手牌及其同色手牌和装备" : "戮心：观看手牌并弃置一张",[hand,"card"]],true)
         .set("sstLuxinHand",true).set("selectButton",[0,1])
         .set("filterButton",button=>hand.includes(button.link)&&legal(button.link))
         .set("filterOk",()=>ui.selected.buttons.length===1&&hand.includes(ui.selected.buttons[0].link)&&legal(ui.selected.buttons[0].link))
-        .set("ai",button=>-Math.sign(get.attitude(player,target))*get.value(button.link,target)).forResult();
+        .set("ai", button => {
+          const card = button.link;
+          if (!legal(card)) return -Infinity;
+          const cards = enhanced ? sameColor(get.color(card, target)) : [];
+          if (!cards.includes(card)) cards.push(card);
+          return -Math.sign(get.attitude(player, target)) * cards.reduce((sum, c) => sum + get.value(c, target), 0);
+        }).forResult();
       const card=result.links?.[0];
-      if(result.bool&&hand.includes(card)&&legal(card))await target.discard([card]).set("discarder",player);
+      if (!result.bool || !hand.includes(card) || !legal(card)) return;
+      const color = get.color(card, target);
+      const first = target.discard([card], player);
+      await first;
+      if (!enhanced || !first.done?.hs?.includes(card) || !player.isIn() || !target.isIn()) return;
+      game.trySkillAudio("sst_luxin_burst_voice", player, true);
+      const rest = sameColor(color);
+      if (rest.length) await target.discard(rest, player);
     },
     ai: { expose: 0.2, threaten: 1.5 },
   },

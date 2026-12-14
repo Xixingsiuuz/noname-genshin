@@ -27,7 +27,7 @@ export const skillVoiceGroups = {
  sst_xunye:["sst_xunye_discard_voice","sst_xunye_miss_voice","sst_xunye_damage_voice"],sst_tuoshen:["sst_tuoshen_give_voice"],
  sst_miaoxie:["sst_miaoxie"],sst_chongya:["sst_chongya"],sst_yinlu:["sst_yinlu"],sst_guixian:["sst_guixian"],
  sst_tongcai:["sst_tongcai_voice","sst_tongcai_chengshi_voice"],sst_geshe:["sst_geshe_yang_voice","sst_geshe_yin_voice"],
- sst_kanpo:["sst_kanpo_start_voice","sst_kanpo_success_voice","sst_kanpo_failure_voice"],sst_luxin:["sst_luxin"],
+ sst_kanpo:["sst_kanpo_start_voice","sst_kanpo_success_voice","sst_kanpo_failure_voice"],sst_luxin:["sst_luxin","sst_luxin_burst_voice"],
  sst_zhuanqu:["sst_zhuanqu_voice"],sst_yanyi:["sst_yanyi_use_voice","sst_yanyi_draw_voice"],
  sst_quanzhen:["sst_quanzhen","sst_quanzhen_give_voice","sst_quanzhen_refund_voice"],
  sst_yindu:["sst_yindu"],sst_jiachen:["sst_jiachen"],
