@@ -1877,8 +1877,8 @@ export default function () {
       ],
     },
     intro:
-      "原神原创武将合集。目前收录兹白、芙宁娜、闲云、千织、克洛琳德、希格雯、艾梅莉埃、玛拉妮、基尼奇、希诺宁、恰斯卡、玛薇卡、瓦蕾莎及五种仙家机关。测试版，请先单机验证技能时机。",
-    author: "原创武将开发",
+      "无名杀-原神扩展。",
+    author: "这个世丶界太乱",
     version: EXTENSION_VERSION,
     editable: false,
     connect: true,
