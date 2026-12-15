@@ -449,6 +449,8 @@ export default {
     "菲谢尔：不知在遥远彼方的扈从…奥兹：毋须担心冒险家协会的大家。",
   "#ext:原神/audio/fischl/skill/sst_simeng_success_voice1": "命运，指引我来此！",
   "#ext:原神/audio/fischl/skill/sst_simeng_success_voice2": "哈哈哈，高呼我的祝圣之名吧！",
+  "#ext:原神/audio/fischl/skill/sst_simeng_success_voice3": "啊哈哈哈，我之臣民们！听见了吗，本皇女的召唤！",
+  "#ext:原神/audio/fischl/skill/sst_simeng_success_voice4": "——欢迎来到幽夜净土！",
   "#ext:原神/audio/fischl/skill/sst_simeng_failure_voice1": "皇女的命运，不应在此完结…！",
   "#ext:原神/audio/fischl/skill/sst_simeng_failure_voice2": "不敬之徒。",
   "#ext:原神/audio/fischl/skill/sst_ruzhen_voice1": "黑之翼，屏断昼夜——",

@@ -1,3 +1,9 @@
+function blockDisabledConfirm(event) {
+  if (!event.target.closest?.('.fan-paired-actions > [aria-disabled="true"]')) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}
+
 // 默认保留原生按钮；显式标记的选择事件固定显示确定/取消。
 export function installSelectionConfirm(ui, status, lib) {
   installSkillButtons(ui, status, lib);
@@ -39,6 +45,19 @@ export function installSelectionConfirm(ui, status, lib) {
     const paired =
       buttons.some((node) => node.link === "ok") && buttons.some((node) => node.link === "cancel");
     control.classList?.toggle("fan-paired-actions", !!pairedSelection && paired);
+    if (pairedSelection && paired && !control.fanConfirmGuard) {
+      control.fanConfirmGuard = true;
+      for (const type of [
+        "pointerdown",
+        "pointerup",
+        "mousedown",
+        "mouseup",
+        "touchstart",
+        "touchend",
+        "click",
+      ])
+        control.addEventListener?.(type, blockDisabledConfirm, { capture: true, passive: false });
+    }
     for (const node of buttons) {
       const unavailable = node.link === "ok" && disabled;
       node.classList.toggle("disabled", !!unavailable);
@@ -172,8 +191,14 @@ export function installSkillButtons(ui, status, lib) {
       /* 确认组已用取消按钮的左边距预留 32px。 */
       #control > .control.fan-paired-actions {
         gap: 0; pointer-events: none; backdrop-filter: none !important;
+        transition-property: opacity;
       }
-      #control > .control.fan-paired-actions > div { pointer-events: auto; }
+      /* 原生 transition: all 会让首次测量读到旧内边距。灰色按钮也要接住点击。 */
+      #control > .control.fan-paired-actions > div {
+        pointer-events: auto !important;
+        transition-property: opacity, background-color;
+      }
+      #control > .control.fan-paired-actions > div[aria-disabled="true"] { cursor: default; }
       #control > .control.fan-paired-actions > div,
       #control > .control.fan-skill-buttons > div {
         flex: 0 0 auto; padding: 5px 10px; margin: 0;

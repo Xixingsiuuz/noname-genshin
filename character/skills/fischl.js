@@ -410,7 +410,7 @@ export function stopView(player) {
 
 export default {
   sst_yexun_voice: { audio: "ext:原神/audio/fischl/skill:4:ogg" },
-  sst_simeng_success_voice: { audio: "ext:原神/audio/fischl/skill:2:ogg" },
+  sst_simeng_success_voice: { audio: "ext:原神/audio/fischl/skill:4:ogg" },
   sst_simeng_failure_voice: { audio: "ext:原神/audio/fischl/skill:2:ogg" },
   sst_ruzhen_use_voice: {
     audio: [
@@ -523,7 +523,7 @@ export default {
         locked: false,
         mark: true,
         marktext: "幻",
-        intro: { content: "手牌上限永久减少#" },
+        intro: { content: "手牌上限减少#" },
         mod: {
           maxHandcard(player, num) {
             return num - player.countMark("sst_simeng_limit");

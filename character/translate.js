@@ -365,10 +365,11 @@ export function createSkillTranslate() {
     sst_baozang: "宝藏",
     sst_baozang_info: "每回合结束时，若你已受伤且手牌数小于体力值，你摸一张牌并回复1点体力。",
     sst_miaoxie: "妙械",
-    sst_miaoxie_info: "出牌阶段结束时，你可以获得并使用任意张本回合进入弃牌堆的装备牌。",
+    sst_miaoxie_info: "出牌阶段结束时，你可以使用一张本回合置入弃牌堆的装备牌。",
     sst_chongya: "冲鸭",
     sst_chongya_move: "冲鸭",
-    sst_chongya_info: `锁定技，准备阶段，若场上没有${duck}，你从游戏外获得并使用之。出牌阶段限一次，你可以弃置X张牌，将${duck}置入一名其他角色的装备区（可替换原装备；X为你与该角色的距离）。此牌进入装备区以外的区域时，将其销毁。`,
+    sst_zhongquanchujiya_guard: "重拳出击鸭",
+    sst_chongya_info: `准备阶段，若场上没有${duck}，你可以弃置两张牌，从游戏外获得并使用之。<br>出牌阶段限一次，你可以将装备区的此牌置入一名其他角色的装备区（可替换原装备）。此牌进入弃牌堆时，将其销毁。`,
 
     sst_weijing: "未竟",
     sst_weijing_info:

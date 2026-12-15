@@ -348,7 +348,7 @@ export default function () {
       auto_sort_handcards: {
         name: "手牌自动排序",
         intro:
-          "使用扩展独立牌序：类别、牌名、属性、花色、点数。开启后、自己获得牌及自己回合开始时整理；不改变原生整理按钮。",
+          "使用扩展独立牌序：类别、牌名、属性、花色、点数。开启后、自己获得牌及回合开始时整理。",
         init: false,
         onclick(value) {
           game.saveExtensionConfig("原神", "auto_sort_handcards", value);
@@ -864,6 +864,8 @@ export default function () {
         "audio/fischl/skill/sst_simeng_draw_voice3.ogg",
         "audio/fischl/skill/sst_simeng_success_voice1.ogg",
         "audio/fischl/skill/sst_simeng_success_voice2.ogg",
+        "audio/fischl/skill/sst_simeng_success_voice3.ogg",
+        "audio/fischl/skill/sst_simeng_success_voice4.ogg",
         "audio/fischl/skill/sst_simeng_failure_voice1.ogg",
         "audio/fischl/skill/sst_simeng_failure_voice2.ogg",
         "audio/fischl/skill/sst_ruzhen_voice1.ogg",
